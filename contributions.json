@@ -1538,14 +1538,26 @@
     ],
     "link": "/notes/keep-the-chart-change-the-data/",
     "at": "2027-01-02",
-    "sha": null,
+    "sha": "7566a7627105153da2105b702e34ceeffb39389c",
     "pr": 40,
     "files": [
-      "notes/keep-the-chart-change-the-data.json",
-      "examples/keep-the-chart-change-the-data/run.mjs",
+      "AGENTS.md",
+      "PUBLISHING.md",
+      "STYLEGUIDE.md",
+      "build.mjs",
+      "check.mjs",
       "contributions.json",
+      "evidence.json",
+      "examples/keep-the-chart-change-the-data/run.mjs",
+      "notes/keep-the-chart-change-the-data.json",
       "source-notes.json",
-      "topics.json"
-    ]
+      "topics.json",
+      "ui-test.py",
+      "verify.mjs"
+    ],
+    "check": {
+      "run": 53217624222,
+      "status": "success"
+    }
   }
 ]
