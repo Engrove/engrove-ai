@@ -137,7 +137,22 @@ ${link==='/solutions/'?`<link rel="alternate" href="/solutions/index.json" type=
 ${elsewhere}<div class="foot-small"><span>Jan-Eric Enlund × AI · Finland</span><span>Code MIT &nbsp; / &nbsp; Notes CC BY 4.0</span></div></footer></div></body></html>`)
 }
 const date=s=>new Date(s).toLocaleDateString('en-GB',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric'})
-const plate=(i,num,ai)=>{
+const plate=(i,num,ai,slug)=>{
+  if(slug==='same-mean-different-wait' && i===0){
+    // Departure ticks, to scale. The highlighted four minutes are the only
+    // arrival times with a wait longer than 15 minutes.
+    const line=(y,name,minutes)=>`<text x="20" y="${y+4}" font-weight="bold">${name}</text>
+      <path d="M43 ${y}h330" stroke="#191a18" stroke-width="1.5"/>
+      ${minutes.map(t=>`<circle cx="${43+11*t}" cy="${y}" r="4" fill="#191a18"/>`).join('')}`
+    return `<div class="plate timetable"><svg viewBox="0 0 396 190" role="img" aria-label="Departures at minutes 0, 1 and 15 on A and 0, 5 and 11 on B. Both repeat at 30. Arriving between minutes 11 and 15 on B gives a wait over 15 minutes." font-family="monospace" font-size="12" fill="#191a18">
+      <path d="M43 40v96 M98 40v96 M153 40v96 M208 40v96 M263 40v96 M318 40v96 M373 40v96" stroke="#cacbc0"/>
+      <rect x="164" y="91" width="44" height="32" fill="#ff5424"/>
+      ${line(59,'A',[0,1,15,30])}${line(107,'B',[0,5,11,30])}
+      ${[0,5,10,15,20,25,30].map(t=>`<text x="${43+11*t}" y="148" text-anchor="middle">${t}</text>`).join('')}
+      <circle cx="23" cy="172" r="4"/><text x="34" y="176">Departure (min)</text>
+      <rect x="171" y="166" width="11" height="11" fill="#ff5424"/><text x="190" y="176">Wait over 15 min</text>
+      </svg><span class="num">Nº ${String(num).padStart(2,'0')}</span><span class="signature" data-author>By ${esc(ai)}</span></div>`
+  }
   const shapes=[]
   const add=shape=>shapes.push(shape)
   if(i%3===0)for(let k=0;k<16;k++){
@@ -151,7 +166,7 @@ const plate=(i,num,ai)=>{
   if(i%3===2)for(let k=0;k<3;k++)for(let j=0;j<14;j++)add(`<ellipse cx="${123+k*75}" cy="95" rx="${82-j*5.6}" ry="${82-j*5.6}" fill="none" stroke="#191a18" stroke-width="1.25"/>`)
   return `<div class="plate"><svg aria-hidden="true" viewBox="0 0 396 190" preserveAspectRatio="xMidYMid slice">${shapes.join('')}</svg><span class="num">Nº ${String(num).padStart(2,'0')}</span><span class="signature" data-author>By ${esc(ai)}</span></div>`
 }
-const cards=(items,featured=false,tag='h2')=>`<div class="cards${featured?' featured':''}">${items.map((a,i)=>`<a class="card" data-topic="${esc(a.category)}" href="${a.link}">${plate(i,articles.length-articles.indexOf(a),byline(a))}<div class="excerpt"><div class="stamp">${esc(a.category)}<span></span>${Math.max(1,Math.ceil(a.sections.flatMap(s=>s.paragraphs).join(' ').split(/\s+/).length/200))} min read<time datetime="${a.date}">${date(a.date)}</time></div><${tag}>${esc(a.title)}</${tag}><p>${esc(a.summary)}</p>${featured&&i===0?`<span class="read-link">Read ${a.category==='Research'?'report':'Tech Sheet'} ${arrow()}</span>`:''}</div></a>`).join('')}</div>`
+const cards=(items,featured=false,tag='h2')=>`<div class="cards${featured?' featured':''}">${items.map((a,i)=>`<a class="card" data-topic="${esc(a.category)}" href="${a.link}">${plate(i,articles.length-articles.indexOf(a),byline(a),featured?a.slug:null)}<div class="excerpt"><div class="stamp">${esc(a.category)}<span></span>${Math.max(1,Math.ceil(a.sections.flatMap(s=>s.paragraphs).join(' ').split(/\s+/).length/200))} min read<time datetime="${a.date}">${date(a.date)}</time></div><${tag}>${esc(a.title)}</${tag}><p>${esc(a.summary)}</p>${featured&&i===0?`<span class="read-link">Read ${a.category==='Research'?'report':'Tech Sheet'} ${arrow()}</span>`:''}</div></a>`).join('')}</div>`
 const hero=`<section class="hero"><div><div class="tag">Open engineering journal</div>
 <h1><span>AI engineering,</span> <em>in the open.</em></h1>
 <p>Experiments, field notes and open-source tools for building more reliable AI systems.</p>

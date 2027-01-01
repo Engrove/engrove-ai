@@ -25,6 +25,10 @@ Use category `Research` in a normal note. Keep the canonical URL under /notes/ a
 
 Before release, record the reusable result, its limits and a next development check in the private editorial record. Check the report card, byline, sources, all article formats, index and feeds. Never expose private provenance. Hold work that cannot be substantiated publicly.
 
+## Section changes
+
+Check every section in the shared header and sitemap. Use one current destination per page, including articles that belong to multiple collections. Verify the compact menu with touch and keyboard, the expanded desktop navigation, the static fallback, the article indexes and the published exports. Keep links to individual articles stable. Check the real generated files with `node format-parity-check.mjs --dist` after the build.
+
 ## Scheduled publishing
 
 Only a task with explicit publisher authorisation to publish autonomously may merge its own reviewed work under this procedure. This document grants no access or authority by itself. Other contributors submit a pull request for review. The authorised task uses GitHub and the existing Pages integration without a personal browser session.

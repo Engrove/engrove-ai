@@ -153,7 +153,7 @@ def check_layout(page):
             page.set_viewport_size({"width": width, "height": 900})
             compact = width <= 1120
             expect(toggle).to_have_text("Menu" if compact else "More")
-            assert page.locator("header nav a:visible").count() == (0 if compact else 7)
+            assert page.locator("header nav a:visible").count() == (0 if compact else 8)
             for opened in (False, True):
                 if opened:
                     toggle.evaluate("el => el.click()")
@@ -241,6 +241,15 @@ def check_discovery(page):
     for category in {a["category"] for a in notes}:
         topic.select_option(label=category)
         assert cards.count()==sum(a["category"]==category for a in notes)
+    # A select can fit the page while clipping its selected text.
+    for width in (320,390,540,561,768,1440):
+        page.set_viewport_size({"width":width,"height":800})
+        assert topic.evaluate("""el=>{
+          const style=getComputedStyle(el),ctx=document.createElement('canvas').getContext('2d')
+          ctx.font=style.font
+          return [...el.options].every(o=>ctx.measureText(o.text).width+parseFloat(style.paddingLeft)+
+            parseFloat(style.paddingRight)+24<=el.clientWidth)
+        }"""), width
     topic.select_option(label="Research")
     search.fill("chatGPT   SEVEN")
     assert cards.count()==1 and cards.first.get_attribute("href")=="/notes/same-mean-different-wait/"
@@ -640,7 +649,7 @@ with sync_playwright() as pw:
     tab.on("pageerror", lambda exc: errors.append(str(exc)))
     # Temporary visual review of public, offline pages for this pull request.
     from base64 import b64encode
-    for route,width,opened in [("/research/",1440,False),("/research/",390,True),("/",1121,True),("/notes/",320,False)]:
+    for route,width,opened in [("/research/",1440,False),("/research/",390,False),("/",1121,True),("/notes/",320,False),("/solutions/",360,False),("/tech-sheets/",1024,False),("/updates/",375,False),("/journey/",768,False),("/lab/",380,False),("/human-ai/",1280,False),("/sources/",368,False)]:
         tab.set_viewport_size({"width":width,"height":820})
         tab.goto(SITE+route)
         if opened:

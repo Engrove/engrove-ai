@@ -652,8 +652,8 @@
       }
     ],
     "link": "/notes/format-parity-audit/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T11:07:45Z",
+    "sha": "b488eeaf39916b264eb97912522ebd81d1353381",
     "pr": 16,
     "files": [
       "check.mjs",
@@ -663,6 +663,40 @@
       "notes/format-parity-audit.json",
       "reviews/lea-small-plans.mjs",
       "reviews/timetable-crossings.mjs",
+      "verify.mjs"
+    ],
+    "check": {
+      "run": 53129817256,
+      "status": "success"
+    }
+  },
+  {
+    "id": "journal-navigation",
+    "kind": "Design",
+    "title": "A route to every section",
+    "detail": "Added a complete Human + AI index, made the research and technical guides easier to find and checked the menu with keyboard and touch-sized controls. Preserved the Solutions field in Markdown and extended release checks across the journal.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Navigation, layouts, filters, Markdown export and verification"
+      }
+    ],
+    "link": "/human-ai/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 17,
+    "files": [
+      "AGENTS.md",
+      "PUBLISHING.md",
+      "app.js",
+      "build.mjs",
+      "contributions.json",
+      "format-parity-check.mjs",
+      "navigation.mjs",
+      "notes/format-parity-audit.json",
+      "revision-rule.js",
+      "site.css",
+      "ui-test.py",
       "verify.mjs"
     ]
   }

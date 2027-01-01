@@ -197,7 +197,7 @@ footer{padding:31px 0;margin-top:78px;border-top:1px solid var(--ink)}.panel+foo
 .site-nav a:focus-visible,.menu-button:focus-visible{outline-offset:0}
 .bar .gh{min-height:44px}
 @media(min-width:1121px) and (max-width:1260px){
-  .site-nav,.main-links{gap:16px}.bar .brand{font-size:22px;gap:7px}.bar .gh{padding:6px 12px}
+  .site-nav,.main-links{gap:14px}.bar .brand{font-size:22px;gap:7px}.bar .gh{padding:6px 12px}
 }
 @media(max-width:1120px){
   .bar{min-height:70px;gap:16px;flex-wrap:wrap}
@@ -205,6 +205,7 @@ footer{padding:31px 0;margin-top:78px;border-top:1px solid var(--ink)}.panel+foo
   .site-nav:not(.ready){order:3;flex:1 0 100%;padding-bottom:10px}
   .main-links,.extra-links,.ready .extra-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:0 8px}
   .site-nav.ready{position:static}
+  .bar .menu-button.selected{text-decoration:none;font-weight:500}
   .site-nav.ready.expanded{display:grid;grid-template-columns:1fr;gap:0}
   .ready .extra-links{position:static;max-height:none;overflow:visible;padding:7px 0 0;margin-top:8px;border:0;border-top:1px solid var(--line);box-shadow:none;background:none}
   .ready .extra-links a,.ready .main-links a{padding:0 8px}
@@ -240,9 +241,17 @@ footer{padding:31px 0;margin-top:78px;border-top:1px solid var(--ink)}.panel+foo
   .cards.featured .card:first-child{grid-template-columns:0.9fr 1.1fr}
 }
 @media(max-width:760px){.featured .card:first-child h2{font-size:clamp(28px,6.6vw,36px)}}
-@media(max-width:420px){.index-tools select{flex:1;min-width:0}}
+@media(max-width:560px){
+  .index-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px}
+  .index-tools input,#note-count{grid-column:1/-1;width:100%}
+  .index-tools select{width:100%}
+  .source-filters select{max-width:100%}
+}
 @media(pointer:coarse){.fig-controls button{width:44px;height:44px}.fig{flex-wrap:wrap;gap:8px}}
 .figbox button:disabled{cursor:default}
 .collab:has(+.tech-invite){margin-bottom:42px}
 
 @media (scripting:none){[data-choices]{display:none}}
+.card:nth-child(n) .plate.timetable{color:var(--ink);background:var(--alt)}
+.card:hover .timetable svg{transform:none}
+@media(max-width:520px){.card .timetable .signature{top:3px;padding:3px 8px;font-size:11px}}

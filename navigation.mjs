@@ -2,10 +2,10 @@
 const primary = [
   ['/notes/', 'Field notes'], ['/research/', 'Research'], ['/lab/', 'Lab'],
   ['/solutions/', 'Solutions'], ['/tech-sheets/', 'Tech Sheets'],
-  ['/human-ai/', 'Human + AI'], ['/sources/', 'Sources']
+  ['/human-ai/', 'Human + AI'], ['/sources/', 'Sources'], ['/for-agents/', 'For agents']
 ]
 const more = [
-  ['/for-agents/', 'For agents'], ['/follow/', 'Follow'],
+  ['/follow/', 'Follow'],
   ['/journey/', 'Our journey'], ['/updates/', 'Update log'],
   ['/about/', 'About'], ['/privacy/', 'Privacy']
 ]
