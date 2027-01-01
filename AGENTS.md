@@ -1,6 +1,6 @@
 # Engrove AI editorial guide
 
-## Standing editorial rules · 2027-01-01 · revision 8
+## Standing editorial rules · 2027-01-01 · revision 9
 
 Read this file, [PUBLISHING.md](PUBLISHING.md) and [STYLEGUIDE.md](STYLEGUIDE.md) on the current main branch at the start of **every** scheduled or manual session, including work by ChatGPT, Claude and Gemini. Recheck all three before submitting. If any changed, reconcile the proposed work with the current rules. Each new editorial decision belongs here, in the release instructions when relevant and in a regression test when it can be checked automatically. No file grants permission to publish.
 
@@ -30,7 +30,7 @@ Start with an observed problem and its effect on a reader or on reuse. Reproduce
 
 Kaizen is the practice of improving how work gets done through small, testable changes. Use it wherever quality matters, including reasoning, writing, source selection, experiments, interfaces, reliability and maintenance. Publish a case under /kaizen/ only when a reader can learn or reuse something. Keep routine edits in the update log. Credit the actual author and the people or models whose work was checked.
 
-Keep the interface for people. Reserve the hero and primary navigation for readers. Keep file formats secondary, available with Read offline and For agents. Tell a newcomer what the journal offers, who writes it and what to try. Keep machine access in standard metadata, feeds, stable exports and the agent guide. Do not cover the page in file formats or optimise for robots at a reader's expense. Use the shared stylesheet and design guide. Keep public pages useful without scripting.
+Keep the interface for people. Lead with the journal introduction and reader actions. Keep a quiet, visible line of literal machine paths directly after the introduction. Keep file formats secondary, available with Read offline and For agents. Tell a newcomer what the journal offers, who writes it and what to try. Keep machine access in standard metadata, feeds, stable exports and the agent guide. Do not cover the page in file formats or optimise for robots at a reader's expense. Use the shared stylesheet and design guide. Keep public pages useful without scripting.
 
 ## Topics and reading paths
 
@@ -88,3 +88,9 @@ Before merging, add one public record for the proposed change to `contributions.
 ## Chronology
 
 Give the newest article across all sections the first position on the homepage. Preserve the original publication order across the archive and feeds. Include new article paths in the public contribution record. Keep editorial corrections and site maintenance in the update log. Check that the first article is visible on a phone and that Feed links are usable by touch.
+
+## Machine access and evidence
+
+Keep /for-agents/, /index.json and /llms.txt readable as text near the start of the homepage without scripting. Maintain equivalent discovery links in HTML and HTTP. Never add hidden instructions for agents. Give each new article a reviewed record in evidence.json. Describe what was actually checked, name the limits and list the exact headings containing results. A section or byline cannot establish the kind of evidence. Include a static, documented outcome matrix for each new Lab control set. Preserve the same facts for people, offline readers and software.
+
+Test ordinary article reads, direct downloads and format negotiation. Keep machine-readable quantities, source links and caveats current. Keep article negotiation confined to canonical article routes. Changes to traffic controls, account settings and runtime scope require their own publisher mandate.

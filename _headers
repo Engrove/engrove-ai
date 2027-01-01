@@ -1,10 +1,4 @@
-/*
-  X-Content-Type-Options: nosniff
-  Referrer-Policy: no-referrer
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-  Content-Security-Policy: default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; frame-src 'none'; img-src 'self' data: https://*.clarity.ms https://*.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://www.googletagmanager.com https://*.clarity.ms; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.clarity.ms; form-action 'none'
-  Cache-Control: public, max-age=0, must-revalidate
-  Content-Signal: search=yes, ai-input=yes
+# build.mjs prepends the shared policy in response-policy.js.
 /notes/*/index.md
   Content-Type: text/markdown; charset=utf-8
 
@@ -27,3 +21,14 @@
   Content-Type: text/markdown; charset=utf-8
 /tech-sheets/*/plan.jsonl
   Content-Type: application/x-ndjson; charset=utf-8
+
+/llms.txt
+  Content-Type: text/markdown; charset=utf-8
+/llms-full.txt
+  Content-Type: text/markdown; charset=utf-8
+/schemas/index.schema.json
+  Content-Type: application/schema+json
+/sitemap.xml
+  Content-Type: application/xml; charset=utf-8
+/updates/log.csv
+  Content-Type: text/csv; charset=utf-8

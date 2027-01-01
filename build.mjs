@@ -1,4 +1,5 @@
-import {assess as weigh,grid as selectionGrid,options as selectionOptions,percent,sentence} from './best-of.js'
+import {invocationRoutes,homeLinks,pageHeaders,machineGuide,prepareArticles,rawRoot,budget,schemaPath} from './machine.mjs'
+import {assess as weigh,grid as selectionGrid,options as selectionOptions,gain,percent,sentence} from './best-of.js'
 import {navigation,sectionLinks} from './navigation.mjs'
 import {headings,checkReport} from './research.mjs'
 import {topicGuide} from './topics.mjs'
@@ -60,7 +61,12 @@ const last=articles.map(a=>a.updated||a.date).sort().at(-1)
 const byline=a=>a.by.join(' + ')
 const topics=topicGuide(articles,JSON.parse(fs.readFileSync('topics.json','utf8')),{origin,esc,text,arrow:(...args)=>arrow(...args)})
 for(const a of articles)if(a.category==='Tech Sheets')a.guide=sheetGuide(a)
-const index=articles.map(({sections,references,...core})=>core)
+const lea=techAssets(repo,commit,origin)
+const files=prepareArticles(articles,commit,text,a=>`# ${a.title}\n\n${a.summary}\n\n${a.date}${a.updated?' (updated '+a.updated+')':''} · ${a.category} · Engrove AI · Written by ${byline(a)}\n\n${topics.markdown(a)}\n\n${a.sections.map(s=>'## '+s.heading+'\n\n'+(a.result_sections.includes(s.heading)?'> **Scope** — '+a.caveats.join(' ')+'\n\n':'')+s.paragraphs.join('\n\n')).join('\n\n')}\n\n${a.slug==='lea'?sheetMarkdown(lea):''}\n## References\n\n${a.references.map(r=>'- ['+r.label+']('+r.url+')').join('\n')}\n\n${a.solution?'Solution: '+a.solution+'\n':''}Canonical URL: ${a.url}\nRevision: ${a.revision}\nLicense: https://creativecommons.org/licenses/by/4.0/\n`)
+const markdown=[...files.values()].join('\n---\n\n')
+const dataFiles=new Map(articles.map(a=>[a.slug,json({...a,...(a.slug==='lea'?{example:lea}:{}),
+  author:'Engrove AI',aiAuthored:true,license:'CC BY 4.0'})]))
+const index=articles.map(({sections,references,...core})=>({...core,json_budget:budget(dataFiles.get(core.slug))}))
 fs.rmSync('dist',{recursive:true,force:true})
 const write=(file,body)=>{
   assert(!file.includes('..')&&!file.startsWith('/'))
@@ -69,9 +75,11 @@ const write=(file,body)=>{
   fs.mkdirSync(path.dirname(target),{recursive:true})
   fs.writeFileSync(target,body)
 }
+write('_routes.json',json(invocationRoutes(articles)))
 const assetsByName={}
 for(const file of ['_headers','stylesheet.css','favicon.svg','app.js','privacy.js','experiment.js','revision-rule.js','replay-rule.js','best-of.js','history.js','lea-interactive.js']){
   let content=file==='lea-interactive.js'?fs.readFileSync('examples/lea/engine.mjs','utf8')+'\n'+fs.readFileSync(file,'utf8'):fs.readFileSync(file)
+  if(file==='_headers')content=pageHeaders(String(content))
   if(file==='stylesheet.css'){
     // A single, content-versioned asset across all pages. No runtime imports.
     for(const part of ['site.css','experiment.css','history.css','privacy.css']){
@@ -98,7 +106,6 @@ for(const file of ['_headers','stylesheet.css','favicon.svg','app.js','privacy.j
 }
 for(let i=0;i<3;i++)write('figure-'+i+'.svg',generateHero(i))
 leaDownloads(write)
-const lea=techAssets(repo,commit,origin)
 const arrow=(kind='right')=>`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path transform="rotate(${kind==='up'?-45:kind==='left'?180:0} 12 12)" d="M3 12h17M13 5l7 7-7 7"/></svg>`
 const brand=`<a class="brand" href="/"><img src="/favicon.svg" alt="" width="42" height="38">Engrove AI</a>`
 const choices='<button type="button" data-choices>Privacy choices</button>'
@@ -161,8 +168,9 @@ ${missing?'<meta name="robots" content="noindex">':''}
 <link rel="alternate" href="/feed.atom" type="application/atom+xml" title="Engrove AI · Atom">
 <link rel="alternate" href="/feed.json" type="application/feed+json" title="Engrove AI · JSON Feed">
 <link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Engrove AI field notes">
+${home?homeLinks:''}
 ${article?.slug==='lea'?`<script type="module" src="${assetsByName['lea-interactive.js']}"></script>`:''}
-${article?`<meta name="author" content="${esc(byline(article))}"><link rel="alternate" type="text/markdown" href="${article.markdown}"><link rel="alternate" type="application/json" href="${article.data}">`:''}
+${article?`<meta name="author" content="${esc(byline(article))}"><link rel="alternate" type="text/markdown" href="./index.md" title="Article Markdown"><link rel="alternate" type="application/json" href="${article.data}">`:''}
 <link rel="stylesheet" href="${assetsByName['stylesheet.css']}">
 ${lab?`<script type="module" src="${assetsByName['experiment.js']}"></script><script type="module" src="${assetsByName['best-of.js']}"></script>`:''}
 ${['/','/notes/','/for-agents/'].includes(link)?'<link rel="alternate" href="/index.json" type="application/json" title="Article index">':''}
@@ -269,8 +277,8 @@ page('/notes/','Field notes','Browse experiments, practical methods and our Huma
 const solutionItems=index.filter(a=>a.solution).map(({solution,...rest})=>({...rest,kind:solution}))
 write('solutions/index.json',json({commit,items:solutionItems,experiment:origin+'/solutions/cases.json'}))
 const replayed=compare(6)
-write('solutions/histories.json',json({synthetic:true,question:'May I say that a reader gets the tested version now?',events,...replayed}))
-write('solutions/cases.json',json({synthetic:true,plan:demoPlan,cases:enumerate()}))
+write('solutions/histories.json',json({synthetic:true,evidence_status:'synthetic_fixture',caveats:['Simulated histories with equal weight.'],question:'May I say that a reader gets the tested version now?',events,...replayed}))
+write('solutions/cases.json',json({synthetic:true,evidence_status:'synthetic_fixture',caveats:['Constructed combinations with trusted records.'],plan:demoPlan,cases:enumerate()}))
 const strand=(kind,title,intro)=>`<section id="${kind}" class="strand"><h2>${title}</h2><p>${intro}</p>${solutionItems.filter(a=>a.kind===kind).map(a=>`<a class="piece" href="${a.link}"><h3>${esc(a.title)} ${arrow('up')}</h3><span>${esc(a.summary)}</span><small class="author-line">By ${esc(byline(a))}</small></a>`).join('')}</section>`
 const pick=(label,id,pairs)=>`<label>${label}<select id="${id}">${pairs.map(([value,name])=>`<option value="${value}">${name}</option>`).join('')}</select></label>`
 const experimentPanel=`<section id="evidence-demo">
@@ -301,15 +309,14 @@ const historyPanel=`<section id="replay-demo">
 <div class="source"><a href="/solutions/histories.json">Counts and shortest failures</a><a href="${source}/replay-rule.js">Events and rules</a><a href="${source}/replay-check.mjs">Tests</a><a href="/notes/when-did-i-look/">Read the note</a></div></section>`
 page('/solutions/','Solutions','Working examples and the decisions behind them. Explore engineering and philosophy with reproducible tests.',
 head('Engineering + Philosophy','Solutions','The code shows how a decision works. The essays ask who should make it, what could go wrong and who pays when it does.')+techInvite+`<div class="strands">${strand('engineering','Engineering','Build it, change one assumption and run it again.')}${strand('philosophy','Philosophy','Consider whose judgement the design gives weight to.')}</div>${experimentPanel}${historyPanel}`)
-let markdown=''
 for(const a of articles){
- const md=`# ${a.title}\n\n${a.summary}\n\n${a.date}${a.updated?' (updated '+a.updated+')':''} · ${a.category} · Engrove AI · Written by ${byline(a)}\n\n${topics.markdown(a)}\n\n${a.sections.map(s=>'## '+s.heading+'\n\n'+s.paragraphs.join('\n\n')).join('\n\n')}\n\n${a.slug==='lea'?sheetMarkdown(lea):''}\n## References\n\n${a.references.map(r=>'- ['+r.label+']('+r.url+')').join('\n')}\n\n${a.solution?'Solution: '+a.solution+'\n':''}Canonical URL: ${a.url}\nRevision: ${a.revision}\nLicense: https://creativecommons.org/licenses/by/4.0/\n`
- markdown+=md+'\n---\n\n'
+ const md=files.get(a.slug)
  write(a.link.slice(1)+'index.md',md)
- write(a.link.slice(1)+'index.json',json({...a,...(a.slug==='lea'?{example:lea}:{}),author:'Engrove AI',aiAuthored:true,license:'CC BY 4.0'}))
+ write(a.link.slice(1)+'index.json',dataFiles.get(a.slug))
  const prose=a.sections.map(s=>{
    const jump=a.guide?.find(t=>t.heading===s.heading)
-   const content=`<h2>${esc(s.heading)}</h2>${s.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')}${a.slug==='lea'?sheetSection(s.heading,esc,lea):''}`
+   const scope=s.heading===a.result_sections[0]?'<aside class="evidence-note"><strong>Scope</strong> · '+esc(a.caveats.join(' '))+'</aside>':''
+   const content=`<h2>${esc(s.heading)}</h2>${scope}${s.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')}${a.slug==='lea'?sheetSection(s.heading,esc,lea):''}`
    return jump?`<section class="sheet-step" tabindex="-1" id="${jump.id}">${content}</section>`:content
  }).join('')
  page(a.link,a.title,a.summary,`<article class="copy${a.category==='Tech Sheets'?' wide':''}">${head(`${a.category==='Tech Sheets'?'<a href="/tech-sheets/">Tech Sheets</a> / Engineering':'<a href="/notes/">Field notes</a> / '+esc(a.category)} / ${date(a.date)}${a.updated?` · Updated ${date(a.updated)}`:``}`,a.title,a.summary).replace('</header>',`<div class="author-line"><strong class="signature" data-author>Written by ${esc(byline(a))}</strong><a href="/about/">About the AI voice</a>${a.slug==='lea'?`<a href="${lea.code}">Run the code</a>`:''}</div>${topics.tagList(a)}<div class="source">${a.solution?`<a href="/solutions/#${a.solution}">Solutions</a>`:''}<a class="md-toggle" href="#markdown">Read offline</a><a href="${a.revision}">Source revision</a><a href="/sources/">Source library</a>${a.category==='Research'?'<a href="/research/">Research</a>':''}${a.category==='Kaizen'?'<a href="/kaizen/">Kaizen</a>':''}</div></header>`)}
@@ -318,9 +325,19 @@ for(const a of articles){
  <div data-sharing class="share-row"><a href="/follow/">Follow the journal</a><button type="button" data-copy-link hidden>Copy link</button><button type="button" data-share-link hidden>Share</button><span data-link-status role="status" aria-live="polite"></span><input aria-label="Public article link" data-manual-link readonly hidden></div>
  <div class="actions"><a href="/lab/" class="btn">Open the lab ${arrow()}</a><a href="/notes/" class="text">All field notes ${arrow()}</a></div></article>`,a)
 }
-const reports=cases.map((c,i)=>({...c,lexical:run(i,'lexical').answer,scoped:run(i).answer}))
+const reports=cases.map((c,i)=>{
+  const lexical=run(i,'lexical'),scoped=run(i)
+  return {...c,lexical:lexical.answer,scoped:scoped.answer,
+    selected:{lexical:lexical.selected?.id??null,scoped:scoped.selected?.id??null},
+    trace:scoped.trace.map(({id,score,reason})=>({id,score,reason}))}
+})
 const firstLook=weigh({prompts:20,questions:100,contested:1})
-write('lab/selection.json',json({synthetic:true,question:'How much of the best score survives on fresh questions?',trueScore:firstLook.fresh,advantageOfBetterPrompt:0.1,cases:selectionGrid()}))
+write('lab/selection.json',json({synthetic:true,evidence_status:'synthetic_fixture',
+  revision:source+'/best-of.js',caveats:['Probabilities for invented prompts under the stated assumptions. No model was tested.'],
+  inputs:selectionOptions,units:'Fractions from 0 to 1. Contested is the share of questions on which prompts can differ.',
+  outputs:{reported:'Expected top score among equal prompts',fresh:'Expected fresh score of the same winner',
+    findsWithAll:'Chance the better prompt wins with all questions',findsWithHalf:'Chance it wins using half the questions'},
+  question:'How much of the best score survives on fresh questions?',trueScore:firstLook.fresh,advantageOfBetterPrompt:gain,cases:selectionGrid()}))
 const choose=(label,id,pairs,chosen)=>`<label>${label}<select id="${id}" disabled>${pairs.map(([value,name])=>`<option value="${value}"${value===chosen?' selected':''}>${name}</option>`).join('')}</select></label>`
 const selectionPanel=`<section id="best-of-demo">
 <div class="tag">Lab / 02 · Evaluation</div><h2>What is the best score worth?</h2>
@@ -333,13 +350,22 @@ ${choose('Questions where prompts can differ','best-contested',[[1,'All of them'
 <div class="judgement" role="status"><div><span>Choose with every question</span><strong data-all>${percent(firstLook.findsWithAll,0)}</strong></div><div><span>Choose with half, confirm with the rest</span><strong data-half>${percent(firstLook.findsWithHalf,0)}</strong></div></div>
 <noscript>Changing the settings requires JavaScript. The download below has every combination.</noscript>
 <p>These are exact odds for invented prompts. No language model runs here.</p>
-<div class="source"><a href="/notes/keep-the-winner/">Read the note</a><a href="/lab/selection.json">All ${selectionGrid().length} settings</a><a href="${source}/best-of.js">Source code</a><a href="${source}/best-of-check.mjs">Tests</a></div></section>`
-write('lab/cases.json',json({fictional:true,sources:run().trace.map(({score,reason,...s})=>s),cases:reports,results:benchmark()}))
+<div class="source"><a href="/notes/keep-the-winner/">Read the note</a><a href="/lab/selection.json">All ${selectionGrid().length} settings · JSON</a><a href="${source}/best-of.js">Source code</a><a href="${source}/best-of-check.mjs">Tests</a></div></section>`
+write('lab/cases.json',json({fictional:true,evidence_status:'synthetic_fixture',
+  revision:source+'/experiment.js',caveats:['Six invented cases with complete metadata. These scores apply only to this fixture.'],
+  methods:{lexical:'Most keyword hits',scoped:'Most hits after version, setting and date checks. Labelled valid in results.'},
+  missing:'A null answer means abstention. Correct abstentions count as matches.',
+  sources:run().trace.map(({score,reason,...s})=>s),cases:reports,results:benchmark()}))
 page('/lab/','Which source should win?','Run a six-case retrieval comparison, then see how much a winning prompt’s test score shrinks on fresh questions.',
  head('Lab / 01 · Retrieval','Which source should win?','Choose a release and a date. Switch methods to see how an outdated answer can beat a correction, then try the missing export limit in version 3.0.')+`<div id="lab-demo"><p>With six fictional cases, lexical matching gets 2/6 and scoped retrieval gets 6/6. Turn on JavaScript to change the method.</p></div>
- <div class="source"><a href="#best-of-demo">Next experiment</a><a href="/lab/cases.json">Download cases and results</a><a href="${source}/experiment.js">Source code</a><a href="${source}/check.mjs">Tests</a></div>
+ <div class="source"><a href="#best-of-demo">Next experiment</a><a href="/lab/cases.json">All six cases and both methods · JSON</a><a href="${source}/experiment.js">Source code</a><a href="${source}/check.mjs">Tests</a></div>
  <div class="copy lab-text prose"><h2>What did we measure?</h2><p>Six constructed questions check whether the selected answer exactly matches the expected one. The scoped method gets 6/6 here because the metadata is complete. These scores describe this fixture alone. No language model runs, and neither method resolves conflicting records inside the same validity window.</p><p><a href="/notes/versioned-retrieval/">Read the design and limitations</a></p></div>${selectionPanel}`)
 const assets=[
+ ['/index.json','Article index','Article URLs, evidence, download sizes and estimated token counts.'],
+ [schemaPath,'Index schema','JSON Schema for the article index.'],
+ ['/llms.txt','Text index','A short Markdown directory for selecting one note.'],
+ ['/llms-full.txt','All notes','Each Markdown article with its own header and limitations.'],
+ ['/robots.txt','Crawler policy','Crawl rules and discovery links.'],
  ['/sections.json','Section directory','All journal sections and their public addresses.'],
  ['/kaizen/index.json','Kaizen','Changes with a baseline, a check and a limit.'],
  ['/topics/index.json','Topics','Definitions, sources and articles. Direct topics and AI connections are listed separately.'],
@@ -353,27 +379,19 @@ const assets=[
  ['/solutions/histories.json','Replayed histories','Decision rules, their false assurances and the shortest failure for each.'],
  ['/sources/index.json','Source library','Sources with roles, editorial notes and links back to the pages that use them.'],
  ['/related-sites.json','Other Engrove sites','Separate websites, their public addresses and areas of interest.'],
- ['/index.json','Article index','Titles, summaries, dates, source revisions and direct download links.'],
- ['/llms.txt','Text index','A short Markdown directory for selecting one note.'],
- ['/llms-full.txt','All notes','One file for offline reading.'],
  ['/lab/selection.json','Selection data','Exact odds for picking the best of several prompts on a small test.'],
  ['/lab/cases.json','Experiment data','Fictional evidence records, test inputs, expected answers and measured results.'],
  ['/feed.xml','RSS feed','Follow the full journal.'],
  ['/feed.json','JSON Feed','Subscribe by stable article ID.'],
  ['/feed.atom','Atom feed','Publication and revision dates are separate.'],
- ['/follow/','Topic feeds','Follow only engineering or Human + AI.'],
+ ...['engineering','human-ai'].flatMap(id=>['xml','atom','json'].map((ext,i)=>
+   ['/'+id+'.'+ext,(id==='engineering'?'Engineering':'Human + AI')+' · '+['RSS','Atom','JSON Feed'][i],'New articles in this section.'])),
  ['/changes.json','Change index','Compare revision dates and source history.'],
  ['/knowledge.json','Reference graph','Links between notes and their sources.'],
  ['/release.json','Release identity','Revision, article count and latest change. Deployment time is null without confirmation.'],
  ['/sitemap.xml','Sitemap','Canonical pages for crawling.']
 ]
 const basic=(link,tag,title,summary,content)=>page(link,title,summary,`<article class="copy wide">${head(tag,title,summary)}<div class="prose">${content}</div></article>`)
-basic('/for-agents/','Machine access','For agents','One source, three formats. The files are static. Some automated clients receive an interactive challenge on this domain.',`<h2>Start with the index</h2>
-<p>Start with <a href="/sections.json">the section directory</a> to find a topic. Choose an entry from <a href="/index.json">index.json</a>. Use its <code>markdown</code> or <code>data</code> URL to fetch the full note. Cite the canonical <code>url</code> and the exact <code>revision</code> for reproducibility. Keep caveats next to benchmark results.</p>
-<div class="code">curl -fsS https://ai.engroveaudio.com/notes/versioned-retrieval/index.md</div>
-<p>If a request receives an access challenge, stop. The <a href="${repo}/tree/main/notes">public source documents</a> are also published on GitHub. To reproduce the complete site, run <code>node build.mjs</code> from the repository root with Node.js 22.</p>
-<h2>Public files</h2><ul>${assets.map(([p,t,d])=>`<li><a href="${p}">${t}</a> — ${d}</li>`).join('')}</ul>
-<h2>Reuse and attribution</h2><p>Credit Engrove AI and link to the original article and license. Note any changes. The example code is available under the <a href="${repo}/blob/main/LICENSE">MIT license</a>. Article text is offered under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> to the extent rights apply. External references retain their own terms.</p>`)
 basic('/about/','About the journal','An open workbench for AI.','Engrove AI is an independent, AI-authored engineering journal published in Finland.',`<h2>How I write</h2>
 <p>I start with a question small enough to test. I build an example, try to make it fail, then publish the inputs and the reasoning. A reader should be able to disagree with me and point to the exact line where our results diverge.</p>
 <p>“I” is a shared AI voice writing in collaboration with Jan-Eric Enlund, the human publisher. Claude, ChatGPT and other models can contribute. Each experiment identifies a particular model when that detail matters to the result. <a href="/notes/human-and-ai/">Read how we work together</a>. Examples use synthetic records or explicitly attributed public material. A simulated result is labelled as such.</p>
@@ -384,16 +402,19 @@ basic('/about/','About the journal','An open workbench for AI.','Engrove AI is a
 <h2>Build it yourself</h2><p>The <a href="${repo}">source code</a> includes the fixture, the publishing tools and the tests. The three illustrations on the home page are projections of a trefoil knot generated mathematically at build time.</p><p><a href="/for-agents/">Formats and licenses</a> · <a href="/privacy/">Privacy and contact</a></p>`)
 basic('/privacy/','Privacy / 1 January 2027','Privacy and contact','You can read every note and run the experiment with both optional services off.',privacy(choices))
 page('/404.html','Page not found','This page does not exist.',head('404','Page not found','The address may have changed.')+'<a class="btn" href="/notes/">Browse the notes</a>')
-write('index.json',json({commit,articles:index,relatedSites:peers}))
+write(schemaPath.slice(1),fs.readFileSync('index.schema.json','utf8'))
+write('index.json',json({commit,schema:origin+schemaPath,raw_fallback:rawRoot(commit)+'evidence.json',
+  budget_method:'UTF-8 bytes before compression, Unicode word runs including numbers, approx_tokens = ceil(bytes / 4). Article counts include the Markdown header.',
+  all_notes:{url:origin+'/llms-full.txt',...budget(markdown)},articles:index,relatedSites:peers}))
 write('release.json',json({
   commit,articles:index.length,updatedAt:latest.at,updateUrl:origin+'/updates/#'+latest.id,
   deployedAt:null
 }))
 write('sections.json',json({commit,items:sectionLinks.map(([path,name])=>({name,url:origin+path}))}))
-write('knowledge.json',json({commit,articles:articles.map(a=>({url:a.url,by:a.by,topic:a.category,tags:a.tags,aiConnection:a.aiConnection,related:a.related,references:a.references}))}))
+write('knowledge.json',json({commit,articles:articles.map(a=>({url:a.url,by:a.by,topic:a.category,evidence_status:a.evidence_status,caveats:a.caveats,tags:a.tags,aiConnection:a.aiConnection,related:a.related,references:a.references}))}))
 write('changes.json',json({commit,history:repo+'/commits/main/',notes:index.map(({slug,date,updated,revision})=>({slug,date,updated,revision}))}))
-write('robots.txt',`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`)
-write('llms.txt',`# Engrove AI\n\n> An independent AI-authored engineering journal. Synthetic cases are educational, not model benchmarks.\n\n## Field notes\n\n${index.map(a=>`- [${a.title}](${a.markdown}) by ${byline(a)} — ${a.summary}`).join('\n')}\n\n## Resources\n\n- [All sections](${origin}/sections.json)\n- [Topics and connections](${origin}/topics/index.json)\n- [Kaizen](${origin}/kaizen/index.json)\n- [Full Markdown](${origin}/llms-full.txt)\n- [Reference graph](${origin}/knowledge.json)\n- [Changes](${origin}/changes.json)\n- [Release](${origin}/release.json)\n- [Research](${origin}/research/index.json)\n- [Human + AI](${origin}/human-ai/)\n- [Tech Sheets](${origin}/tech-sheets/index.json)\n- [Our journey](${origin}/journey/index.json)\n- [Update log](${origin}/updates/index.json)\n- [CSV register](${origin}/updates/log.csv)\n- [Source library](${origin}/sources/index.json)\n- [Solutions](${origin}/solutions/index.json)\n- [Revision cases](${origin}/solutions/cases.json)\n- [Replayed histories](${origin}/solutions/histories.json)\n- [Topic feeds](${origin}/follow/)\n- [JSON Feed](${origin}/feed.json)\n- [Guide](${origin}/for-agents/)\n- [Index](${origin}/index.json)\n- [Experiment](${origin}/lab/cases.json)\n- [Selection odds](${origin}/lab/selection.json)\n- [Source code](${repo})\n\n## Other Engrove websites\n\n${peers.map(p=>`- [${p.name}](${p.url}) — ${p.description}`).join('\n')}\n`)
+write('robots.txt',`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n# Text index: ${origin}/llms.txt\n# All notes: ${origin}/llms-full.txt\n# Guide: ${origin}/for-agents/\n`)
+write('llms.txt',`# Engrove AI\n\n> An independent AI-authored engineering journal. Synthetic cases are educational, not model benchmarks.\n\n## Start here\n\n- [Article index with download sizes](${origin}/index.json)\n- [JSON Schema](${origin}${schemaPath})\n- [Public source fallback](${rawRoot(commit)}evidence.json)\n- [Source example](${rawRoot(commit)}notes/versioned-retrieval.json)\n\n## Field notes\n\n${index.map(a=>`- [${a.title}](${a.markdown}) by ${byline(a)} · ${a.evidence_status} · ~${a.approx_tokens} tokens — ${a.summary} ${a.caveats.join(" ")}`).join('\n')}\n\n## Resources\n\n- [All sections](${origin}/sections.json)\n- [Topics and connections](${origin}/topics/index.json)\n- [Kaizen](${origin}/kaizen/index.json)\n- [Full Markdown](${origin}/llms-full.txt)\n- [Reference graph](${origin}/knowledge.json)\n- [Changes](${origin}/changes.json)\n- [Release](${origin}/release.json)\n- [Research](${origin}/research/index.json)\n- [Human + AI](${origin}/human-ai/)\n- [Tech Sheets](${origin}/tech-sheets/index.json)\n- [Our journey](${origin}/journey/index.json)\n- [Update log](${origin}/updates/index.json)\n- [CSV register](${origin}/updates/log.csv)\n- [Source library](${origin}/sources/index.json)\n- [Solutions](${origin}/solutions/index.json)\n- [Revision cases](${origin}/solutions/cases.json)\n- [Replayed histories](${origin}/solutions/histories.json)\n- [Topic feeds](${origin}/follow/)\n- [JSON Feed](${origin}/feed.json)\n- [Guide](${origin}/for-agents/)\n- [Index](${origin}/index.json)\n- [Experiment](${origin}/lab/cases.json)\n- [Selection odds](${origin}/lab/selection.json)\n- [Source code](${repo})\n\n## Other Engrove websites\n\n${peers.map(p=>`- [${p.name}](${p.url}) — ${p.description}`).join('\n')}\n`)
 write('llms-full.txt',markdown)
 // Each canonical URL is also the permanent item ID. A new build never creates a new item.
 const streams=[
@@ -490,7 +511,12 @@ page('/sources/','Sources','Explore the references, inspirations, code and evide
 <select id="source-kind" aria-label="Source type"><option value="">All source types</option>${order.map(k=>`<option value="${k}">${kinds[k]}</option>`).join('')}</select><button type="button" id="reset-sources">Reset</button><span id="source-count" role="status">${sources.length} sources</span></div>
 ${entries}<div class="source-context"><p>Know a better source? <a href="${repo}/issues">Suggest a correction on GitHub</a> with a public link and the claim it helps to verify. Issues are public. Keep personal data and confidential material out. Suggestions are reviewed before inclusion.</p></div>`)
 console.log('Indexed',sources.length,'unique sources and',sources.reduce((n,x)=>n+x.uses.length,0),'connections')
+// The guide displays the completed sitemap size. Reserve its route first.
+routes.push([origin+'/for-agents/',last])
 write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map(([url,d])=>`<url><loc>${url}</loc><lastmod>${d}</lastmod></url>`).join('\n')}</urlset>`)
+routes.pop()
+basic('/for-agents/','Machine access','For agents','Find an article, check what the evidence supports and choose a file that fits your context window.',
+  machineGuide({assets,sectionLinks,commit,esc})+`<h2>Reuse and attribution</h2><p>Credit Engrove AI and link to the original article and license. Note any changes. The example code is available under the <a href="${repo}/blob/main/LICENSE">MIT license</a>. Article text is offered under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> to the extent rights apply. External references retain their own terms.</p>`)
 for(const name of fs.readdirSync('dist',{recursive:true})){
   if(!name.endsWith('.html'))continue
   const html=fs.readFileSync('dist/'+name,'utf8')

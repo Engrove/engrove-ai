@@ -305,8 +305,18 @@ def check_front_page(page):
         headline = stories.first.locator("h3").bounding_box()
         print("Latest headline", width, round(headline["y"]), round(headline["y"]+headline["height"]))
         assert headline["y"] < height and headline["y"]+headline["height"] <= height, (width,headline)
+        row=page.locator(".machine-access")
+        assert row.is_visible() and row.bounding_box()["y"] < headline["y"]
+        assert row.locator("a").all_text_contents() == ["/for-agents/", "/index.json", "/llms.txt"]
+        assert row.locator("a").evaluate_all(hrefs) == row.locator("a").all_text_contents()
+        assert row.evaluate("el=>el.scrollWidth<=el.clientWidth+1")
         assert page.locator(".hero h1").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
         assert page.locator(".latest").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+    page.locator(".machine-access a").first.click()
+    page.wait_for_url(SITE+"/for-agents/")
+    assert page.locator(".agent-files a code").first.inner_text()=="/index.json"
+    assert page.locator(".agent-pages a").count()==len(json.loads(files["/sections.json"].read_text())["items"])
+    page.goto(SITE)
     page.locator(".hero a.btn").click()
     page.wait_for_url(notes[0]["url"])
     page.goto(SITE)

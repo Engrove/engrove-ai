@@ -14,11 +14,20 @@ const later='0'.repeat(40)
 const stub=swap=>'data:text/javascript,'+encodeURIComponent(`
 import {readFile} from 'node:fs/promises'
 let later=false
-globalThis.fetch=async url=>{
+const {onRequest}=await import('file://'+process.cwd()+'/article-response.js')
+globalThis.fetch=async (url,options={})=>{
   const path=new URL(url).pathname
   let body=await readFile('dist'+path+(path.endsWith('/')?'index.html':''),'utf8')
   if(${swap}&&/^\\/notes\\/./.test(path))later=true
   if(later)body=body.replaceAll('${commit}','${later}')
+  if(options.headers?.accept){
+    const request=new Request(url,options)
+    if(path==='/')return new Response(null,{headers:{Link:'</for-agents/>, </llms.txt>, </index.json>'}})
+    return onRequest({request,env:{ASSETS:{fetch:async r=>{
+      const file=new URL(r.url).pathname
+      return new Response(r.method==='HEAD'?null:await readFile('dist'+file+(file.endsWith('/')?'index.html':'')))
+    }}}})
+  }
   return {status:200,text:async()=>body}
 }`)
 // The first attempt answers the question. Stop before the verifier waits for a slow deployment.

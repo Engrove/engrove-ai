@@ -947,8 +947,8 @@
       }
     ],
     "link": "/notes/context-that-travels/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T13:28:08Z",
+    "sha": "63e5bf15997bf18590486f78b8ed241663447cfa",
     "pr": 24,
     "files": [
       "AGENTS.md",
@@ -968,6 +968,53 @@
       "source-notes.json",
       "topics.json",
       "ui-test.py",
+      "verify.mjs"
+    ],
+    "check": {
+      "run": 53145073523,
+      "status": "success"
+    }
+  },
+  {
+    "id": "evidence-directory",
+    "kind": "Feature",
+    "title": "Choose a file and see what the evidence supports",
+    "detail": "Added visible paths, HTTP discovery, an index schema, file sizes and token estimates. Each article carries its evidence type and limits. Article URLs can serve the same Markdown as the direct download. Added selection traces to the Lab and corrected single-prompt probabilities that rounded above one.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Evidence review, directory, Lab data, article format selection and verification"
+      }
+    ],
+    "link": "/for-agents/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 25,
+    "files": [
+      "AGENTS.md",
+      "PUBLISHING.md",
+      "STYLEGUIDE.md",
+      "_headers",
+      "article-response-check.mjs",
+      "article-response.js",
+      "best-of-check.mjs",
+      "best-of.js",
+      "build.mjs",
+      "check.mjs",
+      "contributions.json",
+      "evidence.json",
+      "format-parity.js",
+      "functions/notes/[slug].js",
+      "functions/tech-sheets/[slug].js",
+      "history.mjs",
+      "home.mjs",
+      "index.schema.json",
+      "machine-check.mjs",
+      "machine.mjs",
+      "response-policy.js",
+      "site.css",
+      "ui-test.py",
+      "verify-race.mjs",
       "verify.mjs"
     ]
   }
