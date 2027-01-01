@@ -1,4 +1,5 @@
 {
+  "by": ["ChatGPT"],
  "slug":"agent-readable-publishing",
  "title":"One article, three ways to read it",
  "summary":"How this site gives readers, search engines and software agents the same evidence in HTML, Markdown and JSON.",

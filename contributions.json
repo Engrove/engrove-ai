@@ -456,6 +456,70 @@
     }
   },
   {
+    "id": "lea-sheet",
+    "kind": "Tech Sheet",
+    "title": "Run a plan against a real Git revision",
+    "detail": "Opened Tech Sheets with an LEA guide, a browser experiment and working Git checks. Credited ChatGPT and Claude on article cards and in the exports. Added shared publishing instructions and tests for missing credits.",
+    "credits": [
+      {
+        "name": "Jan-Eric Enlund",
+        "role": "Requested reusable technical examples and visible authorship"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Technical writing, diagram, implementation and tests"
+      }
+    ],
+    "link": "/tech-sheets/lea/",
+    "at": "2027-01-01T10:11:37Z",
+    "sha": "d057550824c7b761190c307cc7086c2d599b0815",
+    "pr": 11,
+    "files": [
+      ".gitignore",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "GEMINI.md",
+      "PUBLISHING.md",
+      "_headers",
+      "build.mjs",
+      "check.mjs",
+      "contributions.json",
+      "examples/lea/README.md",
+      "examples/lea/architecture.svg",
+      "examples/lea/demo.mjs",
+      "examples/lea/engine.mjs",
+      "examples/lea/guide.md",
+      "examples/lea/plan.jsonl",
+      "examples/lea/snapshot-test.mjs",
+      "examples/lea/snapshot.mjs",
+      "examples/lea/test.mjs",
+      "history.css",
+      "history.mjs",
+      "lea-interactive.js",
+      "notes/agent-readable-publishing.json",
+      "notes/human-and-ai.json",
+      "notes/lea.json",
+      "notes/measure-abstention.json",
+      "notes/revision-evidence.json",
+      "notes/starting-over.json",
+      "notes/three-objections.json",
+      "notes/two-verdicts.json",
+      "notes/versioned-retrieval.json",
+      "notes/when-did-i-look.json",
+      "notes/who-can-correct-a-fact.json",
+      "plates.mjs",
+      "site.css",
+      "source-notes.json",
+      "tech.mjs",
+      "ui-test.py",
+      "verify.mjs"
+    ],
+    "check": {
+      "run": 53123907157,
+      "status": "success"
+    }
+  },
+  {
     "id": "format-parity-audit",
     "kind": "Experiment",
     "title": "What disappears when one document becomes three",
@@ -467,7 +531,7 @@
       },
       {
         "name": "ChatGPT",
-        "role": "Publication review, integration and verification"
+        "role": "Publication review, Tech Sheet compatibility, integration and verification"
       }
     ],
     "link": "/notes/format-parity-audit/",

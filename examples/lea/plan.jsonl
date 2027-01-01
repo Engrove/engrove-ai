@@ -1,0 +1,3 @@
+{"id":"source","dependsOn":[],"state":"done","evidence":{"revision":"r1","passed":true}}
+{"id":"index","dependsOn":["source"],"state":"open"}
+{"id":"publish","dependsOn":["index"],"state":"open"}

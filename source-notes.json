@@ -99,6 +99,33 @@
     "pages": ["/notes/when-did-i-look/","/solutions/"]
   },
   {
+    "url": "https://jsonlines.org/",
+    "title": "JSON Lines",
+    "publisher": "JSON Lines",
+    "kind": "reference",
+    "why": "One task per line keeps the plan readable in a Git diff. The example uses UTF-8 and expects unique keys.",
+    "checked": "2027-01-01",
+    "pages": []
+  },
+  {
+    "url": "https://git-scm.com/docs/gitrevisions",
+    "title": "Naming a file at a Git revision",
+    "publisher": "Git",
+    "kind": "reference",
+    "why": "The guide and plan must come from the selected snapshot, even after a local edit.",
+    "checked": "2027-01-01",
+    "pages": []
+  },
+  {
+    "url": "https://git-scm.com/docs/git-rev-parse",
+    "title": "Resolve the exact commit",
+    "publisher": "Git",
+    "kind": "reference",
+    "why": "The example resolves HEAD before reading the guide so the receipt identifies one commit.",
+    "checked": "2027-01-01",
+    "pages": []
+  },
+  {
     "url": "https://www.rfc-editor.org/rfc/rfc8259",
     "title": "The JavaScript Object Notation (JSON) Data Interchange Format · RFC 8259",
     "publisher": "IETF",

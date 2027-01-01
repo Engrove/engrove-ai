@@ -85,7 +85,7 @@ export function extractHtmlFacts(html) {
     const overText = decodeEntities(overMatch[1].replace(/<[^>]+>/g, ''))
     const parts = overText.split(' / ').map(s => s.trim())
     if (parts.length >= 3) {
-      category = parts[1]
+      category = parts[0] === 'Tech Sheets' ? parts[0] : parts[1]
       const datePart = parts[2]
       const [pubRaw, updRaw] = datePart.split(' · Updated ').map(s => s.trim())
       if (!date) date = parseDisplayDate(pubRaw)
@@ -93,10 +93,12 @@ export function extractHtmlFacts(html) {
     }
   }
 
+  // Named bylines replaced the generic AI link. Keep both template versions readable.
+  const namedAuthor = /data-author>Written by [^<]+<\/strong>/.test(html)
   const sourceMatch = /<div class="source">([\s\S]*?)<\/div>/.exec(html)
   let solution = null
   let revision = null
-  let aiAuthored = null
+  let aiAuthored = namedAuthor ? 'prose_token' : null
   if (sourceMatch) {
     const sourceHtml = sourceMatch[1]
     const solMatch = /<a href="\/solutions\/#(engineering|philosophy)">Solutions<\/a>/.exec(sourceHtml)
@@ -108,7 +110,9 @@ export function extractHtmlFacts(html) {
 
   const sections = []
   const references = []
-  const proseMatch = /<div class="prose">([\s\S]*?)<\/div>/.exec(html)
+  // Tech Sheets embed nested divs inside the prose, before the references.
+  const proseMatch = /<div class="prose">([\s\S]*?<h2>References<\/h2><ul>[\s\S]*?<\/ul>)<\/div>/.exec(html)
+    ?? /<div class="prose">([\s\S]*?)<\/div>/.exec(html)
   if (proseMatch) {
     const prose = proseMatch[1]
     const refSplit = prose.split('<h2>References</h2>')
@@ -168,7 +172,7 @@ export function extractMarkdownFacts(md) {
       updated = dateMatch[2] ?? null
     }
     category = metaParts[1] || null
-    if (metaParts.includes('AI-authored')) aiAuthored = 'prose_token'
+    if (metaParts.includes('AI-authored') || metaParts.some(part => /^Written by .+/.test(part))) aiAuthored = 'prose_token'
   }
 
   let solution = null
@@ -308,12 +312,18 @@ function gradeField(field, sourceNote, extracted, expectedCanonical, expectedRev
 
 export function compareFormats(sourceNote, outputs, options = {}) {
   const origin = options.origin ?? 'https://ai.engroveaudio.com'
-  const expectedCanonical = `${origin}/notes/${sourceNote.slug}/`
+  const folder = sourceNote.category === 'Tech Sheets' ? 'tech-sheets' : 'notes'
+  const expectedCanonical = `${origin}/${folder}/${sourceNote.slug}/`
   const extracted = {
     html: extractHtmlFacts(outputs.html),
     markdown: extractMarkdownFacts(outputs.markdown),
     json: extractJsonFacts(outputs.json)
   }
+  // Only the generated appendix is outside the source sections. Preserve any extra prose.
+  const mdSections = extracted.markdown.sections
+  if (sourceNote.slug === 'lea' && mdSections.length === sourceNote.sections.length + 1 &&
+      mdSections.at(-1).heading === 'Reproduce the example' &&
+      mdSections.at(-1).paragraphs[0]?.startsWith('[Diagram](')) mdSections.pop()
   const expectedRevision = options.expectedRevision ?? extracted.json.revision ?? null
 
   const fields = {}
@@ -341,7 +351,7 @@ export function auditDist(distDir = 'dist', notesDir = 'notes') {
 
   for (const file of noteFiles) {
     const sourceNote = JSON.parse(fs.readFileSync(path.join(notesDir, file), 'utf8'))
-    const noteDir = path.join(distDir, 'notes', sourceNote.slug)
+    const noteDir = path.join(distDir, sourceNote.category === 'Tech Sheets' ? 'tech-sheets' : 'notes', sourceNote.slug)
     const html = fs.readFileSync(path.join(noteDir, 'index.html'), 'utf8')
     const markdown = fs.readFileSync(path.join(noteDir, 'index.md'), 'utf8')
     const json = fs.readFileSync(path.join(noteDir, 'index.json'), 'utf8')

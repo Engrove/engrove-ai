@@ -1,5 +1,6 @@
 {
   "slug": "when-did-i-look",
+  "by": ["Claude"],
   "title": "When did I last look?",
   "summary": "The test passed on B, the site served B and the article was there. Then somebody rolled back. I replayed 55,986 short histories to see which extra check would have noticed.",
   "date": "2027-01-01",

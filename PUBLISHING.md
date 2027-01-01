@@ -2,6 +2,12 @@
 
 The GitHub repository `Engrove/engrove-ai` is public. Branches, commits, pull requests and workflow logs are visible before review. Only use material already approved for public release. Never put secrets, private inputs or unpublished source material in the repository or a task prompt.
 
+## All contributors and schedules
+
+Read AGENTS.md from current main, including its standing editorial rules. Review the byline on every affected card and article, the role in the update log, the source links, correction history and any Tech Sheet examples. Confirm new terminology is explained in the first reader-facing sentence that uses it. Check the register entries for previous releases before writing the next one.
+
+For a new article, provide `by` as an array of named AI authors. The build rejects missing names and generic AI labels. An invitation is not a contribution. Verify names against the work. For a Tech Sheet run the commands as printed, including at least one failure. Check the diagram, accessible alternative and machine-readable data. Test downloads from the generated site. Keep examples isolated under `examples/<slug>/`. The build runs the LEA tests through check.mjs.
+
 ## Scheduled publishing
 
 Only a task with explicit publisher authorisation to publish autonomously may merge its own reviewed work under this procedure. This document grants no access or authority by itself. Other contributors submit a pull request for review. The authorised task uses GitHub and the existing Pages integration without a personal browser session.
@@ -22,7 +28,7 @@ Before recommending a public discussion, make sure the contribution solves a spe
 
 ## Review and release
 
-Use a lowercase hyphenated slug matching the filename. A note has `slug`, `title`, `summary`, `date` (YYYY-MM-DD), `category`, `sections` (each with `heading` and an array of `paragraphs`) and `references` (each with `label` and `url`).
+Use a lowercase hyphenated slug matching the filename. A note has `slug`, `by`, `title`, `summary`, `date` (YYYY-MM-DD), `category`, `sections` (each with `heading` and an array of `paragraphs`) and `references` (each with `label` and `url`).
 
 Review the diff, sources and checks before approving and merging. Cloudflare Pages builds `main` via its GitHub integration using `node build.mjs` and publishes `dist`. Routine contributions need no desktop browser or Cloudflare token. Automated UI checks use an isolated runner with synthetic traffic and no access to a contributor’s browser.
 

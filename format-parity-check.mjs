@@ -94,6 +94,26 @@ assert.equal(amendedMd.fields.solution.markdown, 'preserved')
 
 console.log('Verified 5 synthetic format-parity checks (including 4 counterexamples)')
 
+// Current Tech Sheet templates add a named byline, nested controls and a generated appendix.
+{
+  const sheet = { ...sample, slug: 'lea', category: 'Tech Sheets', by: ['Gemini'] }
+  const fixture = renderSample(sheet)
+  for (const key of Object.keys(fixture)) fixture[key] = fixture[key].replaceAll('/notes/lea/', '/tech-sheets/lea/')
+  fixture.html = fixture.html.replace('Field notes</a> / Tech Sheets', 'Tech Sheets</a> / Engineering')
+    .replace('<a href="/about/">Written by AI</a>', '<strong data-author>Written by Gemini</strong>')
+    .replace('<h2>References', '<div><div>Demo</div></div><h2>References')
+  fixture.markdown = fixture.markdown.replace('AI-authored', 'Written by Gemini')
+    .replace('## References', '## Reproduce the example\n\n[Diagram](/diagram.svg)\n\n## References')
+  const result = compareFormats(sheet, fixture)
+  for (const field of ['category', 'canonicalUrl', 'sections', 'references']) {
+    assert.deepEqual(Object.values(result.fields[field]), ['preserved', 'preserved', 'preserved'], field)
+  }
+  assert.deepEqual(Object.values(result.fields.aiAuthored), ['transformed', 'transformed', 'preserved'])
+  fixture.markdown = fixture.markdown.replace(sheet.sections[0].paragraphs[0], 'Changed source paragraph')
+  assert.equal(compareFormats(sheet, fixture).fields.sections.markdown, 'mismatch')
+  console.log('Verified Tech Sheet paths, named bylines, source sections and a changed paragraph')
+}
+
 if (process.argv.includes('--dist')) {
   const audit = auditDist('dist', 'notes')
   assert.equal(audit.mismatches, 0, `Expected 0 mismatches, found ${audit.mismatches}`)

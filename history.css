@@ -70,7 +70,7 @@
 .what .failure{color:var(--deep);font-weight:bold}.what .success{color:#245536}
 .what details{margin:18px 0 0;color:var(--quiet);font-size:14px}
 .what summary{cursor:pointer;width:max-content;max-width:100%}.what code{display:block;margin:4px 0}
-@media(max-width:1100px){
+@media(max-width:1400px){
   .rail button span{display:none}.rail button{text-align:center}.rail button:after{left:calc(50% - 3.5px)}
   .journey-call span{display:none}
 }
