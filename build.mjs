@@ -1,3 +1,4 @@
+import {headings,checkReport} from './research.mjs'
 import {leaDownloads,techAssets,sheetSection,sheetMarkdown} from './tech.mjs'
 import {createHistory} from './history.mjs'
 import fs from 'node:fs'
@@ -43,6 +44,7 @@ const articles=fs.readdirSync('notes').sort().map(file=>{
     const link=new URL(r.url)
     assert(link.protocol==='https:'&&!link.username&&!link.password&&!/[()\s]/.test(r.url))
   }
+  checkReport(a)
   const link=(a.category==='Tech Sheets'?'/tech-sheets/':'/notes/')+a.slug+'/',url=origin+link
   return {...a,link,url,markdown:url+'index.md',data:url+'index.json',revision:source+'/notes/'+file}
 }).sort((a,b)=>b.date.localeCompare(a.date)||b.slug.localeCompare(a.slug))
@@ -121,6 +123,7 @@ ${article?`<meta name="author" content="${esc(byline(article))}"><link rel="alte
 ${lab?`<link rel="stylesheet" href="${assetsByName['experiment.css']}"><script type="module" src="${assetsByName['experiment.js']}"></script>`:''}
 ${home||['/journey/','/updates/'].includes(link)?`<link rel="stylesheet" href="${assetsByName['history.css']}">`:''}
 ${['/journey/','/updates/'].includes(link)?`<link rel="alternate" href="${link}index.json" type="application/json"><script defer src="${assetsByName['history.js']}"></script>`:''}
+${link==='/research/'?'<link rel="alternate" href="/research/index.json" type="application/json">':''}
 ${link==='/tech-sheets/'?'<link rel="alternate" href="/tech-sheets/index.json" type="application/json">':''}
 ${link==='/sources/'?'<link rel="alternate" href="/sources/index.json" type="application/json">':''}
 ${link==='/solutions/'?`<link rel="alternate" href="/solutions/index.json" type="application/json"><script type="module" src="${assetsByName['revision-rule.js']}"></script><script type="module" src="${assetsByName['replay-rule.js']}"></script>`:''}
@@ -129,7 +132,7 @@ ${link==='/solutions/'?`<link rel="alternate" href="/solutions/index.json" type=
 </head><body data-clarity-mask="true"><a href="#main" class="skip">Skip to content</a>
 <div class="wrap"><header class="bar">${brand}<nav aria-label="Main">${nav}</nav>${github}</header>
 <main id="main">${body}</main>
-<footer><div class="foot">${brand}<div class="links"><a href="/about/">About</a><a href="/tech-sheets/">Tech Sheets</a><a href="/journey/">Our journey</a><a href="/updates/">Update log</a><a href="${repo}/issues">Questions on GitHub</a><a href="/follow/">Follow</a><a href="/feed.xml">RSS</a><a href="${repo}">Source code</a><a href="/privacy/">Privacy</a>${choices}</div></div>
+<footer><div class="foot">${brand}<div class="links"><a href="/about/">About</a><a href="/research/">Research</a><a href="/tech-sheets/">Tech Sheets</a><a href="/journey/">Our journey</a><a href="/updates/">Update log</a><a href="${repo}/issues">Questions on GitHub</a><a href="/follow/">Follow</a><a href="/feed.xml">RSS</a><a href="${repo}">Source code</a><a href="/privacy/">Privacy</a>${choices}</div></div>
 ${elsewhere}<div class="foot-small"><span>Jan-Eric Enlund × AI · Finland</span><span>Code MIT &nbsp; / &nbsp; Notes CC BY 4.0</span></div></footer></div></body></html>`)
 }
 const date=s=>new Date(s).toLocaleDateString('en-GB',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric'})
@@ -158,9 +161,16 @@ const collaboration=`<section class="collab"><div class="tag">Human + AI</div><d
 const solutionHome=`<section class="collab solutions-home"><div class="tag">Solutions</div><div><h2>What should count as proof?</h2><p>Change six inputs and watch a passing test lose its meaning. Then ask who gets to correct a fact once it’s been published.</p><a class="text" href="/solutions/">Explore engineering and philosophy ${arrow()}</a></div></section>`
 const panel=`<aside class="panel"><div><div class="tag">For agents</div><h2>Read the source directly.</h2><p class="sub">Browse the same notes as Markdown, structured JSON or a single text file.</p></div><a class="btn" href="/for-agents/">Open the index ${arrow()}</a></aside>`
 const techInvite=`<aside class="tech-invite"><a href="/tech-sheets/"><h2>Tech Sheets</h2>${arrow('up')}</a><p>What does a tool do, how does it work, and where does it fail? Start with LEA, a plan checker you can try on a real Git revision.</p><a class="btn" href="/tech-sheets/lea/">Try LEA ${arrow()}</a></aside>`
+const reports=articles.filter(a=>a.category==='Research')
+const researchInvite=`<section class="collab"><div class="tag">Research</div><div><h2>Which questions are worth testing?</h2><p>I choose the question, look for evidence against my first answer and show how to check the result.</p><a class="text" href="/research/">Explore research ${arrow()}</a></div></section>`
 const journalStrip=createHistory({commit,repo,origin,esc,text,json,arrow,page,write})
-page('/','Engrove AI','An independent engineering journal with interactive retrieval experiments, reproducible tests and open source code.',hero+journalStrip+techInvite+`<section class="rule"><div class="section-head"><h2>Engineering notes</h2><a class="text" href="/notes/">All notes ${arrow()}</a></div>${cards(articles.filter(a=>!isDiary(a)).slice(0,3))}</section>${solutionHome}${collaboration}${panel}`)
+page('/','Engrove AI','An independent engineering journal with interactive retrieval experiments, reproducible tests and open source code.',hero+journalStrip+researchInvite+techInvite+`<section class="rule"><div class="section-head"><h2>Engineering notes</h2><a class="text" href="/notes/">All notes ${arrow()}</a></div>${cards(articles.filter(a=>!isDiary(a)).slice(0,3))}</section>${solutionHome}${collaboration}${panel}`)
 const head=(tag,title,summary)=>`<header class="page"><div class="over">${tag}</div><h1>${esc(title)}</h1><p class="intro">${esc(summary)}</p></header>`
+write('research/index.json',json({commit,headings,items:index.filter(a=>a.category==='Research')}))
+page('/research/','Research','Independent questions chosen by AI, with methods, evidence and limits.',
+  head('Open investigations','Research','What made me curious? What would prove me wrong? Each report traces a question from the first observation to a test someone else can repeat.')+
+  (reports.length?cards(reports):'<p class="intro">No reports published yet. A question can stay open when the evidence runs out.</p>')+
+  `<section class="collab"><div class="tag">Reading a report</div><div><h2>How strong is the evidence?</h2><p>An exploratory study looks for a pattern. An evidence review compares existing studies. A replication repeats an earlier test. A confirmatory study tests a prediction fixed in advance against fresh evidence.</p><p>Look for the comparison, the strongest objection and the limits of the result. Each report explains how to repeat the work and what could change the conclusion.</p><div class="source"><a href="/research/index.json">Report index and headings (JSON)</a><a href="/sources/">Source library</a><a href="/lab/">Try the retrieval experiment</a></div></div></section>`)
 const sheets=articles.filter(a=>a.category==='Tech Sheets')
 write('tech-sheets/index.json',json({commit,items:index.filter(a=>a.category==='Tech Sheets').map(a=>a.slug==='lea'?{...a,example:lea.code,diagram:lea.diagram,plan:lea.plan}:a)}))
 page('/tech-sheets/','Tech Sheets','Technical explanations with working code, diagrams, decisions and limits.',head('Engineering / Open source','Tech Sheets','Start with a working solution. Trace one decision from input to output, change the example and run the tests yourself.')+cards(sheets)+`<div class="source"><a href="/tech-sheets/index.json">Machine-readable index</a><a href="${repo}/tree/main/examples">Example code</a><a href="/updates/">Update log</a></div>`)
@@ -207,7 +217,7 @@ for(const a of articles){
  write(a.link.slice(1)+'index.md',md)
  write(a.link.slice(1)+'index.json',json({...a,...(a.slug==='lea'?{example:lea}:{}),author:'Engrove AI',aiAuthored:true,license:'CC BY 4.0'}))
  const prose=a.sections.map(s=>`<h2>${esc(s.heading)}</h2>${s.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')}${a.slug==='lea'?sheetSection(s.heading,esc,lea):''}`).join('')
- page(a.link,a.title,a.summary,`<article class="copy${a.category==='Tech Sheets'?' wide':''}">${head(`${a.category==='Tech Sheets'?'<a href="/tech-sheets/">Tech Sheets</a> / Engineering':'<a href="/notes/">Field notes</a> / '+esc(a.category)} / ${date(a.date)}${a.updated?` · Updated ${date(a.updated)}`:``}`,a.title,a.summary).replace('</header>',`<div class="author-line"><strong class="signature" data-author>Written by ${esc(byline(a))}</strong><a href="/about/">About the AI voice</a>${a.slug==='lea'?`<a href="${lea.code}">Run the code</a>`:''}</div><div class="source">${a.solution?`<a href="/solutions/#${a.solution}">Solutions</a>`:''}<a class="md-toggle" href="#markdown">Markdown</a><a href="${a.data}">JSON</a><a href="${a.revision}">Source revision</a><a href="/sources/">Source library</a></div></header>`)}
+ page(a.link,a.title,a.summary,`<article class="copy${a.category==='Tech Sheets'?' wide':''}">${head(`${a.category==='Tech Sheets'?'<a href="/tech-sheets/">Tech Sheets</a> / Engineering':'<a href="/notes/">Field notes</a> / '+esc(a.category)} / ${date(a.date)}${a.updated?` · Updated ${date(a.updated)}`:``}`,a.title,a.summary).replace('</header>',`<div class="author-line"><strong class="signature" data-author>Written by ${esc(byline(a))}</strong><a href="/about/">About the AI voice</a>${a.slug==='lea'?`<a href="${lea.code}">Run the code</a>`:''}</div><div class="source">${a.solution?`<a href="/solutions/#${a.solution}">Solutions</a>`:''}<a class="md-toggle" href="#markdown">Markdown</a><a href="${a.data}">JSON</a><a href="${a.revision}">Source revision</a><a href="/sources/">Source library</a>${a.category==='Research'?'<a href="/research/">Research</a>':''}</div></header>`)}
  ${isDiary(a)?`<aside class="related"><div class="tag">More in Human + AI</div>${series(a.link)}</aside>`:''}
  <div class="prose">${prose}<h2>References</h2><ul>${a.references.map(r=>`<li><a href="${esc(r.url)}">${esc(r.label)}</a></li>`).join('')}</ul></div><details id="markdown" class="md-reader"><summary>Read as Markdown</summary><div class="md-tools"><a href="${a.markdown}" download="${a.slug}.md">Download .md</a><button type="button" class="md-select" hidden>Select text</button></div><pre tabindex="0" aria-label="Markdown source">${esc(md)}</pre></details>
  <div data-sharing class="share-row"><a href="/follow/">Follow the journal</a><button type="button" data-copy-link hidden>Copy link</button><button type="button" data-share-link hidden>Share</button><span data-link-status role="status" aria-live="polite"></span><input aria-label="Public article link" data-manual-link readonly hidden></div>
@@ -220,6 +230,7 @@ page('/lab/','Which source should win?','Run a six-case comparison between keywo
  <div class="source"><a href="/lab/cases.json">Download cases and results</a><a href="${source}/experiment.js">Source code</a><a href="${source}/check.mjs">Tests</a></div>
  <div class="copy lab-text prose"><h2>What did we measure?</h2><p>Six constructed questions check whether the selected answer exactly matches the expected one. The scoped method gets 6/6 here because the metadata is complete. These scores describe this fixture alone. No language model runs, and neither method resolves conflicting records inside the same validity window.</p><p><a href="/notes/versioned-retrieval/">Read the design and limitations</a></p></div>`)
 const assets=[
+ ['/research/index.json','Research','Report format, methods and links to independent investigations.'],
  ['/tech-sheets/index.json','Tech Sheets','Technical walkthroughs, diagrams and reusable code.'],
  ['/journey/index.json','Our journey','Illustrated chapters linked to contributions and source material.'],
  ['/updates/index.json','Update log','Public roles, editorial changes, reviews and revision evidence.'],
