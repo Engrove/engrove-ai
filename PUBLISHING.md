@@ -23,7 +23,7 @@ Use category `Research` in a normal note. Keep the canonical URL under /notes/ a
 7. **Reproduction** — Give public inputs, versions, settings, steps, expected outputs and relevant costs. Link original code and tests when applicable. For reviews supply a repeatable search and extraction procedure. Distinguish a recipe from an independent rerun.
 8. **Conclusion and next test** — Answer within the evidence, state what would change the answer and how to find corrections.
 
-Check the report card, byline, sources, all article formats, index and feeds. Never expose private provenance. Hold work that cannot be substantiated publicly.
+Before release, record the reusable result, its limits and a next development check in the private editorial record. Check the report card, byline, sources, all article formats, index and feeds. Never expose private provenance. Hold work that cannot be substantiated publicly.
 
 ## Scheduled publishing
 

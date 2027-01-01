@@ -32,3 +32,5 @@ for(const section of report.sections) {
 }
 assert.throws(()=>checkReport({...report,references:[]}))
 assert.throws(()=>checkReport({...report,sections:report.sections.map(s=>({...s,paragraphs:['Pending']}))}))
+
+import './examples/same-mean-different-wait/run.mjs'

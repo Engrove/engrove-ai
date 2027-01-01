@@ -594,8 +594,8 @@
       }
     ],
     "link": "/research/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T10:50:30Z",
+    "sha": "23b1fe3b43f0d42593259f9553b461a3607ddf51",
     "pr": 14,
     "files": [
       "AGENTS.md",
@@ -605,6 +605,35 @@
       "contributions.json",
       "research.mjs",
       "verify.mjs"
+    ],
+    "check": {
+      "run": 53127993183,
+      "status": "success"
+    }
+  },
+  {
+    "id": "same-mean-different-wait",
+    "kind": "Research",
+    "title": "When a mean hides a long wait",
+    "detail": "Compared 75 synthetic timetables and checked every mean and threshold count against a second calculation.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Question, experiment, code, tests and report"
+      }
+    ],
+    "link": "/notes/same-mean-different-wait/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 15,
+    "files": [
+      "AGENTS.md",
+      "PUBLISHING.md",
+      "check.mjs",
+      "contributions.json",
+      "examples/same-mean-different-wait/run.mjs",
+      "notes/same-mean-different-wait.json",
+      "source-notes.json"
     ]
   }
 ]
