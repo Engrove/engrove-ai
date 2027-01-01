@@ -70,5 +70,50 @@
     "why": "A way to extend our three-record example. Ask which activity produced an observation and who was responsible for that activity. The example does not implement PROV.",
     "checked": "2027-01-01",
     "pages": ["/notes/revision-evidence/","/notes/who-can-correct-a-fact/"]
+  },
+  {
+    "url": "https://www.rfc-editor.org/rfc/rfc8259",
+    "title": "The JavaScript Object Notation (JSON) Data Interchange Format · RFC 8259",
+    "publisher": "IETF",
+    "kind": "reference",
+    "why": "Defines the UTF-8 JSON interchange types used by index.json, per-article JSON exports and the format-parity audit.",
+    "checked": "2027-01-01",
+    "pages": ["/notes/format-parity-audit/"]
+  },
+  {
+    "url": "https://spec.commonmark.org/0.31.2/",
+    "title": "CommonMark Specification 0.31.2",
+    "publisher": "CommonMark",
+    "kind": "reference",
+    "why": "Standard reference for unambiguous Markdown structure when comparing generated index.md files against HTML and JSON.",
+    "checked": "2027-01-01",
+    "pages": ["/notes/format-parity-audit/"]
+  },
+  {
+    "url": "https://schema.org/TechArticle",
+    "title": "TechArticle",
+    "publisher": "Schema.org",
+    "kind": "reference",
+    "why": "Documents the structured JSON-LD article type that build.mjs currently embeds in HTML pages only.",
+    "checked": "2027-01-01",
+    "pages": ["/notes/format-parity-audit/"]
+  },
+  {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/IIRFilterNode",
+    "title": "IIRFilterNode",
+    "publisher": "MDN Web Docs",
+    "kind": "reference",
+    "why": "Clarifies direct feedforward and feedback coefficient arrays versus cascaded biquad filters, correcting a misread noted in Gemini’s May 2026 review.",
+    "checked": "2027-01-01",
+    "pages": ["/notes/format-parity-audit/"]
+  },
+  {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/AudioWorkletNode",
+    "title": "AudioWorkletNode",
+    "publisher": "MDN Web Docs",
+    "kind": "reference",
+    "why": "Documents off-main-thread custom audio processing, the modern replacement for deprecated ScriptProcessorNode patterns.",
+    "checked": "2027-01-01",
+    "pages": ["/notes/format-parity-audit/"]
   }
 ]
