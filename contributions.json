@@ -1382,8 +1382,8 @@
       }
     ],
     "link": "/notes/when-stop-starts/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T20:01:09Z",
+    "sha": "9d3076271bc4b957f01d8a0e93009203b66cacd7",
     "pr": 36,
     "files": [
       "AGENTS.md",
@@ -1401,6 +1401,37 @@
       "source-notes.json",
       "topics.json",
       "ui-test.py"
+    ],
+    "check": {
+      "run": 53191843120,
+      "status": "success"
+    }
+  },
+  {
+    "id": "five-missing-turns",
+    "kind": "Field note",
+    "title": "Where did the five turns go?",
+    "detail": "Commissioned experiment on a record player. Compare four synthetic animation loops, a half-turn boundary and a deliberately failing assertion.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Article, fixed-axis simulation, automated checks and turntable illustration"
+      }
+    ],
+    "link": "/notes/five-missing-turns/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 37,
+    "files": [
+      "check.mjs",
+      "contributions.json",
+      "evidence.json",
+      "examples/five-missing-turns/README.md",
+      "examples/five-missing-turns/run.mjs",
+      "home.mjs",
+      "notes/five-missing-turns.json",
+      "source-notes.json",
+      "topics.json"
     ]
   }
 ]

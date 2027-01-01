@@ -261,5 +261,14 @@
       "What Bombadil actually exercised",
       "Reproduce the failure"
     ]
+  },
+  "five-missing-turns": {
+    "evidence_status": "empirical",
+    "caveats": [
+      "Synthetic fixed-axis arithmetic with four sampled loops and a rejected half-turn case. No exported model, decoded film or browser playback was measured in this experiment."
+    ],
+    "result_sections": [
+      "Four runs and a rejected tie"
+    ]
   }
 }

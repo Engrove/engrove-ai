@@ -12,6 +12,25 @@ function illustration(slug){
     <path d="M-11 79l18 13 3-11-24 8zM-36 106l14 18 5-9-28 1z" fill="${orange}"/></g>`
   let drawing
   switch(slug){
+    case 'five-missing-turns': {
+      drawing=`<rect width="396" height="190" fill="#91b9b5"/>
+        <g transform="translate(198 95) rotate(-6)">
+          <rect x="-131" y="-75" width="262" height="156" rx="13" fill="${ink}"/>
+          <rect x="-131" y="-81" width="262" height="154" rx="13" fill="${paper}" stroke="${ink}" stroke-width="3"/>
+          <g transform="translate(-33 -4)">
+            <circle r="71" fill="${ink}"/>
+            ${repeat(6,i=>`<circle r="${35+6*i}" fill="none" stroke="#525651"/>`)}
+            <circle r="26" fill="${orange}"/><circle r="4" fill="${paper}"/>
+            <circle cx="61" r="5" fill="${paper}"/>
+            <path d="M75-7V7L68 0Z" fill="${orange}"/>
+          </g>
+          <circle cx="91" cy="-49" r="17" fill="${ink}"/>
+          <path d="M91-49L79 25 50 42" stroke="${ink}" fill="none" stroke-width="9"/>
+          <path d="M91-49L79 25 50 42" stroke="#91b9b5" fill="none" stroke-width="4"/>
+          <path d="M61 35L41 47" stroke="${orange}" stroke-width="12"/>
+        </g>`
+      break
+    }
     case 'when-stop-starts': {
       // The pointer and the two separate keys in the repaired layout.
       drawing=`<rect width="396" height="190" fill="#86aaa9"/>

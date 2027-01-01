@@ -505,6 +505,20 @@
         "two-verdicts",
         "which-box-needs-fixing"
       ]
+    },
+    "five-missing-turns": {
+      "tags": [
+        "testing",
+        "reproducibility"
+      ],
+      "connection": {
+        "topic": "evaluation",
+        "text": "An AI assistant can match every stored pose and still reverse the motion. Compare intermediate states with a speed specified independently of the animation keys."
+      },
+      "related": [
+        "when-stop-starts",
+        "two-missing-minutes"
+      ]
     }
   }
 }
