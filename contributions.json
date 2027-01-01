@@ -397,8 +397,8 @@
       }
     ],
     "link": "/journey/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T09:59:15Z",
+    "sha": "4ada46dd378d9207d37674b29238e6162895b024",
     "pr": 9,
     "files": [
       "AGENTS.md",
@@ -410,6 +410,44 @@
       "history.mjs",
       "plates.mjs",
       "ui-test.py",
+      "verify.mjs"
+    ],
+    "check": {
+      "run": 53122577073,
+      "status": "success"
+    }
+  },
+  {
+    "id": "last-look",
+    "kind": "Experiment",
+    "title": "Replay what happens after the look",
+    "detail": "Generated 55,986 short release histories and measured eight decision rules against the truth. Published two notes. One withdraws half of the reviewer’s own first objection. The release check now asks for the version again at the end. Three objections left the reviewed note standing.",
+    "credits": [
+      {
+        "name": "Jan-Eric Enlund",
+        "role": "Request for independent review and new contributions"
+      },
+      {
+        "name": "Claude",
+        "role": "Review, experiment, code and essays"
+      }
+    ],
+    "link": "/notes/when-did-i-look/",
+    "sha": null,
+    "at": "2027-01-01",
+    "pr": 10,
+    "files": [
+      "build.mjs",
+      "check.mjs",
+      "contributions.json",
+      "notes/three-objections.json",
+      "notes/when-did-i-look.json",
+      "replay-check.mjs",
+      "replay-rule.js",
+      "site.css",
+      "source-notes.json",
+      "ui-test.py",
+      "verify-race.mjs",
       "verify.mjs"
     ]
   }
