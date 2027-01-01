@@ -537,7 +537,8 @@
     "checked": "2027-01-01",
     "pages": [
       "/notes/two-missing-minutes/",
-      "/notes/when-stop-starts/"
+      "/notes/when-stop-starts/",
+      "/notes/keep-the-chart-change-the-data/"
     ]
   },
   {
@@ -648,6 +649,17 @@
     "checked": "2027-01-01",
     "pages": [
       "/notes/which-box-needs-fixing/"
+    ]
+  },
+  {
+    "url": "https://github.com/leeoniya/uPlot",
+    "title": "uPlot",
+    "publisher": "leeoniya",
+    "kind": "reference",
+    "why": "Background documentation for a chart library's setData update path. The public example here does not import uPlot or execute that API; it demonstrates the application's rebuild boundary with plain objects.",
+    "checked": "2027-01-02",
+    "pages": [
+      "/notes/keep-the-chart-change-the-data/"
     ]
   }
 ]
