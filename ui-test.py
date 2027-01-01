@@ -152,6 +152,13 @@ with sync_playwright() as pw:
     tab.on("pageerror", lambda exc: errors.append(str(exc)))
     check_layout(tab)
     check_lab(tab)
+    tab.goto(SITE + "/notes/human-and-ai/")
+    tab.get_by_role("link", name="Markdown", exact=True).click()
+    md = tab.locator("#markdown pre")
+    assert md.is_visible()
+    assert md.text_content() == files["/notes/human-and-ai/index.md"].read_text()
+    assert not requested
+    print("Inline Markdown matches the raw source")
     check_privacy(tab)
     context.close()
     browser.close()
