@@ -100,6 +100,6 @@ The homepage links to the first entry in the public register. Its time uses Euro
 
 ## First publication
 
-Include the exact path of every new article in the files array of its contribution record. Add the record with the actual PR number before the final build. Preserve the chronological order of the register. Article lists sort by the original editorial date and then by first recorded appearance, newest first. Articles in one batch share a time and use an alphabetical title tie-break. An edit never promotes an older article. Keep its original date and identity.
+Include the exact path of every new article in the files array of its contribution record. Open the PR with preparatory changes if needed. Commit the new note and its record with the assigned PR number together. The build rejects unregistered articles. Preserve the chronological order of the register. Article lists sort by the original editorial date and then by first recorded appearance, newest first. Articles in one batch share a time and use an alphabetical title tie-break in both directions. An edit never promotes an older article. Keep its original date and identity.
 
 The index field journalAt records the first journal revision in UTC when it falls on the article’s Helsinki date. Day-only draft records keep day precision. Feeds use the same release times and retain the existing midnight convention when only the day is known. The log still tracks maintenance separately. Verify the newest headline on mobile, the archive in both directions and the RSS copy action alongside all nine feeds.

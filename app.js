@@ -74,9 +74,17 @@ if(query){
   const words=cards.map(card=>card.dataset.terms.toLowerCase()+' '+[...card.querySelectorAll('h2, h3, p, .stamp, [data-author]')].map(node=>node.textContent).join(' ').toLowerCase())
   const reset=document.getElementById('reset-notes')
   const order=document.getElementById('sort-notes')
+  // Reverse issues, preserving title order inside a simultaneous release.
+  const batches=[]
+  for(const card of cards){
+    const time=card.querySelector('.stamp time').dateTime
+    if(batches.at(-1)?.time!==time) batches.push({time,items:[]})
+    batches.at(-1).items.push(card)
+  }
+  const oldest=batches.reverse().flatMap(batch=>batch.items)
   function arrange(){
     const list=cards[0].parentNode
-    list.append(...(order.value==='old' ? cards.slice().reverse() : cards))
+    list.append(...(order.value==='old' ? oldest : cards))
   }
   order.onchange=arrange
   function refresh(){

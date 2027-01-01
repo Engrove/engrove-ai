@@ -10,12 +10,13 @@ function stamp(day,at){
   return at?.length>10 && helsinki.format(new Date(at))===day ? at : day
 }
 export function orderJournal(articles,events){
-  const first=new Map(), latest=new Map()
+  const first=new Map(), edits=new Map()
   events.forEach(({files,at,reported},sequence)=>{
     if(reported) return
+    const day=at.length>10 ? helsinki.format(new Date(at)) : at
     for(const file of files||[]){
       if(!first.has(file)) first.set(file,{at,sequence})
-      latest.set(file,at)
+      if(at.length>10) edits.set(file+'@'+day,at)
     }
   })
   const positions=new Map()
@@ -24,7 +25,7 @@ export function orderJournal(articles,events){
     const entry=first.get(file)
     assert(entry,'Register the new file in contributions.json: '+file)
     a.journalAt=stamp(a.date,entry.at)
-    a.modifiedAt=a.updated ? stamp(a.updated,latest.get(file)) : a.journalAt
+    a.modifiedAt=a.updated ? stamp(a.updated,edits.get(file+'@'+a.updated)) : a.journalAt
     if(a.modifiedAt<a.journalAt) a.modifiedAt=a.journalAt
     positions.set(a,entry.sequence)
   }

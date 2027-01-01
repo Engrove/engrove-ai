@@ -155,13 +155,14 @@ async function verify() {
   for(const [rank,event] of logEntries.entries()){
     if(!event.reported) for(const path of event.files||[]) first.set(path,{rank,at:event.at})
   }
+  const localDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Helsinki',year:'numeric',month:'2-digit',day:'2-digit'})
   let previous
   for(const article of articles){
     const row=first.get('notes/'+article.slug+'.json')
     assert(row,'Missing journal entry for '+article.slug)
     if(previous) assert(previous.date>article.date || (previous.date===article.date && previous.rank<=row.rank),'Out of order: '+article.slug)
-    if(article.journalAt.length>10) assert.equal(article.journalAt,row.at)
-    else assert.equal(article.journalAt,article.date)
+    const precise=row.at.length>10 && localDay.format(new Date(row.at))===article.date
+    assert.equal(article.journalAt,precise ? row.at : article.date)
     previous={date:article.date,rank:row.rank}
   }
   const front=start.split('<div class="front-stories">')[1].split('</section>')[0]

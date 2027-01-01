@@ -7,7 +7,7 @@ import re
 import shutil
 import subprocess
 from html import unescape
-from itertools import product
+from itertools import product, groupby
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree as ET
@@ -315,9 +315,11 @@ def check_front_page(page):
     cards = page.locator(".card:visible")
     assert cards.evaluate_all(hrefs) == links
     page.locator("#sort-notes").select_option("old")
-    assert cards.evaluate_all(hrefs) == links[::-1]
+    batches = [list(group) for _, group in groupby(notes, key=lambda a:a["journalAt"])]
+    oldest = [a for batch in reversed(batches) for a in batch]
+    assert cards.evaluate_all(hrefs) == [a["link"] for a in oldest]
     page.locator("#topic").select_option(label="Research")
-    assert cards.evaluate_all(hrefs) == [a["link"] for a in reversed(notes) if a["category"]=="Research"]
+    assert cards.evaluate_all(hrefs) == [a["link"] for a in oldest if a["category"]=="Research"]
     page.locator("#reset-notes").click()
     assert cards.evaluate_all(hrefs) == links
     print("Front page, same-day order, archive direction, category and reset OK")
