@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 
 export const FIELDS = [
   'title',
@@ -260,7 +261,8 @@ export function extractJsonFacts(rawJson) {
   }
 }
 
-const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+// JSON objects are unordered. Comparing serialised text would report a swapped label and url as a loss.
+const sameValue = (a, b) => isDeepStrictEqual(a, b)
 
 function gradeField(field, sourceNote, extracted, expectedCanonical, expectedRevision) {
   const val = extracted[field]

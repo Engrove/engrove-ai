@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { setTimeout as sleep } from 'node:timers/promises'
 
@@ -230,6 +231,11 @@ async function verify() {
     }
   }
   console.log('Verified Tech Sheets index, LEA downloads and article exports')
+  if (local) {
+    // Run the audit exactly as its article prints it. It used to run by hand only, and a false alarm went unnoticed.
+    execFileSync(process.execPath, ['format-parity-check.mjs', '--dist'], {stdio: ['ignore', 'ignore', 'inherit']})
+    console.log('Verified the published format audit command')
+  }
   // Everything above was read over several requests. Ask again which release is served.
   // A release replaced and then restored between the two reads still goes unnoticed.
   const after = JSON.parse(await get('/release.json'))

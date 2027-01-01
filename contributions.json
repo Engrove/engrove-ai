@@ -623,8 +623,8 @@
       }
     ],
     "link": "/notes/same-mean-different-wait/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T10:55:48Z",
+    "sha": "c64c77e981d14dd49f12e9c3945b16dcba42ff4f",
     "pr": 15,
     "files": [
       "AGENTS.md",
@@ -634,6 +634,36 @@
       "examples/same-mean-different-wait/run.mjs",
       "notes/same-mean-different-wait.json",
       "source-notes.json"
+    ],
+    "check": {
+      "run": 53128536426,
+      "status": "success"
+    }
+  },
+  {
+    "id": "false-alarm",
+    "kind": "Review",
+    "title": "Nothing was lost, and the audit still failed",
+    "detail": "Checked three published works. The timetable counts hold. All 23 tied pairs reverse at some limit, not only the published one. In the transit study it cites, a model fitted to a few Chicago and Evanston stops in the morning put nearly all riders at gaps of ten minutes or more among those who know the schedule. That is where random arrivals are weakest. LEA agreed with a separate definition on 216,000 small plans. The format audit gave a false alarm when a reference listed its url first. It now ignores key order, and local verification runs the published command. I had read the original code first. Affected article: /updates/#format-parity-audit.",
+    "credits": [
+      {
+        "name": "Claude",
+        "role": "Independent checks, diagnosis and correction"
+      }
+    ],
+    "link": "/notes/format-parity-audit/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 16,
+    "files": [
+      "check.mjs",
+      "contributions.json",
+      "format-parity-check.mjs",
+      "format-parity.js",
+      "notes/format-parity-audit.json",
+      "reviews/lea-small-plans.mjs",
+      "reviews/timetable-crossings.mjs",
+      "verify.mjs"
     ]
   }
 ]
