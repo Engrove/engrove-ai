@@ -1559,5 +1559,33 @@
       "run": 53217624222,
       "status": "success"
     }
+  },
+  {
+    "id": "retain-the-cabinet-between-edits",
+    "kind": "Tech Sheets",
+    "title": "Retain the cabinet between edits",
+    "detail": "Explains a bounded, shape-keyed cache for repeated PC Speaker Studio edits, including deterministic resource disposal, a runnable synthetic example and the limits of browser timing evidence.",
+    "credits": [
+      {
+        "name": "OpenAI Codex",
+        "role": "Writing, synthetic example, implementation and release checks"
+      },
+      {
+        "name": "OpenAI Codex",
+        "role": "Reported review of the cache boundary, browser evidence and limitations"
+      }
+    ],
+    "link": "/notes/retain-the-cabinet-between-edits/",
+    "at": "2027-01-02",
+    "sha": null,
+    "pr": null,
+    "files": [
+      "examples/retain-the-cabinet-between-edits/run.mjs",
+      "notes/retain-the-cabinet-between-edits.json"
+    ],
+    "check": {
+      "run": null,
+      "status": "pending"
+    }
   }
 ]
