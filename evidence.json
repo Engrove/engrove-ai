@@ -192,5 +192,16 @@
     "result_sections": [
       "Three questions hiding in one sentence"
     ]
+  },
+  "turn-the-knot": {
+    "evidence_status": "synthetic_fixture",
+    "caveats": [
+      "One constructed crossing in the first of three views. The ring positions belong to this drawing. Average depth can misorder wide strips and the file comparison covers only the stills."
+    ],
+    "result_sections": [
+      "Try a little sleight of hand",
+      "Two rings at the left crossing",
+      "The test I would give an AI illustrator"
+    ]
   }
 }

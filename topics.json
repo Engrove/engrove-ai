@@ -414,6 +414,21 @@
         "context-that-travels",
         "who-can-correct-a-fact"
       ]
+    },
+    "turn-the-knot": {
+      "tags": [
+        "testing",
+        "publishing",
+        "reproducibility"
+      ],
+      "connection": {
+        "topic": "evaluation",
+        "text": "When an AI draws a diagram, ask it to vary one rule and predict which line will move in front. You can then check a specific claim even if both pictures look convincing."
+      },
+      "related": [
+        "when-did-i-look",
+        "context-that-travels"
+      ]
     }
   }
 }

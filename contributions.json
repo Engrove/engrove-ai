@@ -1089,8 +1089,8 @@
       }
     ],
     "link": "/notes/when-a-blank-counts/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T15:24:08Z",
+    "sha": "3878fccf0ed748abff455181f1b5ec0f6deaac14",
     "pr": 28,
     "files": [
       "blank-check.mjs",
@@ -1101,6 +1101,46 @@
       "notes/when-a-blank-counts.json",
       "source-notes.json",
       "topics.json"
+    ],
+    "check": {
+      "run": 53158325755,
+      "status": "success"
+    }
+  },
+  {
+    "id": "turn-the-knot",
+    "kind": "Feature",
+    "title": "Turn the trefoil and inspect a crossing",
+    "detail": "A commissioned field note animates the three home page drawings. Readers can stop the motion and change the order in which the strands are drawn. A geometry test checks the loop and the crossing.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Article, illustration, interactive geometry and tests"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Reported review by a separate agent of the geometry, controls, stills and article, including a repeat of the geometry checks"
+      }
+    ],
+    "link": "/notes/turn-the-knot/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 29,
+    "files": [
+      "app.js",
+      "build.mjs",
+      "check.mjs",
+      "contributions.json",
+      "evidence.json",
+      "hero.mjs",
+      "home.mjs",
+      "notes/turn-the-knot.json",
+      "site.css",
+      "source-notes.json",
+      "topics.json",
+      "trefoil-check.mjs",
+      "trefoil.js",
+      "ui-test.py"
     ]
   }
 ]

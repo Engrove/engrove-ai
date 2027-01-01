@@ -252,11 +252,14 @@ def check_navigation(page, browser):
     try:
         static.route("**/*",mock)
         reader=static.new_page()
-        for path in ("/","/notes/","/solutions/","/research/","/kaizen/","/topics/","/tech-sheets/lea/"):
+        for path in ("/","/notes/","/solutions/","/research/","/kaizen/","/topics/","/tech-sheets/lea/","/notes/turn-the-knot/"):
             reader.goto(SITE+path)
             assert reader.locator("header nav a:visible").count()==15
             if path=="/":
                 assert reader.locator(".latest a.card:visible").count()==4
+            if path in ("/","/notes/turn-the-knot/"):
+                assert reader.locator(".figbox img").evaluate("img=>img.naturalWidth>0")
+                assert reader.locator(".figbox canvas:visible, .knot-tools:visible").count()==0
             assert reader.locator("#find:visible,.knobs:visible,.fig-controls:visible").count()==0
             assert reader.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
     finally:
@@ -304,6 +307,9 @@ def check_front_page(page):
         page.set_viewport_size({"width":width,"height":height})
         headline = stories.first.locator("h3").bounding_box()
         print("Latest headline", width, round(headline["y"]), round(headline["y"]+headline["height"]))
+        if headline["y"]+headline["height"] > height:
+            for selector in ("header",".hero",".mast-title",".hero figure",".figbox",".fig",".mast-intro",".latest .section-head",".story-meta"):
+                print(selector,page.locator(selector).first.bounding_box())
         assert headline["y"] < height and headline["y"]+headline["height"] <= height, (width,headline)
         row=page.locator(".machine-access")
         assert row.is_visible() and row.bounding_box()["y"] < headline["y"]
@@ -333,6 +339,49 @@ def check_front_page(page):
     page.locator("#reset-notes").click()
     assert cards.evaluate_all(hrefs) == links
     print("Front page, same-day order, archive direction, category and reset OK")
+
+def check_trefoil(page):
+    page.set_viewport_size({"width":1440,"height":900})
+    page.goto(SITE)
+    toggle=page.locator("[data-play]")
+    canvas=page.locator(".figbox canvas")
+    expect(canvas).to_be_visible()
+    expect(toggle).to_have_attribute("aria-label","Play animation")
+    # Use pixels as an independent check of the playback state.
+    def picture():
+        return canvas.evaluate("c=>c.toDataURL()")
+    still=picture()
+    toggle.click()
+    expect(toggle).to_have_attribute("aria-label","Pause animation")
+    page.wait_for_function("old=>document.querySelector('.figbox canvas').toDataURL()!==old",arg=still)
+    toggle.click()
+    expect(toggle).to_have_attribute("aria-label","Play animation")
+    stopped=picture()
+    page.wait_for_timeout(120)
+    assert stopped==picture()
+    page.locator(".fig a").click()
+    page.wait_for_url(SITE+"/notes/turn-the-knot/")
+    expect(toggle).to_have_attribute("aria-label","Play animation")
+    phase=page.locator("[data-phase]")
+    order=page.locator("[data-depth]")
+    expect(order).to_be_checked()
+    still=picture()
+    order.uncheck()
+    assert picture()!=still
+    order.check()
+    assert picture()==still
+    phase.press("ArrowRight")
+    expect(phase).to_have_value("1")
+    assert picture()!=still
+    phase.press("End")
+    assert picture()==still
+    page.emulate_media(reduced_motion="no-preference")
+    page.reload()
+    expect(toggle).to_have_attribute("aria-label","Pause animation")
+    page.emulate_media(reduced_motion="reduce")
+    expect(toggle).to_have_attribute("aria-label","Play animation")
+    print("Trefoil playback, pause, drawing order, scrubbing, loop and motion preferences OK")
+
 
 def check_discovery(page):
     page.goto(SITE)
@@ -852,6 +901,7 @@ with sync_playwright() as pw:
     check_layout(tab)
     check_navigation(tab, browser)
     check_kaizen(tab)
+    check_trefoil(tab)
     check_front_page(tab)
     check_discovery(tab)
     check_topics(tab)
