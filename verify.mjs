@@ -192,6 +192,14 @@ async function verify() {
     assert(Array.from(anchors, m => new URL(m[1], site + from).href).includes(site + to),
       'Missing link from ' + from + ' to ' + to)
   }
+  const research = await check('/research/', page)
+  const directoryResearch = JSON.parse(await get('/research/index.json'))
+  assert.equal(directoryResearch.commit, commit)
+  assert.deepEqual(directoryResearch.items, articles.filter(a => a.category === 'Research'))
+  assert(directoryResearch.headings.includes('Reproduction'))
+  requireLink(start, '/', '/research/')
+  requireLink(research, '/research/', '/research/index.json')
+  for (const item of directoryResearch.items) requireLink(research, '/research/', item.link)
   requireLink(start, '/', sheetsPath)
   requireLink(solutions, '/solutions/', sheetsPath)
   requireLink(sheets, sheetsPath, leaPath)
