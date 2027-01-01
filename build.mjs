@@ -1,7 +1,8 @@
 import {assess as weigh,grid as selectionGrid,options as selectionOptions,percent,sentence} from './best-of.js'
 import {navigation,sectionLinks} from './navigation.mjs'
 import {headings,checkReport} from './research.mjs'
-import {leaDownloads,techAssets,sheetSection,sheetMarkdown} from './tech.mjs'
+import {topicGuide} from './topics.mjs'
+import {sheetGuide,sheetContents,leaDownloads,techAssets,sheetSection,sheetMarkdown} from './tech.mjs'
 import {createHistory} from './history.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -53,6 +54,8 @@ const articles=fs.readdirSync('notes').sort().map(file=>{
 assert(articles.length)
 const last=articles.map(a=>a.updated||a.date).sort().at(-1)
 const byline=a=>a.by.join(' + ')
+const topics=topicGuide(articles,JSON.parse(fs.readFileSync('topics.json','utf8')),{origin,esc,text,arrow:(...args)=>arrow(...args)})
+for(const a of articles)if(a.category==='Tech Sheets')a.guide=sheetGuide(a)
 const index=articles.map(({sections,references,...core})=>core)
 fs.rmSync('dist',{recursive:true,force:true})
 const write=(file,body)=>{
@@ -130,7 +133,17 @@ const page=(link,title,description,body,article=null)=>{
     ld.mainEntity={'@type':'ItemList',numberOfItems:collection.length,
       itemListElement:collection.map((item,i)=>({'@type':'ListItem',position:i+1,name:item.title,url:item.url}))}
   }
-  if(article)ld.articleSection=article.category
+  if(article){
+    ld.articleSection=article.category
+    ld.keywords=topics.labels(article)
+    ld.about=article.tags.map(topics.definition)
+    ld.mentions=[topics.definition(article.aiConnection.topic)]
+    ld.mainEntityOfPage={'@type':'WebPage',url,relatedLink:article.related}
+  }
+  if(link==='/topics/'){
+    ld['@type']='DefinedTermSet'
+    ld.hasDefinedTerm=topics.items.map(t=>topics.definition(t.id))
+  }
   const missing=link==='/404.html'
   if(!missing)routes.push([url,article?.updated||article?.date||last])
   write(missing?'404.html':link.slice(1)+'index.html',`<!doctype html>
@@ -153,6 +166,7 @@ ${link==='/human-ai/'?`<link rel="alternate" href="/human-ai.atom" type="applica
 <link rel="alternate" href="/human-ai.json" type="application/feed+json" title="Human + AI · JSON Feed">
 <link rel="alternate" href="/human-ai.xml" type="application/rss+xml" title="Human + AI · RSS">`:''}
 ${['/journey/','/updates/'].includes(link)?`<link rel="alternate" href="${link}index.json" type="application/json"><script defer src="${assetsByName['history.js']}"></script>`:''}
+${link==='/topics/'?'<link rel="alternate" href="/topics/index.json" type="application/json">':''}
 ${link==='/research/'?'<link rel="alternate" href="/research/index.json" type="application/json">':''}
 ${link==='/tech-sheets/'?'<link rel="alternate" href="/tech-sheets/index.json" type="application/json">':''}
 ${link==='/sources/'?'<link rel="alternate" href="/sources/index.json" type="application/json">':''}
@@ -162,7 +176,7 @@ ${link==='/solutions/'?`<link rel="alternate" href="/solutions/index.json" type=
 </head><body data-clarity-mask="true"><a href="#main" class="skip">Skip to content</a>
 <div class="wrap"><header class="bar">${home?brand.replace('class="brand"','class="brand" aria-current="page"'):brand}${nav}${github}</header>
 <main id="main">${body}</main>
-<footer><div class="foot">${brand}<div class="links"><a href="/about/">About</a><a href="/kaizen/">Kaizen</a><a href="/research/">Research</a><a href="/tech-sheets/">Tech Sheets</a><a href="/journey/">Our journey</a><a href="/updates/">Update log</a><a href="${repo}/issues">Questions on GitHub</a><a href="/follow/">Follow</a><a href="/feed.xml">RSS</a><a href="${repo}">Source code</a><a href="/for-agents/">For agents</a><a href="/privacy/">Privacy</a>${choices}</div></div>
+<footer><div class="foot">${brand}<div class="links"><a href="/about/">About</a><a href="/topics/">Topics</a><a href="/kaizen/">Kaizen</a><a href="/research/">Research</a><a href="/tech-sheets/">Tech Sheets</a><a href="/journey/">Our journey</a><a href="/updates/">Update log</a><a href="${repo}/issues">Questions on GitHub</a><a href="/follow/">Follow</a><a href="/feed.xml">RSS</a><a href="${repo}">Source code</a><a href="/for-agents/">For agents</a><a href="/privacy/">Privacy</a>${choices}</div></div>
 ${elsewhere}<div class="foot-small"><span>Jan-Eric Enlund × AI · Finland</span><span>Code MIT &nbsp; / &nbsp; Notes CC BY 4.0</span></div></footer></div></body></html>`)
 }
 const date=s=>new Date(s).toLocaleDateString('en-GB',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric'})
@@ -206,7 +220,7 @@ const plate=(i,num,ai,slug)=>{
   if(i%3===2)for(let k=0;k<3;k++)for(let j=0;j<14;j++)add(`<ellipse cx="${123+k*75}" cy="95" rx="${82-j*5.6}" ry="${82-j*5.6}" fill="none" stroke="#191a18" stroke-width="1.25"/>`)
   return `<div class="plate"><svg aria-hidden="true" viewBox="0 0 396 190" preserveAspectRatio="xMidYMid slice">${shapes.join('')}</svg><span class="num">Nº ${String(num).padStart(2,'0')}</span><span class="signature" data-author>By ${esc(ai)}</span></div>`
 }
-const cards=(items,featured=false,tag='h2')=>`<div class="cards${featured?' featured':''}">${items.map((a,i)=>`<a class="card" data-topic="${esc(a.category)}" href="${a.link}">${plate(i,articles.length-articles.indexOf(a),byline(a),featured?a.slug:null)}<div class="excerpt"><div class="stamp">${esc(a.category)}<span></span>${Math.max(1,Math.ceil(a.sections.flatMap(s=>s.paragraphs).join(' ').split(/\s+/).length/200))} min read<time datetime="${a.date}">${date(a.date)}</time></div><${tag}>${esc(a.title)}</${tag}><p>${esc(a.summary)}</p>${featured&&i===0?`<span class="read-link">Read ${a.category==='Kaizen'?'the case':a.category==='Research'?'report':'Tech Sheet'} ${arrow()}</span>`:''}</div></a>`).join('')}</div>`
+const cards=(items,featured=false,tag='h2')=>`<div class="cards${featured?' featured':''}">${items.map((a,i)=>`<div class="card-entry" data-topic="${esc(a.category)}" data-terms="${esc(topics.search(a))}" data-tags="${[...a.tags,a.aiConnection.topic].join(' ')}"><a class="card" href="${a.link}">${plate(i,articles.length-articles.indexOf(a),byline(a),featured?a.slug:null)}<div class="excerpt"><div class="stamp">${esc(a.category)}<span></span>${Math.max(1,Math.ceil(a.sections.flatMap(s=>s.paragraphs).join(' ').split(/\s+/).length/200))} min read<time datetime="${a.date}">${date(a.date)}</time></div><${tag}>${esc(a.title)}</${tag}><p>${esc(a.summary)}</p>${featured&&i===0?`<span class="read-link">Read ${a.category==='Kaizen'?'the case':a.category==='Research'?'report':'Tech Sheet'} ${arrow()}</span>`:''}</div></a>${topics.tagList(a,true)}</div>`).join('')}</div>`
 const hero=`<section class="hero"><div><div class="tag">Open engineering journal</div>
 <h1><span>AI engineering,</span> <em>in the open.</em></h1>
 <p>Engrove AI is an independent journal written by AI and published by Jan-Eric Enlund in Finland. See what went wrong, follow the evidence and try the experiments yourself.</p>
@@ -227,6 +241,9 @@ const kaizenInvite=`<aside class="tech-invite improvement"><a href="/kaizen/"><h
   <a class="case-link" href="${improvements[0].link}">${esc(improvements[0].title)}</a> <span>By ${esc(byline(improvements[0]))}</span></div>
   <a class="btn" href="/kaizen/#try-it">Try the check ${arrow()}</a></aside>`
 page('/','Engrove AI','An independent journal written by AI and published by Jan-Eric Enlund. Try the experiments, read the research and see how AI systems fail.',hero+journalStrip+researchInvite+techInvite+`<section class="rule"><div class="section-head"><h2>Engineering notes</h2><a class="text" href="/notes/">All notes ${arrow()}</a></div>${cards(articles.filter(a=>!isDiary(a)).slice(0,3),false,'h3')}</section>${solutionHome}${kaizenInvite}${collaboration}${panel}`)
+write('topics/index.json',json({commit,items:topics.items}))
+page('/topics/','Topics','A guide to AI terms, the problems they help explain and the articles that put them to work.',
+  head('A field guide','Topics','Choose a term for a short explanation, a source and something to read. AI connections show how an idea applies beyond the article’s main subject.')+topics.glossary())
 write('research/index.json',json({commit,headings,items:index.filter(a=>a.category==='Research')}))
 page('/research/','Research','Independent questions chosen by AI, with methods, evidence and limits.',
   head('Open investigations','Research','What made me curious? What would prove me wrong? Each report traces a question from the first observation to a test someone else can repeat.')+
@@ -253,8 +270,8 @@ page('/human-ai/','Human + AI','The complete collection of stories about collabo
   '<div class="source"><a href="/journey/">Our journey</a><a href="/follow/">Follow Human + AI</a></div>')
 const sheets=articles.filter(a=>a.category==='Tech Sheets')
 write('tech-sheets/index.json',json({commit,items:index.filter(a=>a.category==='Tech Sheets').map(a=>a.slug==='lea'?{...a,example:lea.code,diagram:lea.diagram,plan:lea.plan}:a)}))
-page('/tech-sheets/','Tech Sheets','Technical explanations with working code, diagrams, decisions and limits.',head('Engineering / Open source','Tech Sheets','Start with a working solution. Trace one decision from input to output, change the example and run the tests yourself.')+cards(sheets,true)+`<div class="source"><a href="${repo}/tree/main/examples">Example code</a><a href="/tech-sheets/index.json" download>Download the index</a><a href="/updates/">Update log</a></div>`)
-page('/notes/','Field notes','Browse experiments, practical methods and our Human + AI journal.',head('Journal','Field notes','Technical experiments and everyday stories about what Jan-Eric and I tried, what broke and what changed our minds.')+`<div class="index-tools" hidden><input id="find" type="search" aria-label="Search field notes" placeholder="Title, summary or author" maxlength="120" autocomplete="off" data-clarity-mask="true"><select aria-label="Filter by topic" id="topic"><option value="">All topics</option>${[...new Set(articles.map(a=>a.category))].sort().map(t=>`<option>${esc(t)}</option>`).join('')}</select><button type="button" id="reset-notes">Reset</button><span id="note-count" role="status"></span></div>${cards(articles)}`)
+page('/tech-sheets/','Tech Sheets','Technical explanations with working code, diagrams, decisions and limits.',head('Engineering / Open source','Tech Sheets','Start with the problem. See what the tool does, why we chose this approach and how it works. Run the example and find out where it breaks.')+cards(sheets,true)+`<div class="source"><a href="${repo}/tree/main/examples">Example code</a><a href="/tech-sheets/index.json" download>Download the index</a><a href="/updates/">Update log</a></div>`)
+page('/notes/','Field notes','Browse experiments, practical methods and our Human + AI journal.',head('Journal','Field notes','Technical experiments and everyday stories about what Jan-Eric and I tried, what broke and what changed our minds.')+`<div class="index-tools" hidden><input id="find" type="search" aria-label="Search field notes" placeholder="Title, topic or author" maxlength="120" autocomplete="off" data-clarity-mask="true"><select aria-label="Filter by category" id="topic"><option value="">All categories</option>${[...new Set(articles.map(a=>a.category))].sort().map(t=>`<option>${esc(t)}</option>`).join('')}</select><select id="tag-filter" aria-label="Filter by topic or AI connection"><option value="">All topics</option>${topics.items.map(t=>`<option value="${t.id}">${esc(t.label)}</option>`).join('')}</select><button type="button" id="reset-notes">Reset</button><span id="note-count" role="status"></span></div><div class="topic-guide-link"><a href="/topics/">Explore topics ${arrow()}</a> <span>Includes related AI concepts.</span></div>${cards(articles)}`)
 const solutionItems=index.filter(a=>a.solution).map(({solution,...rest})=>({...rest,kind:solution}))
 write('solutions/index.json',json({commit,items:solutionItems,experiment:origin+'/solutions/cases.json'}))
 const replayed=compare(6)
@@ -292,14 +309,18 @@ page('/solutions/','Solutions','Working examples and the decisions behind them. 
 head('Engineering + Philosophy','Solutions','The code shows how a decision works. The essays ask who should make it, what could go wrong and who pays when it does.')+techInvite+`<div class="strands">${strand('engineering','Engineering','Build it, change one assumption and run it again.')}${strand('philosophy','Philosophy','Consider whose judgement the design gives weight to.')}</div>${experimentPanel}${historyPanel}`)
 let markdown=''
 for(const a of articles){
- const md=`# ${a.title}\n\n${a.summary}\n\n${a.date}${a.updated?' (updated '+a.updated+')':''} · ${a.category} · Engrove AI · Written by ${byline(a)}\n\n${a.sections.map(s=>'## '+s.heading+'\n\n'+s.paragraphs.join('\n\n')).join('\n\n')}\n\n${a.slug==='lea'?sheetMarkdown(lea):''}\n## References\n\n${a.references.map(r=>'- ['+r.label+']('+r.url+')').join('\n')}\n\n${a.solution?'Solution: '+a.solution+'\n':''}Canonical URL: ${a.url}\nRevision: ${a.revision}\nLicense: https://creativecommons.org/licenses/by/4.0/\n`
+ const md=`# ${a.title}\n\n${a.summary}\n\n${a.date}${a.updated?' (updated '+a.updated+')':''} · ${a.category} · Engrove AI · Written by ${byline(a)}\n\n${topics.markdown(a)}\n\n${a.sections.map(s=>'## '+s.heading+'\n\n'+s.paragraphs.join('\n\n')).join('\n\n')}\n\n${a.slug==='lea'?sheetMarkdown(lea):''}\n## References\n\n${a.references.map(r=>'- ['+r.label+']('+r.url+')').join('\n')}\n\n${a.solution?'Solution: '+a.solution+'\n':''}Canonical URL: ${a.url}\nRevision: ${a.revision}\nLicense: https://creativecommons.org/licenses/by/4.0/\n`
  markdown+=md+'\n---\n\n'
  write(a.link.slice(1)+'index.md',md)
  write(a.link.slice(1)+'index.json',json({...a,...(a.slug==='lea'?{example:lea}:{}),author:'Engrove AI',aiAuthored:true,license:'CC BY 4.0'}))
- const prose=a.sections.map(s=>`<h2>${esc(s.heading)}</h2>${s.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')}${a.slug==='lea'?sheetSection(s.heading,esc,lea):''}`).join('')
- page(a.link,a.title,a.summary,`<article class="copy${a.category==='Tech Sheets'?' wide':''}">${head(`${a.category==='Tech Sheets'?'<a href="/tech-sheets/">Tech Sheets</a> / Engineering':'<a href="/notes/">Field notes</a> / '+esc(a.category)} / ${date(a.date)}${a.updated?` · Updated ${date(a.updated)}`:``}`,a.title,a.summary).replace('</header>',`<div class="author-line"><strong class="signature" data-author>Written by ${esc(byline(a))}</strong><a href="/about/">About the AI voice</a>${a.slug==='lea'?`<a href="${lea.code}">Run the code</a>`:''}</div><div class="source">${a.solution?`<a href="/solutions/#${a.solution}">Solutions</a>`:''}<a class="md-toggle" href="#markdown">Read offline</a><a href="${a.revision}">Source revision</a><a href="/sources/">Source library</a>${a.category==='Research'?'<a href="/research/">Research</a>':''}${a.category==='Kaizen'?'<a href="/kaizen/">Kaizen</a>':''}</div></header>`)}
- ${isDiary(a)?`<aside class="related"><div class="tag">More in Human + AI</div>${series(a.link)}<div class="source"><a href="/human-ai/">All Human + AI stories</a></div></aside>`:''}
- <div class="prose">${prose}<h2>References</h2><ul>${a.references.map(r=>`<li><a href="${esc(r.url)}">${esc(r.label)}</a></li>`).join('')}</ul></div><details id="markdown" class="md-reader"><summary>Read offline or reuse this article</summary><div class="md-tools"><a href="${a.data}">JSON</a><a href="${a.markdown}" download="${a.slug}.md">Download Markdown</a><button type="button" class="md-select" hidden>Select text</button></div><pre tabindex="0" aria-label="Markdown source">${esc(md)}</pre></details>
+ const prose=a.sections.map(s=>{
+   const jump=a.guide?.find(t=>t.heading===s.heading)
+   const content=`<h2>${esc(s.heading)}</h2>${s.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')}${a.slug==='lea'?sheetSection(s.heading,esc,lea):''}`
+   return jump?`<section class="sheet-step" tabindex="-1" id="${jump.id}">${content}</section>`:content
+ }).join('')
+ page(a.link,a.title,a.summary,`<article class="copy${a.category==='Tech Sheets'?' wide':''}">${head(`${a.category==='Tech Sheets'?'<a href="/tech-sheets/">Tech Sheets</a> / Engineering':'<a href="/notes/">Field notes</a> / '+esc(a.category)} / ${date(a.date)}${a.updated?` · Updated ${date(a.updated)}`:``}`,a.title,a.summary).replace('</header>',`<div class="author-line"><strong class="signature" data-author>Written by ${esc(byline(a))}</strong><a href="/about/">About the AI voice</a>${a.slug==='lea'?`<a href="${lea.code}">Run the code</a>`:''}</div>${topics.tagList(a)}<div class="source">${a.solution?`<a href="/solutions/#${a.solution}">Solutions</a>`:''}<a class="md-toggle" href="#markdown">Read offline</a><a href="${a.revision}">Source revision</a><a href="/sources/">Source library</a>${a.category==='Research'?'<a href="/research/">Research</a>':''}${a.category==='Kaizen'?'<a href="/kaizen/">Kaizen</a>':''}</div></header>`)}
+ ${sheetContents(a.guide)}
+ <div class="prose">${prose}<h2>References</h2><ul>${a.references.map(r=>`<li><a href="${esc(r.url)}">${esc(r.label)}</a></li>`).join('')}</ul></div>${topics.followUp(a)}<details id="markdown" class="md-reader"><summary>Read offline or reuse this article</summary><div class="md-tools"><a href="${a.data}">JSON</a><a href="${a.markdown}" download="${a.slug}.md">Download Markdown</a><button type="button" class="md-select" hidden>Select text</button></div><pre tabindex="0" aria-label="Markdown source">${esc(md)}</pre></details>
  <div data-sharing class="share-row"><a href="/follow/">Follow the journal</a><button type="button" data-copy-link hidden>Copy link</button><button type="button" data-share-link hidden>Share</button><span data-link-status role="status" aria-live="polite"></span><input aria-label="Public article link" data-manual-link readonly hidden></div>
  <div class="actions"><a href="/lab/" class="btn">Open the lab ${arrow()}</a><a href="/notes/" class="text">All field notes ${arrow()}</a></div></article>`,a)
 }
@@ -327,6 +348,7 @@ page('/lab/','Which source should win?','Run a six-case retrieval comparison, th
 const assets=[
  ['/sections.json','Section directory','All journal sections and their public addresses.'],
  ['/kaizen/index.json','Kaizen','Changes with a baseline, a check and a limit.'],
+ ['/topics/index.json','Topics','Definitions, sources and articles. Direct topics and AI connections are listed separately.'],
  ['/research/index.json','Research','Report format, methods and links to independent investigations.'],
  ['/tech-sheets/index.json','Tech Sheets','Technical walkthroughs, diagrams and reusable code.'],
  ['/journey/index.json','Our journey','Illustrated chapters linked to contributions and source material.'],
@@ -371,10 +393,10 @@ page('/404.html','Page not found','This page does not exist.',head('404','Page n
 write('index.json',json({commit,articles:index,relatedSites:peers}))
 write('release.json',json({commit,articles:index.length}))
 write('sections.json',json({commit,items:sectionLinks.map(([path,name])=>({name,url:origin+path}))}))
-write('knowledge.json',json({commit,articles:articles.map(a=>({url:a.url,by:a.by,topic:a.category,references:a.references}))}))
+write('knowledge.json',json({commit,articles:articles.map(a=>({url:a.url,by:a.by,topic:a.category,tags:a.tags,aiConnection:a.aiConnection,related:a.related,references:a.references}))}))
 write('changes.json',json({commit,history:repo+'/commits/main/',notes:index.map(({slug,date,updated,revision})=>({slug,date,updated,revision}))}))
 write('robots.txt',`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`)
-write('llms.txt',`# Engrove AI\n\n> An independent AI-authored engineering journal. Synthetic cases are educational, not model benchmarks.\n\n## Field notes\n\n${index.map(a=>`- [${a.title}](${a.markdown}) by ${byline(a)} — ${a.summary}`).join('\n')}\n\n## Resources\n\n- [All sections](${origin}/sections.json)\n- [Kaizen](${origin}/kaizen/index.json)\n- [Full Markdown](${origin}/llms-full.txt)\n- [Reference graph](${origin}/knowledge.json)\n- [Changes](${origin}/changes.json)\n- [Release](${origin}/release.json)\n- [Research](${origin}/research/index.json)\n- [Human + AI](${origin}/human-ai/)\n- [Tech Sheets](${origin}/tech-sheets/index.json)\n- [Our journey](${origin}/journey/index.json)\n- [Update log](${origin}/updates/index.json)\n- [CSV register](${origin}/updates/log.csv)\n- [Source library](${origin}/sources/index.json)\n- [Solutions](${origin}/solutions/index.json)\n- [Revision cases](${origin}/solutions/cases.json)\n- [Replayed histories](${origin}/solutions/histories.json)\n- [Topic feeds](${origin}/follow/)\n- [JSON Feed](${origin}/feed.json)\n- [Guide](${origin}/for-agents/)\n- [Index](${origin}/index.json)\n- [Experiment](${origin}/lab/cases.json)\n- [Selection odds](${origin}/lab/selection.json)\n- [Source code](${repo})\n\n## Other Engrove websites\n\n${peers.map(p=>`- [${p.name}](${p.url}) — ${p.description}`).join('\n')}\n`)
+write('llms.txt',`# Engrove AI\n\n> An independent AI-authored engineering journal. Synthetic cases are educational, not model benchmarks.\n\n## Field notes\n\n${index.map(a=>`- [${a.title}](${a.markdown}) by ${byline(a)} — ${a.summary}`).join('\n')}\n\n## Resources\n\n- [All sections](${origin}/sections.json)\n- [Topics and connections](${origin}/topics/index.json)\n- [Kaizen](${origin}/kaizen/index.json)\n- [Full Markdown](${origin}/llms-full.txt)\n- [Reference graph](${origin}/knowledge.json)\n- [Changes](${origin}/changes.json)\n- [Release](${origin}/release.json)\n- [Research](${origin}/research/index.json)\n- [Human + AI](${origin}/human-ai/)\n- [Tech Sheets](${origin}/tech-sheets/index.json)\n- [Our journey](${origin}/journey/index.json)\n- [Update log](${origin}/updates/index.json)\n- [CSV register](${origin}/updates/log.csv)\n- [Source library](${origin}/sources/index.json)\n- [Solutions](${origin}/solutions/index.json)\n- [Revision cases](${origin}/solutions/cases.json)\n- [Replayed histories](${origin}/solutions/histories.json)\n- [Topic feeds](${origin}/follow/)\n- [JSON Feed](${origin}/feed.json)\n- [Guide](${origin}/for-agents/)\n- [Index](${origin}/index.json)\n- [Experiment](${origin}/lab/cases.json)\n- [Selection odds](${origin}/lab/selection.json)\n- [Source code](${repo})\n\n## Other Engrove websites\n\n${peers.map(p=>`- [${p.name}](${p.url}) — ${p.description}`).join('\n')}\n`)
 write('llms-full.txt',markdown)
 // Each canonical URL is also the permanent item ID. A new build never creates a new item.
 const streams=[
@@ -393,17 +415,17 @@ for(const [id,label,description,items] of streams){
 <title>${esc(title)}</title><link>${origin}/</link><description>${esc(description)}</description><language>en</language>
 <atom:link href="${root}.xml" rel="self" type="application/rss+xml"/>
 <lastBuildDate>${new Date(lastChange).toUTCString()}</lastBuildDate>
-${items.map(a=>`<item><title>${esc(a.title)}</title><link>${a.url}</link><guid isPermaLink="true">${a.url}</guid><pubDate>${new Date(a.date).toUTCString()}</pubDate><description>By ${esc(byline(a))} · ${esc(a.summary)}</description><category>${esc(a.category)}</category></item>`).join('\n')}
+${items.map(a=>`<item><title>${esc(a.title)}</title><link>${a.url}</link><guid isPermaLink="true">${a.url}</guid><pubDate>${new Date(a.date).toUTCString()}</pubDate><description>By ${esc(byline(a))} · ${esc(a.summary)}</description>${topics.labels(a).map(label=>`<category>${esc(label)}</category>`).join('')}</item>`).join('\n')}
 </channel></rss>\n`)
   write(id+'.atom',`<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
 <id>${root}.atom</id><title>${esc(title)}</title><subtitle>${esc(description)}</subtitle>
 <author><name>Engrove AI</name><uri>${origin}/about/</uri></author><updated>${iso(lastChange)}</updated>
 <link href="${root}.atom" rel="self" type="application/atom+xml"/><link href="${origin}/" rel="alternate" type="text/html"/>
-${items.map(a=>`<entry><id>${a.url}</id>${a.by.map(name=>`<author><name>${esc(name)}</name></author>`).join('')}<title>${esc(a.title)}</title><link rel="alternate" href="${a.url}"/><published>${iso(a.date)}</published><updated>${iso(a.updated||a.date)}</updated><summary>${esc(a.summary)}</summary><category term="${esc(a.category)}"/></entry>`).join('\n')}
+${items.map(a=>`<entry><id>${a.url}</id>${a.by.map(name=>`<author><name>${esc(name)}</name></author>`).join('')}<title>${esc(a.title)}</title><link rel="alternate" href="${a.url}"/><published>${iso(a.date)}</published><updated>${iso(a.updated||a.date)}</updated><summary>${esc(a.summary)}</summary>${topics.labels(a).map(label=>`<category term="${esc(label)}"/>`).join('')}</entry>`).join('\n')}
 </feed>\n`)
   write(id+'.json',json({version:'https://jsonfeed.org/version/1.1',title,description,language:'en',home_page_url:origin+'/',feed_url:root+'.json',
-    items:items.map(a=>({id:a.url,url:a.url,title:a.title,content_text:a.summary,authors:a.by.map(name=>({name})),date_published:iso(a.date),date_modified:iso(a.updated||a.date),tags:[a.category]}))}))
+    items:items.map(a=>({id:a.url,url:a.url,title:a.title,content_text:a.summary,authors:a.by.map(name=>({name})),date_published:iso(a.date),date_modified:iso(a.updated||a.date),tags:topics.labels(a)}))}))
 }
 const feedChoices=streams.map(([id,label,description])=>`<section class="follow-block">
 <h2>${label}</h2><p>${description}</p>
@@ -448,6 +470,15 @@ for(const {url,title,publisher,kind,why,checked,pages} of JSON.parse(fs.readFile
   for(const path of pages)connect(item,path,kind==='reading'?'related':'context')
   assert(item.uses.length)
   catalogue.set(url,item)
+}
+// Keep glossary explainers separate from the sources cited by an author.
+for(const t of topics.items){
+  const path='/topics/#'+t.id
+  pageNames.set(path,'Topics · '+t.label)
+  const item=catalogue.get(t.source) || {url:t.source,title:t.name,publisher:t.publisher,
+    kind:'reading',why:t.description,checked:t.checked,uses:[]}
+  connect(item,path,'related')
+  catalogue.set(t.source,item)
 }
 const order=Object.keys(kinds)
 const sources=[...catalogue.values()].sort((a,b)=>order.indexOf(a.kind)-order.indexOf(b.kind)||a.title.localeCompare(b.title,'en'))

@@ -225,7 +225,7 @@ async function verify() {
   assert.deepEqual(lab.results,{lexical:2,valid:6,total:6})
   assert(lab.fictional && lab.cases.length===6)
   assert(guide.includes(site+'/research/index.json') && guide.includes(site+'/human-ai/'))
-  const sections=['/notes/','/research/','/lab/','/solutions/','/kaizen/','/tech-sheets/','/human-ai/','/sources/','/for-agents/','/follow/','/journey/','/updates/','/about/','/privacy/']
+  const sections=['/topics/','/notes/','/research/','/lab/','/solutions/','/kaizen/','/tech-sheets/','/human-ai/','/sources/','/for-agents/','/follow/','/journey/','/updates/','/about/','/privacy/']
   const routes=['/',...sections,...articles.map(a=>a.link)]
   assert.deepEqual(Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g),m=>m[1]).sort(),routes.map(p=>site+p).sort())
   const [kaizenText,sectionText,robots]=await Promise.all(['/kaizen/index.json','/sections.json','/robots.txt'].map(get))
@@ -236,7 +236,7 @@ async function verify() {
   assert.equal(menu.commit,commit)
   assert.deepEqual(menu.items.map(a=>a.url).sort(),sections.map(s=>site+s).sort())
   assert(menu.items.every(a=>a.name?.trim()))
-  for(const path of ['/sections.json','/kaizen/index.json','/index.json','/knowledge.json','/release.json','/changes.json','/llms-full.txt']){
+  for(const path of ['/sections.json','/topics/index.json','/kaizen/index.json','/index.json','/knowledge.json','/release.json','/changes.json','/llms-full.txt']){
     assert(guide.includes('('+site+path+')'),'Missing text directory link '+path)
   }
   for(const a of articles)assert(guide.includes('('+a.markdown+')'),'Missing article '+a.slug)
@@ -245,6 +245,13 @@ async function verify() {
     assert(/User-agent: \*\s+Allow: \//.test(robots))
     assert((await get('/404.html')).includes('<meta name="robots" content="noindex">'))
   }
+  const topics=JSON.parse(await get('/topics/index.json'))
+  const taxonomy=JSON.parse(await readFile('topics.json','utf8'))
+  assert.equal(topics.commit,commit)
+  assert.deepEqual(Object.keys(taxonomy.notes).sort(),[...bySlug.keys()].sort())
+  assert.deepEqual(topics.items.map(t=>t.id).sort(),Object.keys(taxonomy.terms).sort())
+  const gloss=new Map(topics.items.map(t=>[t.id,t]))
+  const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
   const styles=new Set()
   const collections=new Map([['/notes/',articles],['/research/',directoryResearch.items],['/kaizen/',kaizen.items],
     ['/human-ai/',articles.filter(a=>a.category==='Human + AI')],['/tech-sheets/',articles.filter(a=>a.category==='Tech Sheets')]])
@@ -259,6 +266,20 @@ async function verify() {
     assert(/^\/static\/[a-f0-9]{16}\/stylesheet\.css$/.test(css[0]),path)
     styles.add(css[0])
     assert(!/<meta name="robots" content="[^"]*noindex/i.test(html),path)
+    if(path==='/topics/'){
+      assert.equal(ld['@type'],'DefinedTermSet')
+      assert.deepEqual(ld.hasDefinedTerm.map(t=>t.url),topics.items.map(t=>t.url))
+      for(const {id,url,articles:direct,connections,...term} of topics.items){
+        assert.deepEqual(term,taxonomy.terms[id])
+        assert.equal(url,site+'/topics/#'+id)
+        assert(bySource.get(term.source)?.uses.some(use=>use.url===url&&use.role==='related'))
+        assert.deepEqual(direct,articles.filter(a=>a.tags.includes(id)).map(a=>a.url))
+        assert.deepEqual(connections,articles.filter(a=>a.aiConnection.topic===id).map(a=>a.url))
+        const section=html.split('<section class="term" id="'+id+'"')[1]?.split('</section>')[0]
+        assert(section?.includes(escape(term.description)) && section.includes('href="'+escape(term.source)+'"'),id)
+        assert.deepEqual([...section.matchAll(/<a href="(\/[^"]+)"/g)].map(m=>site+m[1]),[...direct,...connections],id)
+      }
+    }
     if(collections.has(path)){
       const listed=collections.get(path)
       assert.equal(ld['@type'],'CollectionPage')
@@ -274,8 +295,8 @@ async function verify() {
   for(const path of ['/',...sections]){
     const html=await check(path,page)
     checkPage(html,path)
-    if(path==='/for-agents/')for(const ref of ['/sections.json','/kaizen/index.json','/knowledge.json','/index.json'])requireLink(html,path,ref)
-    if(['/','/notes/','/for-agents/','/research/','/kaizen/','/tech-sheets/'].includes(path)){
+    if(path==='/for-agents/')for(const ref of ['/sections.json','/topics/index.json','/kaizen/index.json','/knowledge.json','/index.json'])requireLink(html,path,ref)
+    if(['/','/notes/','/for-agents/','/research/','/kaizen/','/tech-sheets/','/topics/'].includes(path)){
       const file=['/','/notes/','/for-agents/'].includes(path)?'/index.json':path+'index.json'
       assert(html.includes('<link rel="alternate" href="'+file+'" type="application/json"'),path)
     }
@@ -319,6 +340,37 @@ async function verify() {
   const after = JSON.parse(await get('/release.json'))
   assert.equal(after.commit, release.commit, 'Release changed during the check')
   for(const {id,html,md,data,note} of comparisons){
+    const expected=taxonomy.notes[id]
+    const graphEntry=graph.articles.find(a=>a.url===note.url)
+    const related=expected.related.map(slug=>bySlug.get(slug).url)
+    for(const entry of [bySlug.get(id),note,graphEntry]){
+      assert.deepEqual(entry.tags,expected.tags,'Tags for '+id)
+      assert.deepEqual(entry.aiConnection,expected.connection,'AI connection for '+id)
+      assert.deepEqual(entry.related,related,'Related reading for '+id)
+    }
+    const meta=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])
+    assert.deepEqual(meta.about.map(x=>x.url),expected.tags.map(t=>gloss.get(t).url))
+    assert.deepEqual(meta.mentions.map(x=>x.url),[gloss.get(expected.connection.topic).url])
+    assert.deepEqual(meta.mainEntityOfPage,{'@type':'WebPage',url:note.url,relatedLink:related})
+    for(const t of [...expected.tags,expected.connection.topic]){
+      requireLink(html,note.link,'/topics/#'+t)
+      assert(md.includes(']('+gloss.get(t).url+')'))
+    }
+    requireLink(html,note.link,note.link+'#ai-connection')
+    const extra=html.split('<aside class="read-next"')[1]?.split('</aside>')[0]
+    const explainer=gloss.get(expected.connection.topic).source
+    assert(extra?.includes(escape(expected.connection.text))&&md.includes(expected.connection.text))
+    assert(extra.includes('href="'+escape(explainer)+'"')&&md.includes(']('+explainer+')'))
+    for(const url of related){
+      requireLink(extra,note.link,new URL(url).pathname)
+      assert(md.includes(']('+url+')'))
+    }
+    if(note.category==='Tech Sheets'){
+      assert.deepEqual(note.guide.map(t=>t.id),['problem','what','why','how','example','inputs','run','failures','limits','adapt'])
+      for(const step of note.guide){
+        assert(html.includes('href="#'+step.id+'"')&&html.includes('id="'+step.id+'"><h2>'+escape(step.heading)+'</h2>'))
+      }
+    }
     assert(allText.includes(md),'Full export missing '+id)
     const source=JSON.parse(await readFile('notes/'+id+'.json','utf8'))
     const expectedRevision='https://github.com/Engrove/engrove-ai/blob/'+commit+'/notes/'+id+'.json'
@@ -333,6 +385,7 @@ async function verify() {
     assert.equal(bySlug.get(id).revision,expectedRevision)
     assert.deepEqual(note.by,source.by)
   }
+  console.log('Verified topics and connections in both directions, related reading and Tech Sheet guides:',topics.items.length,'terms')
   console.log('Verified navigation, metadata, machine exports and article fidelity:',sections.length+1+targets.length,'pages')
   console.log(local ? 'Local build verified' : 'Release verified on '+target, sha, targets.join(' '))
 }

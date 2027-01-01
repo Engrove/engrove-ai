@@ -49,6 +49,14 @@ def check_feeds():
             ("JSON Feed", [item["id"] for item in items]),
         ):
             assert len(ids) == len(expected) and set(ids) == expected, (name, fmt, ids, expected)
+        labels = {t["id"]: t["label"] for t in json.loads(files["/topics/index.json"].read_text())["items"]}
+        tags = {a["url"]: list(dict.fromkeys([a["category"]] + [labels[t] for t in a["tags"]])) for a in articles}
+        for item in rss:
+            assert [e.text for e in item.findall("category")] == tags[item.findtext("guid")]
+        for entry in entries:
+            assert [e.get("term") for e in entry.findall(atom+"category")] == tags[entry.findtext(atom+"id")]
+        for item in items:
+            assert item["tags"] == tags[item["id"]]
     print("All nine feeds match the index, with unique canonical IDs and correct categories")
 
 
@@ -124,7 +132,7 @@ def check_sharing(browser):
 
 def check_layout(page):
     related = json.loads(files["/related-sites.json"].read_text())
-    root_links = {"/kaizen/", "/notes/", "/research/", "/lab/", "/solutions/", "/tech-sheets/",
+    root_links = {"/topics/", "/kaizen/", "/notes/", "/research/", "/lab/", "/solutions/", "/tech-sheets/",
                   "/human-ai/", "/sources/", "/for-agents/", "/follow/", "/journey/",
                   "/updates/", "/about/", "/privacy/"}
     notes = json.loads(files["/index.json"].read_text())["articles"]
@@ -230,9 +238,9 @@ def check_navigation(page, browser):
     try:
         static.route("**/*",mock)
         reader=static.new_page()
-        for path in ("/","/notes/","/solutions/","/research/","/kaizen/"):
+        for path in ("/","/notes/","/solutions/","/research/","/kaizen/","/topics/","/tech-sheets/lea/"):
             reader.goto(SITE+path)
-            assert reader.locator("header nav a:visible").count()==14
+            assert reader.locator("header nav a:visible").count()==15
             assert reader.locator("#find:visible,.knobs:visible,.fig-controls:visible").count()==0
             assert reader.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
     finally:
@@ -301,6 +309,63 @@ def check_discovery(page):
     assert cards.count()==len(notes) and not topic.input_value() and not search.input_value()
     expect(search).to_be_focused()
     print("Projection changes, category filters, multi-word search, empty state and reset OK")
+
+
+def check_topics(page):
+    notes = json.loads(files["/index.json"].read_text())["articles"]
+    terms = json.loads(files["/topics/index.json"].read_text())["items"]
+    page.goto(SITE + "/notes/")
+    entries = page.locator(".card-entry")
+    assert entries.count() == len(notes)
+    for i, note in enumerate(notes):
+        row = entries.nth(i)
+        assert row.locator(".topic-links a:not(.to-connection)").evaluate_all("aa=>aa.map(a=>a.hash)") == ["#"+t for t in note["tags"]]
+        assert row.locator(".to-connection").get_attribute("href") == note["link"] + "#ai-connection"
+    subject, search = page.locator("#tag-filter"), page.locator("#find")
+    cards = page.locator(".card:visible")
+    def matches():
+        return cards.evaluate_all("aa=>aa.map(a=>a.getAttribute('href'))")
+    for term in terms:
+        subject.select_option(value=term["id"])
+        expected = [n["link"] for n in notes if n["url"] in term["articles"] + term["connections"]]
+        assert matches() == expected and expected, term["id"]
+    page.locator("#reset-notes").click()
+    assert not subject.input_value()
+    search.fill("RAG")
+    assert "/notes/versioned-retrieval/" in matches()
+    assert "/notes/same-mean-different-wait/" not in matches()
+    found = page.locator(".card-entry:visible .to-connection")
+    assert found.count() == len(matches()) and all("RAG" in item for item in found.all_text_contents())
+    page.locator('.card-entry:visible a.to-connection[href="/notes/versioned-retrieval/#ai-connection"]').click()
+    page.wait_for_url(SITE + "/notes/versioned-retrieval/#ai-connection")
+    expect(page.locator("#ai-connection")).to_be_in_viewport()
+    page.goto(SITE + "/notes/")
+    search.fill("retrieval augmented generation")
+    assert "/notes/versioned-retrieval/" in matches()
+    page.locator("#reset-notes").click()
+    for width in (320, 390, 560, 561, 768, 1000, 1001, 1440):
+        page.set_viewport_size({"width":width,"height":800})
+        for control in (subject, page.locator("#topic")):
+            assert control.evaluate("""s=>{
+              const style=getComputedStyle(s),ctx=document.createElement('canvas').getContext('2d')
+              ctx.font=style.font
+              return [...s.options].every(o=>ctx.measureText(o.text).width+parseFloat(style.paddingLeft)+
+                  parseFloat(style.paddingRight)+24<=s.clientWidth)
+            }"""), width
+    page.locator('.card-entry').filter(has=page.locator('a.card[href="/notes/versioned-retrieval/"]')).locator('.topic-links a[href="/topics/#retrieval"]').click()
+    page.wait_for_url(SITE + "/topics/#retrieval")
+    assert page.locator("#topic-index a").evaluate_all("aa=>aa.map(a=>a.hash)") == ["#"+t["id"] for t in terms]
+    page.locator('#retrieval a[href="/notes/versioned-retrieval/"]').click()
+    page.locator('.read-next h2 a').click()
+    page.wait_for_url(SITE + "/topics/#rag")
+    expect(page.locator("#rag .explainer")).to_have_attribute("href", next(t["source"] for t in terms if t["id"]=="rag"))
+    page.goto(SITE + "/tech-sheets/lea/")
+    page.locator('.sheet-contents a[href="#example"]').click()
+    expect(page.locator("#example")).to_be_in_viewport()
+    assert page.locator('#example #lea-demo').is_visible()
+    page.locator('.read-next .series a').first.click()
+    page.wait_for_url(SITE + "/notes/revision-evidence/")
+    print(f"Topics OK: {len(terms)} filters, RAG search, linked definitions, further reading and Tech Sheet guide")
 
 
 def check_solutions(page):
@@ -722,6 +787,7 @@ with sync_playwright() as pw:
     check_navigation(tab, browser)
     check_kaizen(tab)
     check_discovery(tab)
+    check_topics(tab)
     check_credits(tab)
     check_solutions(tab)
     check_tech_sheets(tab)
