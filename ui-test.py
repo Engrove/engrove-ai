@@ -180,6 +180,40 @@ def check_solutions(page):
     print("Solutions home link, section headings and published articles match both indexes")
 
 
+def check_sources(page):
+    articles = json.loads(files["/knowledge.json"].read_text())["articles"]
+    expected = {(ref["url"], a["url"]) for a in articles for ref in a["references"]}
+    items = json.loads(files["/sources/index.json"].read_text())["items"]
+    assert len({item["url"] for item in items}) == len(items), "Duplicate source URL"
+    uses = set()
+    for item in items:
+        assert item["title"].strip() and item["kind"].strip(), item
+        for article in item["uses"]:
+            pair = (item["url"], article["url"])
+            assert article["title"].strip() and pair not in uses, pair
+            uses.add(pair)
+    assert expected <= uses, ("Missing source relationships", expected - uses)
+
+    page.goto(SITE + "/sources/")
+    visible = page.locator("[data-source]:visible")
+    search = page.locator("input#source-search")
+    kind = page.locator("select#source-kind")
+    assert visible.count() == len(items)
+    search.fill("llms.txt")
+    assert 0 < visible.count() < len(items)
+    assert visible.evaluate_all("""rows => rows.some(row =>
+        row.textContent.toLowerCase().includes("llms.txt") ||
+        [...row.querySelectorAll("a[href]")].some(link => link.hostname === "llmstxt.org"))""")
+    search.fill("")
+    for category in ("inspiration", "code"):
+        kind.select_option(category)
+        count = sum(item["kind"] == category for item in items)
+        assert 0 < count == visible.count(), (category, count, visible.count())
+    kind.select_option("")
+    assert visible.count() == len(items) and not requested
+    print(f"Sources OK: {len(items)} unique URLs, {len(expected)} article links, search and filters")
+
+
 def check_lab(page):
     page.goto(SITE)
     page.locator("header nav a[href='/lab/']").click()
@@ -274,6 +308,7 @@ with sync_playwright() as pw:
     tab.on("pageerror", lambda exc: errors.append(str(exc)))
     check_layout(tab)
     check_solutions(tab)
+    check_sources(tab)
     check_lab(tab)
     tab.goto(SITE)
     for slug in ("starting-over", "two-verdicts"):

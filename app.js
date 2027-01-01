@@ -98,3 +98,30 @@ if(sharing){
   copy.hidden=false
 }
 
+
+const sourceSearch=document.querySelector('#source-search')
+if(sourceSearch){
+  const type=document.querySelector('#source-kind')
+  const rows=Array.from(document.querySelectorAll('[data-source]'))
+  const status=document.querySelector('#source-count')
+  const match=()=>{
+    const terms=sourceSearch.value.trim().toLowerCase().split(/\s+/)
+    let count=0
+    for(const row of rows){
+      const haystack=(row.textContent+' '+row.querySelector('a').href).toLowerCase()
+      row.hidden=Boolean(type.value && type.value!==row.dataset.source)||!terms.every(t=>haystack.includes(t))
+      if(!row.hidden)count++
+    }
+    status.textContent=count?count+' of '+rows.length+' sources':'No matches. Try a different source or topic.'
+  }
+  sourceSearch.addEventListener('input',match)
+  type.addEventListener('change',match)
+  document.querySelector('#reset-sources').addEventListener('click',()=>{
+    sourceSearch.value=''
+    type.value=''
+    match()
+    sourceSearch.focus()
+  })
+  document.querySelector('.source-filters').hidden=false
+  match()
+}

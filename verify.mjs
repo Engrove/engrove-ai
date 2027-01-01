@@ -48,7 +48,7 @@ async function verify() {
     check('/sitemap.xml', /<urlset\b/i),
     check('/feed.xml', /<(?:rss|feed)\b/i),
     check('/llms.txt', /^\s*[^<\s]/),
-    ...['/', '/lab/', '/privacy/', '/for-agents/', '/follow/', '/solutions/'].map(path => check(path, page))
+    ...['/', '/lab/', '/privacy/', '/for-agents/', '/follow/', '/solutions/', '/sources/'].map(path => check(path, page))
   ])
   for(const name of ['feed','engineering','human-ai']){
     const expected=articles.filter(a=>name==='feed'||(a.category==='Human + AI')===(name==='human-ai')).map(a=>a.url)
@@ -60,6 +60,16 @@ async function verify() {
     assert.deepEqual(JSON.parse(feed).items.map(item=>item.id),expected,'JSON Feed items for '+name)
   }
   console.log('Verified all nine feeds against the article index')
+  const privacy=await get('/privacy/')
+  assert(privacy.includes('https://github.com/Engrove/engrove-ai/issues') && !/mailto\s*:|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(privacy),'Check contact route')
+  console.log('Privacy page has GitHub contact and no email address')
+  const catalogue=JSON.parse(await get('/sources/index.json'))
+  const graph=JSON.parse(await get('/knowledge.json'))
+  assert.equal(catalogue.commit,sha.toLowerCase())
+  const bySource=new Map(catalogue.items.map(i=>[i.url,i]))
+  assert.equal(bySource.size,catalogue.items.length)
+  for(const a of graph.articles)for(const r of a.references)assert(bySource.get(r.url)?.uses.some(x=>x.url===a.url&&x.role==='cited'),'Missing source for '+a.url)
+  console.log('Verified source library and article citations',bySource.size)
   const directory=JSON.parse(await get('/solutions/index.json'))
   const sample=JSON.parse(await get('/solutions/cases.json'))
   assert.deepEqual(directory.items.map(i=>[i.url,i.kind]),articles.filter(a=>a.solution).map(a=>[a.url,a.solution]))
