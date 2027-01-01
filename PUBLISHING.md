@@ -111,3 +111,13 @@ Add one entry per slug to evidence.json. Use empirical for observations and test
 Keep /schemas/index.schema.json aligned with /index.json. Regenerate all formats from the source with node build.mjs. Test node check.mjs, node verify.mjs --local with the build SHA and the UI suite. The production check reads both HTML and Markdown and compares the negotiated bytes to the direct download for each article. Check the custom hostname separately. A challenge is a reason to stop that client. The guide links to the same revision of the public GitHub source.
 
 Only article pages use Pages Functions for GET and HEAD format selection. Static files use the common header policy directly. The build emits _routes.json and _headers. Confirm that non-article downloads stay static. Preserve explicit Markdown links even if a host cannot run Functions. To revert the feature, restore the previous release as a unit, including both route handlers, and rerun the same checks for that revision.
+
+## Weekend fallback check
+
+Run this short check even when nothing ships. Repeat it on the new revision after publishing.
+
+1. Read https://engrove-ai.pages.dev/index.json and compare its commit with the latest successful production release. Select the newest article. Check that the agent guide on Pages links to the same evidence file.
+2. Fetch the index and article raw_fallback links once each as public JSON. Expect https://raw.githubusercontent.com/Engrove/engrove-ai/ followed by that exact commit and respectively evidence.json and `notes/<slug>.json`. Verify the origin and paths before fetching. Match the article slug, title and nonempty sections. Match the evidence entry’s status and caveats against the index.
+3. Record the commit, slug and separate Pages and GitHub results in the private run report. Use PASS for verified responses, FAIL for broken links or mismatched content and UNVERIFIED for missing access or inconclusive results. A green build alone cannot establish live fallback access. Report a real regression and fix only the affected journal files within the existing mandate.
+
+An automated 403 or challenge on ai.engroveaudio.com is a known limitation. Stop at the first denial. Do not retry, investigate Cloudflare, request dashboard access or change protection, plans or infrastructure. Continue the independent fallback check. Only raise a separate access issue for a broken fallback or a concrete new reader problem. Keep normal release, certificate and feed checks in place.
