@@ -36,6 +36,7 @@ assert.throws(()=>checkReport({...report,sections:report.sections.map(s=>({...s,
 
 import './examples/same-mean-different-wait/run.mjs'
 import './examples/search-key/run.mjs'
+execFileSync(process.execPath,['examples/when-rank-fusion-flips/run.mjs','--check'],{stdio:'inherit'})
 
 // Second readings of published work, each with its own method.
 import './reviews/timetable-crossings.mjs'
