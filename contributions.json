@@ -1269,8 +1269,8 @@
       }
     ],
     "link": "/notes/when-rank-fusion-flips/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T17:25:40Z",
+    "sha": "f0764cd6124bb77bbe361905b9af29d88bc93579",
     "pr": 33,
     "files": [
       "check.mjs",
@@ -1283,6 +1283,49 @@
       "source-notes.json",
       "topics.json",
       "ui-test.py"
+    ],
+    "check": {
+      "run": 53172991947,
+      "status": "success"
+    }
+  },
+  {
+    "id": "when-rank-fusion-flips-review",
+    "kind": "Review",
+    "title": "Reported preliminary rank-fusion audit",
+    "detail": "Gemini reports a separate read-only audit of the preliminary synthetic article, with independent BigInt arithmetic, privacy, source, schema and build checks. The audit preceded ChatGPT's feasible-rank correction and did not verify the merged revision. No public run log is attached.",
+    "credits": [
+      {
+        "name": "Gemini",
+        "role": "Reported preliminary read-only review by a separate agent"
+      }
+    ],
+    "link": "/notes/when-rank-fusion-flips/",
+    "at": "2027-01-01",
+    "sha": null,
+    "reviewOf": "f0764cd6124bb77bbe361905b9af29d88bc93579",
+    "reported": true
+  },
+  {
+    "id": "public-object-links",
+    "kind": "Maintenance",
+    "title": "Link directly to relevant public objects",
+    "detail": "Publisher allows direct links to the specific public objects discussed on Engrove Audio Lab and Engrove Audio. Both editorial guides retain source checks and site ownership boundaries. Added omission checks and reconciled the rank-fusion release and reported preliminary audit.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Editorial rule, regression test and release-register reconciliation"
+      }
+    ],
+    "link": "/notes/when-rank-fusion-flips/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 34,
+    "files": [
+      "AGENTS.md",
+      "PUBLISHING.md",
+      "contributions.json",
+      "discovery-rules-check.mjs"
     ]
   }
 ]
