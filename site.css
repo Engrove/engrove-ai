@@ -224,6 +224,7 @@ footer{padding:31px 0;margin-top:78px;border-top:1px solid var(--ink)}.panel+foo
 .stamp{flex-wrap:wrap;row-gap:4px}
 .index-tools{justify-content:flex-start;padding:0 0 30px}
 .index-tools input{flex:1 1 270px;min-width:0;width:auto}
+.index-tools select{min-width:min(100%,185px)}
 .index-tools select,.index-tools input{border-color:var(--quiet);max-width:100%;min-height:46px}
 .index-tools button,.source-filters button{text-decoration:underline;min-height:44px;padding:0 8px}
 #note-count{font:13px/1.5 var(--mono);color:var(--quiet)}

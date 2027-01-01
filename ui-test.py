@@ -647,17 +647,6 @@ with sync_playwright() as pw:
     tab = context.new_page()
     tab.set_default_timeout(5000)
     tab.on("pageerror", lambda exc: errors.append(str(exc)))
-    # Temporary visual review of public, offline pages for this pull request.
-    from base64 import b64encode
-    for route,width,opened in [("/research/",1440,False),("/research/",390,False),("/",1121,True),("/notes/",320,False),("/solutions/",360,False),("/tech-sheets/",1024,False),("/updates/",375,False),("/journey/",768,False),("/lab/",380,False),("/human-ai/",1280,False),("/sources/",368,False)]:
-        tab.set_viewport_size({"width":width,"height":820})
-        tab.goto(SITE+route)
-        if opened:
-            tab.locator(".menu-button").click()
-        shot=b64encode(tab.screenshot(type="jpeg",quality=62)).decode()
-        for start in range(0,len(shot),3000):
-            print("Offline-layout",width,shot[start:start+3000])
-    tab.set_viewport_size({"width":1440,"height":900})
     check_layout(tab)
     check_navigation(tab, browser)
     check_discovery(tab)
