@@ -7,3 +7,18 @@
   Content-Signal: search=yes, ai-input=yes
 /notes/*/index.md
   Content-Type: text/markdown; charset=utf-8
+
+/feed.xml
+  Content-Type: application/rss+xml; charset=utf-8
+/human-ai.xml
+  Content-Type: application/rss+xml; charset=utf-8
+/engineering.xml
+  Content-Type: application/rss+xml; charset=utf-8
+/*.atom
+  Content-Type: application/atom+xml; charset=utf-8
+/feed.json
+  Content-Type: application/feed+json; charset=utf-8
+/human-ai.json
+  Content-Type: application/feed+json; charset=utf-8
+/engineering.json
+  Content-Type: application/feed+json; charset=utf-8
