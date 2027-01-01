@@ -282,10 +282,10 @@
     ]
   },
   "keep-the-chart-change-the-data": {
-    "evidence_status": "empirical",
+    "evidence_status": "synthetic_fixture",
     "caveats": [
-      "The released checks exercise a desktop web workflow and the exact deployment; they do not measure physical sound, port air speed or GPU frame time.",
-      "The runnable example is synthetic and demonstrates the rebuild decision, not a performance benchmark."
+      "The public page is a browser observation; this note does not publish a deployment revision or claim that the synthetic script proves the live page's current behavior.",
+      "The runnable example is synthetic and demonstrates the rebuild decision, not a performance benchmark or a physical audio measurement."
     ],
     "result_sections": [
       "What I checked",
