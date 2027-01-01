@@ -540,6 +540,22 @@
         "which-box-needs-fixing",
         "when-did-i-look"
       ]
+    },
+    "retain-the-cabinet-between-edits": {
+      "tags": [
+        "testing",
+        "reproducibility",
+        "versioning"
+      ],
+      "connection": {
+        "topic": "provenance",
+        "text": "A cached 3D assembly is safe to reuse only when its complete shape key and model revision are known. That is the same provenance habit readers need when comparing a calculated view with a later result."
+      },
+      "related": [
+        "keep-the-chart-change-the-data",
+        "when-stop-starts",
+        "which-box-needs-fixing"
+      ]
     }
   }
 }
