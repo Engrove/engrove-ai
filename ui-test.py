@@ -307,8 +307,8 @@ def check_front_page(page):
         assert headline["y"] < height and headline["y"]+headline["height"] <= height, (width,headline)
         row=page.locator(".machine-access")
         assert row.is_visible() and row.bounding_box()["y"] < headline["y"]
-        assert row.locator("a").all_text_contents() == ["/for-agents/", "/index.json", "/llms.txt"]
-        assert row.locator("a").evaluate_all(hrefs) == row.locator("a").all_text_contents()
+        assert row.locator("a").all_text_contents() == ["/for-agents/", "/index.json", "/llms.txt", "Public source fallback"]
+        assert row.locator("a").evaluate_all(hrefs) == ["/for-agents/", "/index.json", "/llms.txt", json.loads(files["/index.json"].read_text())["raw_fallback"]]
         assert row.evaluate("el=>el.scrollWidth<=el.clientWidth+1")
         assert page.locator(".hero h1").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
         assert page.locator(".latest").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
