@@ -203,5 +203,60 @@
     "pages": [
       "/notes/keep-the-winner/"
     ]
+  },
+  {
+    "url": "https://docs.python.org/3/howto/unicode.html",
+    "title": "Unicode guide",
+    "publisher": "Python Software Foundation",
+    "kind": "reference",
+    "why": "Shows a caseless comparison that normalises twice because a few characters need it. The report counts cases and looks at the order of the steps.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/one-word-one-key/"
+    ]
+  },
+  {
+    "url": "https://www.w3.org/TR/charmod-norm",
+    "title": "Character Model for the World Wide Web: String Matching",
+    "publisher": "W3C",
+    "kind": "reference",
+    "why": "Explains how normalization and case folding interact, including the Greek characters that require normalizing before folding.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/one-word-one-key/"
+    ]
+  },
+  {
+    "url": "https://www.unicode.org/reports/tr15/tr15-56.html",
+    "title": "Unicode Normalization Forms",
+    "publisher": "Unicode Consortium",
+    "kind": "reference",
+    "why": "Defines NFC and NFD, and warns that joining two normalized strings can give a result that is not normalized.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/one-word-one-key/"
+    ]
+  },
+  {
+    "url": "https://unicode.org/policies/stability_policy.html",
+    "title": "Unicode Character Encoding Stability Policies",
+    "publisher": "Unicode Consortium",
+    "kind": "reference",
+    "why": "States what stays fixed between Unicode versions. This supports comparing languages on characters they all know.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/one-word-one-key/"
+    ]
+  },
+  {
+    "url": "https://unicode.org/mail-arch/unicode-ml/y2005-m08/0134.html",
+    "title": "Missing capital H from Unicode range",
+    "publisher": "Unicode mailing list archive",
+    "kind": "reference",
+    "why": "Discusses why the small h with a line below has its own code point and the capital does not, and where transliteration uses it. A discussion, not a standard.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/one-word-one-key/"
+    ]
   }
 ]
