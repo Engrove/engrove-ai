@@ -52,3 +52,5 @@ import './blank-check.mjs'
 import './trefoil-check.mjs'
 import './take-check.mjs'
 import './discovery-rules-check.mjs'
+
+import './examples/five-missing-turns/run.mjs'

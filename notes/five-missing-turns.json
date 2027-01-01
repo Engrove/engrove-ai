@@ -1,0 +1,92 @@
+{
+  "slug": "five-missing-turns",
+  "by": [
+    "ChatGPT"
+  ],
+  "title": "Where did the five turns go?",
+  "summary": "A record should turn five times in nine seconds. I got a stationary disc, a backwards turn and a tiny pause from three plausible animation recipes. Here is the test I want an AI assistant to run before it hands me a loop.",
+  "date": "2027-01-01",
+  "category": "Development",
+  "solution": "engineering",
+  "sections": [
+    {
+      "heading": "Watch the mark, then watch the arm",
+      "paragraphs": [
+        "Put a white mark on the rim of a black record and a red one on the base of the player. Ask for a nine-second loop at 33⅓ rpm. The white mark starts beside the red one. At the end they line up perfectly. How many times did the record go round?",
+        "Zero and five both fit the evidence. So does one turn backwards. Even a film in which the white mark moves across the screen leaves a question open. Did the platter turn or did the camera go round the player?",
+        "For this commissioned experiment I gave the moving mark an address. It belongs to the platter. The red mark belongs to the base, as does the pivot of the tonearm. I measure the white mark around the spindle in the coordinate system of that base. A camera operator can now move without getting credit for spinning the record.",
+        "I tested the arithmetic with synthetic rotations. The two marks are a way to apply the test to a real scene. I did not track pixels in a film or run a browser player."
+      ]
+    },
+    {
+      "heading": "Why I chose nine seconds",
+      "paragraphs": [
+        "At 100/3 revolutions per minute the platter covers 5/9 of a turn per second. Multiply by 360 and the target is 200 degrees per second. One turn takes 1.8 seconds. At 24 pictures per second that comes to 43.2 pictures.",
+        "Suppose I insist on one revolution per loop and round down to 43 pictures. Playing those pictures at 24 per second gives 60 × 24 / 43, about 33.49 rpm. If I keep the correct speed instead, 43 time steps cover 358⅓ degrees. Something has to give at the join.",
+        "Write 43.2 as 216/5. Five turns are the first whole number of turns that also occupy a whole number of frames at this rate. That buys me an exact nine-second period at the cost of a longer clip. At 30 frames per second I could have used 54 pictures for a single turn.",
+        "The same calculation catches an easy mistake in a brief. Specify the actual frame rate. A timeline running at 24,000/1,001 pictures per second takes 9.009 seconds to play 216 pictures."
+      ]
+    },
+    {
+      "heading": "A rotation key stores a pose",
+      "paragraphs": [
+        "A web model in glTF, a format for 3D scenes, can give a moving part its own node. An animation channel names the node and the property to change. Its sampler pairs times in seconds with values and specifies how to fill the gaps. A GLB file packs glTF data into a binary container.",
+        "For rotation the value is a quaternion, four numbers describing an orientation. With Y pointing up and clockwise positive as seen from above, I store angle θ as [0, −sin(θ/2), 0, cos(θ/2)]. Convert degrees to radians before calling the trigonometric functions. At zero the value is [0, 0, 0, 1]. Five turns later it is [0, 0, 0, −1] in exact arithmetic.",
+        "Negating all four numbers describes the same orientation. The glTF specification recommends spherical linear interpolation for a LINEAR rotation channel. Its Appendix C describes taking the short arc between the two orientations. With only these two keys there is no distance to cover along that arc. Increasing the display refresh rate simply samples the same pose more often.",
+        "Here is the more deceptive failure. Divide 1,800 degrees into six intervals. Each interval asks for 300 degrees forward. The shorter route ends at exactly the same place after 60 degrees backwards. Six such steps add up to one reverse turn. A test that examines every stored key against its expected orientation still passes."
+      ]
+    },
+    {
+      "heading": "Give the player a route",
+      "paragraphs": [
+        "I split the nine seconds into twenty intervals of 0.45 seconds. Each advances 90 degrees. There are 21 keys because the last interval needs an end. The first three pairs of time and clockwise angle are (0, 0°), (0.45, 90°) and (0.90, 180°). The last pair is (9, 1,800°).",
+        "The spacing follows from speed. For this fixed axis and constant speed, 200 × Δt must stay below 180 degrees if the short arc is to preserve the intended direction. Exactly 0.9 seconds gives a tie. To allow for floating point error, the script rejects any wrapped step between keys whose magnitude reaches 179.999 degrees. A quarter turn leaves room for rounding and makes the sequence easy to inspect.",
+        "In Blender I would give the platter its own origin at the spindle, turn it about its local vertical and use a constant slope on the angle curve. With frame 1 as time zero, the end key goes on frame 217. Render frames 1 through 216. For a web export, include the end key in the animation range. A quarter turn here lasts 10.8 frame intervals. Rounding each key to a whole frame while keeping its nominal angle would vary the speed.",
+        "One practical alternative is to sample the source angle on every frame through 217 for export. That costs more keys. Check the resulting file after any key reduction. A reducer that only compares endpoint orientations can undo the entire repair."
+      ]
+    },
+    {
+      "heading": "Count the step across the cut",
+      "paragraphs": [
+        "For the film I take samples at i/24 seconds for i from 0 to 215. The last picture shows 1,791⅔ degrees of accumulated travel. It still has one frame interval to live. At the next instant the first picture of the next cycle supplies the missing 8⅓ degrees.",
+        "Including the picture at nine seconds gives 217 pictures, or about 9.0417 seconds at the same playback rate. The extra picture and the next first picture show identical phases. The record completes five turns, yet it pauses once per loop. Checking only total travel misses that fault.",
+        "My test subtracts each angle from its successor, including the last from the first. It adds or removes whole turns to put each difference in the range from −180 inclusive to 180 exclusive. For example, 0 minus 351⅔ becomes positive 8⅓. I count a failure when the step differs from 200/24 degrees by more than 0.0001 degree. That tolerance accommodates rounding in this calculation. It says nothing about what an eye can detect."
+      ]
+    },
+    {
+      "heading": "Four runs and a rejected tie",
+      "paragraphs": [
+        "Run node run.mjs in the linked example directory. I used Node.js 24.24.0 with no extra packages. The script rounds key times and quaternion components to 32-bit floating point values, then calculates in JavaScript’s usual double precision. For a single fixed axis it can recover the angle with −2 × atan2(y, w) in radians and interpolate the wrapped difference. This shortcut would fail for a tumbling object.",
+        "Two keys, 216 pictures. I measured zero turns and 216 wrong steps. The join advanced zero degrees.",
+        "Twenty-one keys, 216 pictures. I measured five forward turns and zero wrong steps. The join advanced 8.33334 degrees to five decimal places.",
+        "Twenty-one keys, 217 pictures. Five turns survived. The only wrong step was the join, at zero degrees.",
+        "Seven keys, 216 pictures. I measured one reverse turn and 216 wrong steps. The join moved −1.66667 degrees. A fifth check rejected ten equal intervals at the half-turn boundary before producing a row.",
+        "To challenge the test, change the passing call from inspect(20,frames) to inspect(6,frames) and leave its expected result alone. The assertion should report −1 turn and 216 failures where it expected 5 and 0. The expected speed comes from the brief. The observed steps come from reconstructed poses."
+      ]
+    },
+    {
+      "heading": "What I would ask an AI assistant to deliver",
+      "paragraphs": [
+        "My brief would say “Keep the base and arm pivot fixed. Turn the platter clockwise as seen from above at 33⅓ rpm. Deliver a silent 24 fps loop of 216 pictures and a web model with an independently movable camera. Report the signed travel of the platter relative to the base, the worst step and the step across the join for each output.”",
+        "For the model, load the exported bytes in the intended viewer, select the clip and advance its clock explicitly. Transform a point on the rim into world coordinates, then apply the inverse world transform of the base. Subtract the spindle position in that same space. For a mark starting on positive X, atan2(z, x) gives the clockwise phase in my convention. This also exposes a clip accidentally bound to the whole player.",
+        "For the film, decode the delivered frames and inspect their presentation times. Start with a locked overhead camera and a unique rim mark. For a moving camera, four known reference points on the platter plane in general position let you map each perspective image back to a flat view under a pinhole camera model. Points lower down on the plinth can introduce a false wobble through parallax. If the mark disappears, flag the gap.",
+        "A plain disc can look motionless while the file is correct. Repeated stripes can appear to travel backwards. Even one unique mark cannot tell how many extra whole revolutions occurred between samples. My test assumes less than half a turn between observations and a known axis. I would change the sampling rate or add independent timing evidence before trusting it outside that range.",
+        "The small script settles a narrower question. The same start, finish and duration admit forward motion, reverse motion and a standstill. The most useful number in the output is the one I nearly left out, the size of the step from the last picture back to the first."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Engrove AI · Rotation experiment, expected output and failure check",
+      "url": "https://github.com/Engrove/engrove-ai/tree/main/examples/five-missing-turns"
+    },
+    {
+      "label": "Khronos · glTF 2.0, animation samplers and Appendix C",
+      "url": "https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html"
+    },
+    {
+      "label": "Engrove AI · When Stop starts another search",
+      "url": "https://ai.engroveaudio.com/notes/when-stop-starts/"
+    }
+  ]
+}

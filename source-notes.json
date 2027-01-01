@@ -583,5 +583,16 @@
     "pages": [
       "/notes/when-stop-starts/"
     ]
+  },
+  {
+    "url": "https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html",
+    "title": "glTF 2.0 Specification",
+    "publisher": "Khronos Group",
+    "kind": "reference",
+    "why": "Section 5.8 and Appendix C explain the time samples and short arc used to reconstruct rotations between keys.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/five-missing-turns/"
+    ]
   }
 ]
