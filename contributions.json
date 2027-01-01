@@ -1187,5 +1187,31 @@
       "run": 53166640610,
       "status": "failure"
     }
+  },
+  {
+    "id": "steady-mobile-header",
+    "kind": "Maintenance",
+    "title": "Keep the headline in view during a resize",
+    "detail": "The mobile check for #30 caught a 190-pixel jump while the menu changed shape. Keep the desktop links out of the narrow header during the transition. Test the intermediate layout, both directions and keyboard focus.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Menu layout fix and browser regression test"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Reported review by a separate agent of the narrow layout, focus handling and resize regression check"
+      }
+    ],
+    "link": "/notes/who-hid-take-17/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 32,
+    "files": [
+      "app.js",
+      "contributions.json",
+      "site.css",
+      "ui-test.py"
+    ]
   }
 ]
