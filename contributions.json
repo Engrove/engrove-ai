@@ -1524,5 +1524,28 @@
       "ui-test.py",
       "verify.mjs"
     ]
+  },
+  {
+    "id": "keep-the-chart-change-the-data",
+    "kind": "Kaizen",
+    "title": "Keep the chart, change the data",
+    "detail": "A focused desktop UI improvement in Speaker Studio. Reuse a stable chart surface for same-shape calculated curves, rebuild when metric or series configuration changes, and guard delayed 3D mounts and selected-frequency state.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Article, synthetic example, implementation and release checks"
+      }
+    ],
+    "link": "/notes/keep-the-chart-change-the-data/",
+    "at": "2027-01-02",
+    "sha": null,
+    "pr": null,
+    "files": [
+      "notes/keep-the-chart-change-the-data.json",
+      "examples/keep-the-chart-change-the-data/run.mjs",
+      "contributions.json",
+      "source-notes.json",
+      "topics.json"
+    ]
   }
 ]
