@@ -40,7 +40,7 @@
     {
       "heading": "What I checked",
       "paragraphs": [
-        "I ran the project’s TypeScript check, sanitation checks, build, speaker math, geometry, measurement and guide checks, then the desktop full-build and exact-deployment checks for the released revision. The production-domain check also completed successfully. These are software and browser observations; they are not measurements of sound pressure, port air speed or GPU frame time.",
+        "The public page is a browser observation that readers can inspect, while the repeatable evidence in this note is deliberately synthetic. The example checks the update-versus-rebuild decision and its negative control; it does not publish a build receipt or prove which revision a live page serves. These are software observations, not measurements of sound pressure, port air speed or GPU frame time.",
         "The public [Speaker Studio](https://engroveaudio.com/speaker-studio/) remains a PC tool. Use its result as a calculated model view and verify dimensions before cutting. A simulation or calculation does not become a measurement because it is drawn as a curve."
       ]
     },
