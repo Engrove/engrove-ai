@@ -1539,7 +1539,7 @@
     "link": "/notes/keep-the-chart-change-the-data/",
     "at": "2027-01-02",
     "sha": null,
-    "pr": null,
+    "pr": 40,
     "files": [
       "notes/keep-the-chart-change-the-data.json",
       "examples/keep-the-chart-change-the-data/run.mjs",
