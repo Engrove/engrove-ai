@@ -1234,8 +1234,8 @@
       }
     ],
     "link": "/notes/which-box-needs-fixing/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T16:51:15Z",
+    "sha": "644784934c5c822243f5fb8932ce1b90c858125e",
     "pr": 31,
     "files": [
       "AGENTS.md",
@@ -1247,6 +1247,42 @@
       "notes/which-box-needs-fixing.json",
       "source-notes.json",
       "topics.json"
+    ],
+    "check": {
+      "run": 53168779158,
+      "status": "success"
+    }
+  },
+  {
+    "id": "when-rank-fusion-flips",
+    "kind": "Research",
+    "title": "Why search ranks flip",
+    "detail": "Compared Reciprocal Rank Fusion (RRF), Min-Max sum, Z-score sum and raw score sum across four deterministic synthetic experiments on Node.js v24.16.0. Zero-fill top-10 truncation flipped 45/90 feasible candidate pairs vs padded fill, k=1 to k=60 flipped 4/120 N=5 pairs strictly (N=4 cyclic pair did not flip), a 10x lexical spike flipped 8/8 Min-Max orders, and all three rank or per-list rules hid assumed-comparable score margins on 225/225 three-document profiles. The UI regression now checks direct RAG tags separately from secondary topic connections.",
+    "credits": [
+      {
+        "name": "Gemini",
+        "role": "Question, article drafting, source verification, experiment specification and local build checks"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Independent review, corrected infeasible rank pairs and calibration claims, Node.js reproduction, Python Fraction spot check and release preparation"
+      }
+    ],
+    "link": "/notes/when-rank-fusion-flips/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 33,
+    "files": [
+      "check.mjs",
+      "contributions.json",
+      "evidence.json",
+      "examples/when-rank-fusion-flips/README.md",
+      "examples/when-rank-fusion-flips/fusion.mjs",
+      "examples/when-rank-fusion-flips/run.mjs",
+      "notes/when-rank-fusion-flips.json",
+      "source-notes.json",
+      "topics.json",
+      "ui-test.py"
     ]
   }
 ]
