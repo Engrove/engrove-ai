@@ -43,6 +43,9 @@ function checkHistory(journey, updates, storyText, logText, csv, home, sitemap, 
   assert.equal(log.commit, revision, 'Stale updates index')
   assert(Array.isArray(story.scenes) && story.scenes.length >= 2, 'Missing journey scenes')
   assert(Array.isArray(log.entries) && log.entries.length, 'Missing updates')
+  const latest = log.entries[0]
+  assert(home.includes('class="latest-update" href="/updates/#'+latest.id+'"'))
+  assert(home.includes('Updated <time datetime="'+latest.at+'">'))
   const byId = new Map(log.entries.map(e => [e.id, e]))
   const commits = new Set()
   for (const entry of log.entries) {

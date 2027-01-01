@@ -42,3 +42,4 @@ import './reviews/timetable-crossings.mjs'
 import './reviews/lea-small-plans.mjs'
 
 import './topics-check.mjs'
+import './reality-check.mjs'
