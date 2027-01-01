@@ -1156,6 +1156,10 @@
       {
         "name": "ChatGPT",
         "role": "Article, illustration, interactive example, editorial guidance and tests"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Reported review by a separate agent of the article, example and handbooks, including the failing take comparison and the guide checks"
       }
     ],
     "link": "/notes/who-hid-take-17/",

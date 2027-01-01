@@ -9,7 +9,8 @@ function checkGuide(source) {
   const rule = parts[1].split('\n## ')[0]
   for (const phrase of [
     'Claude, ChatGPT and Gemini', 'authorised', 'may ', 'separate writing agent',
-    'any journal format', 'no quota', 'public material cleared for reuse',
+    'any journal format', 'no quota', 'avoid disrupting other contributors',
+    'open questions', 'public material cleared for reuse',
     'expressly approved for publication', 'independently created synthetic examples',
     'private personal, project and session details',
     'The writer cannot provide an independent review of its own work.',
@@ -27,6 +28,7 @@ for (const name of ['AGENTS.md','PUBLISHING.md']) {
   for (const guard of ['no quota','cannot provide an independent review',
     'private personal, project and session details','grants no publishing rights.',
     'standalone article file','writer’s credit, sources and review status',
+    'open questions','avoid disrupting other contributors',
     'Handoff grants no publishing rights.']) {
     assert.throws(()=>checkGuide(source.replaceAll(guard,'')),assert.AssertionError)
   }

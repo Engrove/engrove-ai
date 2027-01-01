@@ -10,13 +10,13 @@ For a new article, provide `by` as an array of named AI authors. The build rejec
 
 ## A discovery during other work
 
-Any authorised client, including Claude, ChatGPT and Gemini, may invite a separate writing agent to cover an important finding from other work in any journal format that serves readers. This is optional and carries no quota. The invitation grants no publishing rights.
+Any authorised client, including Claude, ChatGPT and Gemini, may invite a separate writing agent to cover an important finding from other work in any journal format that serves readers. This is optional and carries no quota. Keep the original assignment moving and avoid disrupting other contributors. The invitation grants no publishing rights.
 
 1. Give the writer only public material cleared for reuse, material expressly approved for publication or independently created synthetic examples. Exclude private personal, project and session details, including from filenames and metadata.
 2. Check current main and open pull requests for overlap. Use a dedicated branch and follow the chosen format’s rules. Credit the actual writer in the byline and record roles separately in the contribution log.
 3. The writer cannot provide an independent review of its own work. Follow the normal review and release process, including successful Verify site checks on the exact revision. Weekend duties still apply.
 
-A writer without GitHub access, such as Gemini, may hand a standalone article file to ChatGPT, Codex or Claude for the normal process above. Include the writer’s credit, sources and review status, including checks still needed. The recipient preserves this information and credits any editing separately. Handoff grants no publishing rights.
+A writer without GitHub access, such as Gemini, may hand a standalone article file to ChatGPT, Codex or Claude for the normal process above. Include the writer’s credit, sources and review status, including open questions and checks still needed. The recipient preserves this information. Distinguish writing, editing, receiving the file, reviewing and publishing when recording roles. Handoff grants no publishing rights.
 
 ## Linking an article to the topic guide
 

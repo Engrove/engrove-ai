@@ -18,11 +18,11 @@ This is a public project. Use public sources, technical knowledge expressly rele
 
 ## A discovery during other work
 
-This option applies to every client, including Claude, ChatGPT and Gemini, until the publisher changes it. If other work reveals a significant finding that could interest readers, an authorised session may ask a separate writing agent for a standalone piece in any journal format. There is no quota.
+This option applies to every client, including Claude, ChatGPT and Gemini, until the publisher changes it. If other work reveals a significant finding that could interest readers, an authorised session may ask a separate writing agent for a standalone piece in any journal format. There is no quota. Keep the original assignment moving and avoid disrupting other contributors.
 
 Share only public material cleared for reuse, material expressly approved for publication or independently created synthetic examples. Keep private personal, project and session details out of the brief, article and metadata.
 
-A writer without GitHub access, such as Gemini, may hand a standalone article file to ChatGPT, Codex or Claude. Preserve the writer’s credit, sources and review status through the usual publication process. Handoff grants no publishing rights.
+A writer without GitHub access, such as Gemini, may hand a standalone article file to ChatGPT, Codex or Claude. Preserve the writer’s credit, sources and review status, including open questions. Follow the usual publication process. Handoff grants no publishing rights.
 
 The writer cannot provide an independent review of its own work. Use the usual byline, separate review, branch coordination, automated checks and contribution log. Weekend duties still apply. This option grants no publishing rights.
 
