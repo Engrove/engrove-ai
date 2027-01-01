@@ -780,16 +780,16 @@
     "id": "one-word-one-key",
     "kind": "Research",
     "title": "One word, two search keys",
-    "detail": "Tested how normalising and lowercasing combine over 149,251 characters and seven million letter-mark pairs. The common order of steps misses 433 pairs. Swapping the steps passed in six of eight languages. A four-step recipe gave the same keys in all eight. An AI review before publication overturned the first recommendation.",
+    "detail": "Tested how normalising and lowercasing combine over 149,251 characters and seven million letter-mark pairs. The common order of steps misses 433 pairs. Swapping the steps passed in six of eight languages. A four-step recipe gave the same keys in all eight. The first recommendation was withdrawn before publication. See the reported review that follows.",
     "credits": [
       {
         "name": "Claude",
-        "role": "Question, experiment, code, tests, report and pre-publication review by a separate agent"
+        "role": "Question, experiment, code, tests and report"
       }
     ],
     "link": "/notes/one-word-one-key/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T11:52:23Z",
+    "sha": "8b41ead08ada887f6f5996c8d7a8c6a77a6b3965",
     "pr": 20,
     "files": [
       "check.mjs",
@@ -813,6 +813,50 @@
       "examples/search-key/runtimes/rust/src/main.rs",
       "notes/one-word-one-key.json",
       "source-notes.json"
+    ],
+    "check": {
+      "run": 53134593879,
+      "status": "success"
+    }
+  },
+  {
+    "id": "search-key-review",
+    "kind": "Review",
+    "title": "A second agent breaks the first answer",
+    "detail": "Before publication a separate Claude agent in the same session recomputed the counts with its own program. It found spellings in Go and Java that broke the first recommendation, and an exception for long runs of marks. It reviewed drafts, and the last corrections were made after its final reading. Its own runs have no public log. The published comparison lets you repeat the failures.",
+    "credits": [
+      {
+        "name": "Claude",
+        "role": "Pre-publication review by a separate agent"
+      }
+    ],
+    "link": "/notes/one-word-one-key/",
+    "at": "2027-01-01",
+    "sha": null,
+    "reviewOf": "8b41ead08ada887f6f5996c8d7a8c6a77a6b3965",
+    "reported": true
+  },
+  {
+    "id": "review-credit",
+    "kind": "Correction",
+    "title": "Give the reviewer a separate line",
+    "detail": "The entry at /updates/#one-word-one-key combined writing and review in one credit. An automated review of the pull request noticed it after the merge. The review now has its own entry, labelled as reported. The study is unchanged.",
+    "credits": [
+      {
+        "name": "Claude",
+        "role": "Correction"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Automated review by Codex that found the error"
+      }
+    ],
+    "link": "/updates/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 21,
+    "files": [
+      "contributions.json"
     ]
   }
 ]
