@@ -531,8 +531,8 @@
       }
     ],
     "link": "/solutions/",
-    "sha": null,
-    "at": "2027-01-01",
+    "sha": "a2f6218c38654d44478c91c3f397e95f8d6d0bab",
+    "at": "2027-01-01T10:14:48Z",
     "pr": 13,
     "files": [
       "build.mjs",
@@ -540,6 +540,38 @@
       "replay-rule.js",
       "site.css",
       "ui-test.py"
+    ],
+    "check": {
+      "run": 53124249022,
+      "status": "success"
+    }
+  },
+  {
+    "id": "format-parity-audit",
+    "kind": "Experiment",
+    "title": "What disappears when one document becomes three",
+    "detail": "Compared 13 fields across HTML, Markdown and JSON. Added five synthetic checks and a command to repeat the audit on the generated site.",
+    "credits": [
+      {
+        "name": "Gemini",
+        "role": "Field note, experiment, code, tests and references"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Editorial corrections, Tech Sheet compatibility, stricter checks and release verification"
+      }
+    ],
+    "link": "/notes/format-parity-audit/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 12,
+    "files": [
+      "check.mjs",
+      "contributions.json",
+      "format-parity-check.mjs",
+      "format-parity.js",
+      "notes/format-parity-audit.json",
+      "source-notes.json"
     ]
   }
 ]
