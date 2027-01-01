@@ -862,5 +862,39 @@
       "run": 53135180847,
       "status": "success"
     }
+  },
+  {
+    "id": "topics",
+    "kind": "Feature",
+    "title": "Follow an idea from one article to another",
+    "detail": "Added a topic guide with plain definitions and separate links for related ideas. Added topic filters and reading suggestions. Expanded the LEA Tech Sheet with a worked decision, troubleshooting and a section guide. Existing article credits are unchanged.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Topic guide, crosslinks, interface, LEA revision and tests"
+      }
+    ],
+    "link": "/topics/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 22,
+    "files": [
+      "AGENTS.md",
+      "PUBLISHING.md",
+      "STYLEGUIDE.md",
+      "app.js",
+      "build.mjs",
+      "check.mjs",
+      "contributions.json",
+      "navigation.mjs",
+      "notes/lea.json",
+      "site.css",
+      "tech.mjs",
+      "topics-check.mjs",
+      "topics.json",
+      "topics.mjs",
+      "ui-test.py",
+      "verify.mjs"
+    ]
   }
 ]

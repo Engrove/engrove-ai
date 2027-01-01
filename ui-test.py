@@ -343,7 +343,7 @@ def check_topics(page):
     search.fill("retrieval augmented generation")
     assert "/notes/versioned-retrieval/" in matches()
     page.locator("#reset-notes").click()
-    for width in (320, 390, 768, 1440):
+    for width in (320, 390, 560, 561, 768, 1000, 1001, 1440):
         page.set_viewport_size({"width":width,"height":800})
         for control in (subject, page.locator("#topic")):
             assert control.evaluate("""s=>{

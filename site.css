@@ -195,7 +195,7 @@ footer{padding:31px 0;margin-top:78px;border-top:1px solid var(--ink)}.panel+foo
 .stamp{flex-wrap:wrap;row-gap:4px}
 .index-tools{justify-content:flex-start;padding:0 0 30px}
 .index-tools input{flex:1 1 270px;min-width:0;width:auto}
-.index-tools select{min-width:min(100%,185px)}
+.index-tools select{min-width:min(100%,196px)}
 
 
 
@@ -261,7 +261,14 @@ footer{padding:31px 0;margin-top:78px;border-top:1px solid var(--ink)}.panel+foo
 #topic-index{margin:0 0 42px;gap:9px}
 #topic-index a{min-height:40px;font-size:16px;padding:8px 14px}
 .index-tools{padding-bottom:14px}
-.index-tools select{min-width:min(100%,196px)}
+#tag-filter{min-width:min(100%,256px)}
+@media(min-width:561px) and (max-width:1000px){
+  .index-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .index-tools input{grid-column:1/-1;width:100%}
+  .index-tools select,#tag-filter{width:100%;min-width:0}
+  .index-tools button{justify-self:start}
+  #note-count{text-align:right}
+}
 .topic-guide-link{display:flex;align-items:center;gap:5px 16px;flex-wrap:wrap;margin-bottom:32px;color:var(--quiet);font-size:15px}
 .topic-guide-link a,.explainer,.back-topics{display:inline-flex;align-items:center;gap:6px;min-height:36px;color:var(--deep);text-decoration:underline}
 .term{display:grid;grid-template-columns:1.04fr 1fr;gap:8%;border-top:1px solid var(--ink);padding:36px 0;overflow-wrap:anywhere}
