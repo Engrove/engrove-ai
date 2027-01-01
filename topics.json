@@ -459,6 +459,22 @@
         "the-missing-menu-link",
         "two-verdicts"
       ]
+    },
+    "when-rank-fusion-flips": {
+      "tags": [
+        "retrieval",
+        "rag",
+        "evaluation"
+      ],
+      "connection": {
+        "topic": "statistics",
+        "text": "Turning raw scores into ranks, ratios or standard scores throws away different summary information about spread and extremes. Checking which summary changed explains why two fusion rules pick opposite winners on the same query."
+      },
+      "related": [
+        "versioned-retrieval",
+        "who-hid-take-17",
+        "keep-the-winner"
+      ]
     }
   }
 }
