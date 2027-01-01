@@ -48,8 +48,18 @@ async function verify() {
     check('/sitemap.xml', /<urlset\b/i),
     check('/feed.xml', /<(?:rss|feed)\b/i),
     check('/llms.txt', /^\s*[^<\s]/),
-    ...['/', '/lab/', '/privacy/', '/for-agents/'].map(path => check(path, page))
+    ...['/', '/lab/', '/privacy/', '/for-agents/', '/follow/'].map(path => check(path, page))
   ])
+  for(const name of ['feed','engineering','human-ai']){
+    const expected=articles.filter(a=>name==='feed'||(a.category==='Human + AI')===(name==='human-ai')).map(a=>a.url)
+    const [rss,atom,feed]=await Promise.all(['xml','atom','json'].map(extension=>get('/'+name+'.'+extension)))
+    const rssIds=Array.from(rss.matchAll(/<guid[^>]*>([^<]+)<\/guid>/g),m=>m[1])
+    const atomIds=Array.from(atom.matchAll(/<entry><id>([^<]+)<\/id>/g),m=>m[1])
+    assert.deepEqual(rssIds,expected,'RSS items for '+name)
+    assert.deepEqual(atomIds,expected,'Atom items for '+name)
+    assert.deepEqual(JSON.parse(feed).items.map(item=>item.id),expected,'JSON Feed items for '+name)
+  }
+  console.log('Verified all nine feeds against the article index')
   const targets = slug ? [slug] : [...ids]
   for (const id of targets) {
     const path = '/notes/' + id + '/'

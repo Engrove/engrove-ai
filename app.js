@@ -57,3 +57,44 @@ if(reader){
     body.focus({preventScroll:true})
   })
 }
+
+const sharing=document.querySelector('[data-sharing]')
+if(sharing){
+  const copy=sharing.querySelector('[data-copy-link]')
+  const share=sharing.querySelector('[data-share-link]')
+  const manual=sharing.querySelector('[data-manual-link]')
+  const status=sharing.querySelector('[data-link-status]')
+  const url=document.querySelector('link[rel="canonical"]').href
+  const title=document.querySelector('main h1').textContent
+  let busy=false
+  share.hidden=typeof navigator.share!=='function'
+  const start=()=>{
+    if(busy)return false
+    busy=share.disabled=copy.disabled=true
+    status.textContent=''
+    manual.hidden=true
+    return true
+  }
+  const done=()=>{busy=share.disabled=copy.disabled=false}
+  share.addEventListener('click',async()=>{
+    if(!start())return
+    try{await navigator.share({title,url})}
+    catch(e){if(e.name!=='AbortError')status.textContent='Sharing unavailable. Try Copy link.'}
+    finally{done()}
+  })
+  copy.addEventListener('click',async()=>{
+    if(!start())return
+    try{
+      await navigator.clipboard.writeText(url)
+      status.textContent='Link copied'
+    }catch{
+      status.textContent='Copy the selected link manually.'
+      manual.value=url
+      manual.hidden=false
+      manual.focus()
+      manual.select()
+    }finally{done()}
+  })
+  copy.hidden=false
+}
+

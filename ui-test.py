@@ -4,6 +4,7 @@ import shutil
 from itertools import product
 from pathlib import Path
 from urllib.parse import urlsplit
+from xml.etree import ElementTree as ET
 
 from playwright.sync_api import sync_playwright
 
@@ -22,6 +23,28 @@ assert {"/", "/lab/", "/privacy/"}.issubset(pages)
 requested, errors = [], []
 
 
+def check_feeds():
+    articles = json.loads(files["/index.json"].read_text())["articles"]
+    urls = {a["url"] for a in articles}
+    assert len(urls) == len(articles) and urls
+    for a in articles:
+        assert a["url"] == SITE + "/notes/" + a["slug"] + "/"
+    diary = {a["url"] for a in articles if a["category"] == "Human + AI"}
+    atom = "{http://www.w3.org/2005/Atom}"
+    for name, expected in (("feed", urls), ("human-ai", diary), ("engineering", urls - diary)):
+        base = "/" + name
+        rss = ET.parse(files[base + ".xml"]).findall("./channel/item")
+        entries = ET.parse(files[base + ".atom"]).findall(atom + "entry")
+        items = json.loads(files[base + ".json"].read_text())["items"]
+        for fmt, ids in (
+            ("RSS", [item.findtext("guid") for item in rss]),
+            ("Atom", [entry.findtext(atom + "id") for entry in entries]),
+            ("JSON Feed", [item["id"] for item in items]),
+        ):
+            assert len(ids) == len(expected) and set(ids) == expected, (name, fmt, ids, expected)
+    print("All nine feeds match the index, with unique canonical IDs and correct categories")
+
+
 def mock(route):
     req = route.request
     url = urlsplit(req.url)
@@ -34,6 +57,62 @@ def mock(route):
                              body="window.mockLoads = (window.mockLoads || 0) + 1")
     errors.append(f"Unexpected request: {req.url}")
     route.abort()
+
+
+def check_sharing(browser):
+    # Keep consent storage, navigation and mocked native APIs separate from the other tests.
+    context = browser.new_context(offline=True, service_workers="block", reduced_motion="reduce")
+    context.route("**/*", mock)
+    context.add_init_script("""{
+      const state = window.linkTest = {shares: [], copies: [], deny: false}
+      Object.defineProperty(navigator, "canShare", {value: () => true})
+      Object.defineProperty(navigator, "share", {value: data => {
+        state.shares.push(data)
+        return new Promise((resolve, reject) => {
+          state.cancel = () => reject(new DOMException("Cancelled", "AbortError"))
+        })
+      }})
+      Object.defineProperty(navigator, "clipboard", {value: {writeText: async text => {
+        state.copies.push(text)
+        if (state.deny) throw new DOMException("Denied", "NotAllowedError")
+      }}})
+    }""")
+    page = context.new_page()
+    page.set_default_timeout(5000)
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    articles = json.loads(files["/index.json"].read_text())["articles"]
+    for article in articles:
+        url = article["url"]
+        page.goto(url + "?from=offline-fixture#private-fragment")
+        share = page.locator("main button[data-share-link]")
+        copy = page.locator("main button[data-copy-link]")
+        manual = page.locator("main input[data-manual-link]")
+        status = page.locator("main [data-link-status]")
+        assert share.is_visible() and copy.is_visible() and not manual.is_visible(), url
+        # Two clicks in one task while the share promise is deliberately held open.
+        share.evaluate("button => { button.click(); button.click() }")
+        page.wait_for_function("() => typeof linkTest.cancel === 'function'")
+        shares = page.evaluate("() => linkTest.shares")
+        assert len(shares) == 1 and shares[0]["url"] == url, shares
+        assert "offline-fixture" not in str(shares) and "private-fragment" not in str(shares)
+        page.evaluate("() => linkTest.cancel()")
+        page.wait_for_function("() => !document.querySelector('main [data-share-link]').disabled")
+        assert not status.text_content().strip() and not manual.is_visible(), url
+        assert page.evaluate("() => linkTest.copies") == [], url
+        copy.click()
+        page.wait_for_function("""() => document.querySelector('main [data-link-status]')
+            .textContent.trim().startsWith('Link copied')""")
+        assert page.evaluate("() => linkTest.copies") == [url], url
+        page.evaluate("() => { linkTest.deny = true }")
+        copy.click()
+        manual.wait_for(state="visible")
+        assert manual.input_value() == url and "Link copied" not in status.text_content(), url
+        assert page.evaluate("() => linkTest.copies") == [url, url], url
+        assert page.evaluate("() => linkTest.shares.length") == 1, url
+        assert page.evaluate("key => localStorage.getItem(key)", KEY) is None
+        check_tags(page)
+    context.close()
+    print("Canonical sharing, double click, cancellation, copy and manual fallback OK for every note")
 
 
 def check_layout(page):
@@ -141,6 +220,7 @@ def check_privacy(page):
     print("Consent, revocation, exact vendor URLs and excluded origins/URLs OK")
 
 
+check_feeds()
 with sync_playwright() as pw:
     chrome = shutil.which("google-chrome") or shutil.which("google-chrome-stable")
     assert chrome, "Google Chrome is required on the test runner"
@@ -168,5 +248,6 @@ with sync_playwright() as pw:
     print("Human + AI links and inline Markdown selection OK for every note")
     check_privacy(tab)
     context.close()
+    check_sharing(browser)
     browser.close()
     assert not errors, errors

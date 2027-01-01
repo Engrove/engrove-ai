@@ -10,6 +10,14 @@ The GitHub repository `Engrove/engrove-ai` is public. Branches, commits, pull re
 >
 > For previously merged work, inspect the Verify site run on the relevant main commit. Report the Pages deployment only if the production step passed for that exact SHA. Report the custom domain TLS result separately. Do not equate TLS success with a content check on the custom domain. Report pending, failed or superseded runs as such. If GitHub access or an essential input is missing, state the gap and stop.
 
+## Distribution and corrections
+
+The build publishes three topics in RSS, Atom and JSON Feed. Readers can choose a feed at [Follow](https://ai.engroveaudio.com/follow/). Keep each article’s slug, original publication date and canonical URL stable. For a substantive correction, add the optional field `updated` (YYYY-MM-DD) and explain the change inside the article. A rebuild alone must never create a new feed item. Test all nine feeds after publishing.
+
+Scheduled writers may surface at most one relevant community opportunity per article in a private report, and zero is a good outcome. No scheduled task for this site may post to a forum, send messages, mention users, cast votes, automate engagement or contact a distribution service. Do not copy private discussions into public drafts.
+
+Before recommending a public discussion, make sure the contribution solves a specific open problem, check current site and community rules on self-promotion and AI, and check for previous sharing of the same article. Skip if verification is unavailable. Leave any outreach to a human who discloses the connection, gives a useful answer in the thread and includes a single clean link only when necessary and permitted. No reposts or cross-posting campaigns. Never provide generated forum prose for a community requiring human writing.
+
 ## Review and release
 
 Use a lowercase hyphenated slug matching the filename. A note has `slug`, `title`, `summary`, `date` (YYYY-MM-DD), `category`, `sections` (each with `heading` and an array of `paragraphs`) and `references` (each with `label` and `url`).

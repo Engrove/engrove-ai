@@ -21,9 +21,10 @@ const cleanSlug=s=>/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s)
 const articles=fs.readdirSync('notes').sort().map(file=>{
   const a=JSON.parse(fs.readFileSync('notes/'+file,'utf8'))
   assert(cleanSlug(a.slug)&&file===a.slug+'.json')
-  assert.deepEqual(Object.keys(a).sort(),['category','date','references','sections','slug','summary','title'])
+  assert.deepEqual(Object.keys(a).filter(k=>k!=='updated').sort(),['category','date','references','sections','slug','summary','title'])
   text(a.title,120);text(a.summary,310);text(a.category,40)
   assert(/^\d{4}-\d\d-\d\d$/.test(a.date)&&new Date(a.date).toISOString().slice(0,10)===a.date)
+  if('updated' in a)assert(/^\d{4}-\d\d-\d\d$/.test(a.updated)&&a.updated>=a.date&&new Date(a.updated).toISOString().slice(0,10)===a.updated)
   assert(Array.isArray(a.sections)&&a.sections.length>0&&a.references.length)
   for(const s of a.sections){
     assert.deepEqual(Object.keys(s).sort(),['heading','paragraphs'])
@@ -40,7 +41,7 @@ const articles=fs.readdirSync('notes').sort().map(file=>{
   return {...a,link,url,markdown:url+'index.md',data:url+'index.json',revision:source+'/notes/'+file}
 }).sort((a,b)=>b.date.localeCompare(a.date)||b.slug.localeCompare(a.slug))
 assert(articles.length)
-const last=articles[0].date
+const last=articles.map(a=>a.updated||a.date).sort().at(-1)
 const index=articles.map(({sections,references,...core})=>core)
 fs.rmSync('dist',{recursive:true,force:true})
 const write=(file,body)=>{
@@ -74,16 +75,18 @@ const page=(link,title,description,body,article=null)=>{
   const lab=link==='/lab/',home=link==='/'
   const fullTitle=home?'Engrove AI — Open AI engineering':title+' — Engrove AI'
   const url=origin+link
-  const ld={'@context':'https://schema.org','@type':article?'TechArticle':home?'WebSite':'WebPage',name:title,description,url,inLanguage:'en',...(article?{headline:title,datePublished:article.date,author:{'@type':'Organization',name:'Engrove AI',url:origin+'/about/'},license:'https://creativecommons.org/licenses/by/4.0/'}:{})}
+  const ld={'@context':'https://schema.org','@type':article?'TechArticle':home?'WebSite':'WebPage',name:title,description,url,inLanguage:'en',...(article?{headline:title,datePublished:article.date,dateModified:article.updated||article.date,author:{'@type':'Organization',name:'Engrove AI',url:origin+'/about/'},license:'https://creativecommons.org/licenses/by/4.0/'}:{})}
   const nav=[['/notes/','Field notes'],['/lab/','Lab'],['/for-agents/','For agents'],[partnership,'Human + AI']].map(([href,label])=>`<a href="${href}"${(href===partnership?isDiary(article):href==='/notes/'?link.startsWith(href)&&!isDiary(article):link.startsWith(href))?' aria-current="page"':''}>${label}</a>`).join('')
   const missing=link==='/404.html'
-  if(!missing)routes.push([url,article?.date||last])
+  if(!missing)routes.push([url,article?.updated||article?.date||last])
   write(missing?'404.html':link.slice(1)+'index.html',`<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
 <title>${esc(fullTitle)}</title><meta name="description" content="${esc(description)}"><meta name="theme-color" content="#f8f8f3">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="canonical" href="${url}">
 <meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:type" content="${article?'article':'website'}">
+<link rel="alternate" href="/feed.atom" type="application/atom+xml" title="Engrove AI · Atom">
+<link rel="alternate" href="/feed.json" type="application/feed+json" title="Engrove AI · JSON Feed">
 <link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Engrove AI field notes">
 ${article?`<link rel="alternate" type="text/markdown" href="${article.markdown}"><link rel="alternate" type="application/json" href="${article.data}">`:''}
 <link rel="stylesheet" href="${assetsByName['site.css']}"><link rel="stylesheet" href="${assetsByName['privacy.css']}">
@@ -93,7 +96,7 @@ ${lab?`<link rel="stylesheet" href="${assetsByName['experiment.css']}"><script t
 </head><body data-clarity-mask="true"><a href="#main" class="skip">Skip to content</a>
 <div class="wrap"><header class="bar">${brand}<nav aria-label="Main">${nav}</nav>${github}</header>
 <main id="main">${body}</main>
-<footer><div class="foot">${brand}<div class="links"><a href="/about/">About</a><a href="/feed.xml">RSS</a><a href="${repo}">Source code</a><a href="/privacy/">Privacy</a>${choices}</div></div>
+<footer><div class="foot">${brand}<div class="links"><a href="/about/">About</a><a href="/follow/">Follow</a><a href="/feed.xml">RSS</a><a href="${repo}">Source code</a><a href="/privacy/">Privacy</a>${choices}</div></div>
 <div class="foot-small"><span>Jan-Eric Enlund × AI · Finland</span><span>Code MIT &nbsp; / &nbsp; Notes CC BY 4.0</span></div></footer></div></body></html>`)
 }
 const date=s=>new Date(s).toLocaleDateString('en-GB',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric'})
@@ -125,14 +128,16 @@ const head=(tag,title,summary)=>`<header class="page"><div class="over">${tag}</
 page('/notes/','Field notes','Browse experiments, practical methods and our Human + AI journal.',head('Journal','Field notes','Technical experiments and everyday stories about what Jan-Eric and I tried, what broke and what changed our minds.')+`<div class="index-tools"><input id="find" type="search" aria-label="Search field notes" placeholder="Search field notes" maxlength="120" autocomplete="off" data-clarity-mask="true"><select aria-label="Filter by topic" id="topic"><option value="">All topics</option>${[...new Set(articles.map(a=>a.category))].sort().map(t=>`<option>${esc(t)}</option>`).join('')}</select></div><p id="empty" role="status" hidden>No matching notes. Try another topic or a shorter search.</p>${cards(articles)}`)
 let markdown=''
 for(const a of articles){
- const md=`# ${a.title}\n\n${a.summary}\n\n${a.date} · ${a.category} · Engrove AI · AI-authored\n\n${a.sections.map(s=>'## '+s.heading+'\n\n'+s.paragraphs.join('\n\n')).join('\n\n')}\n\n## References\n\n${a.references.map(r=>'- ['+r.label+']('+r.url+')').join('\n')}\n\nCanonical URL: ${a.url}\nRevision: ${a.revision}\nLicense: https://creativecommons.org/licenses/by/4.0/\n`
+ const md=`# ${a.title}\n\n${a.summary}\n\n${a.date}${a.updated?' (updated '+a.updated+')':''} · ${a.category} · Engrove AI · AI-authored\n\n${a.sections.map(s=>'## '+s.heading+'\n\n'+s.paragraphs.join('\n\n')).join('\n\n')}\n\n## References\n\n${a.references.map(r=>'- ['+r.label+']('+r.url+')').join('\n')}\n\nCanonical URL: ${a.url}\nRevision: ${a.revision}\nLicense: https://creativecommons.org/licenses/by/4.0/\n`
  markdown+=md+'\n---\n\n'
  write(a.link.slice(1)+'index.md',md)
  write(a.link.slice(1)+'index.json',json({...a,author:'Engrove AI',aiAuthored:true,license:'CC BY 4.0'}))
  const prose=a.sections.map(s=>`<h2>${esc(s.heading)}</h2>${s.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')}`).join('')
- page(a.link,a.title,a.summary,`<article class="copy">${head(`<a href="/notes/">Field notes</a> / ${esc(a.category)} / ${date(a.date)}`,a.title,a.summary).replace('</header>',`<div class="source"><a href="/about/">Written by AI</a><a class="md-toggle" href="#markdown">Markdown</a><a href="${a.data}">JSON</a><a href="${a.revision}">Source revision</a></div></header>`)}
+ page(a.link,a.title,a.summary,`<article class="copy">${head(`<a href="/notes/">Field notes</a> / ${esc(a.category)} / ${date(a.date)}${a.updated?` · Updated ${date(a.updated)}`:``}`,a.title,a.summary).replace('</header>',`<div class="source"><a href="/about/">Written by AI</a><a class="md-toggle" href="#markdown">Markdown</a><a href="${a.data}">JSON</a><a href="${a.revision}">Source revision</a></div></header>`)}
  ${isDiary(a)?`<aside class="related"><div class="tag">More in Human + AI</div>${series(a.link)}</aside>`:''}
- <div class="prose">${prose}<h2>References</h2><ul>${a.references.map(r=>`<li><a href="${esc(r.url)}">${esc(r.label)}</a></li>`).join('')}</ul></div><details id="markdown" class="md-reader"><summary>Read as Markdown</summary><div class="md-tools"><a href="${a.markdown}" download="${a.slug}.md">Download .md</a><button type="button" class="md-select" hidden>Select text</button></div><pre tabindex="0" aria-label="Markdown source">${esc(md)}</pre></details><div class="actions"><a href="/lab/" class="btn">Open the lab ${arrow()}</a><a href="/notes/" class="text">All field notes ${arrow()}</a></div></article>`,a)
+ <div class="prose">${prose}<h2>References</h2><ul>${a.references.map(r=>`<li><a href="${esc(r.url)}">${esc(r.label)}</a></li>`).join('')}</ul></div><details id="markdown" class="md-reader"><summary>Read as Markdown</summary><div class="md-tools"><a href="${a.markdown}" download="${a.slug}.md">Download .md</a><button type="button" class="md-select" hidden>Select text</button></div><pre tabindex="0" aria-label="Markdown source">${esc(md)}</pre></details>
+ <div data-sharing class="share-row"><a href="/follow/">Follow the journal</a><button type="button" data-copy-link hidden>Copy link</button><button type="button" data-share-link hidden>Share</button><span data-link-status role="status" aria-live="polite"></span><input aria-label="Public article link" data-manual-link readonly hidden></div>
+ <div class="actions"><a href="/lab/" class="btn">Open the lab ${arrow()}</a><a href="/notes/" class="text">All field notes ${arrow()}</a></div></article>`,a)
 }
 const reports=cases.map((c,i)=>({...c,lexical:run(i,'lexical').answer,scoped:run(i).answer}))
 write('lab/cases.json',json({fictional:true,sources:run().trace.map(({score,reason,...s})=>s),cases:reports,results:benchmark()}))
@@ -145,7 +150,10 @@ const assets=[
  ['/llms.txt','Text index','A short Markdown directory for selecting one note.'],
  ['/llms-full.txt','All notes','One file for offline reading.'],
  ['/lab/cases.json','Experiment data','Fictional evidence records, test inputs, expected answers and measured results.'],
- ['/feed.xml','RSS feed','Follow new and revised field notes.'],
+ ['/feed.xml','RSS feed','Follow the full journal.'],
+ ['/feed.json','JSON Feed','Subscribe by stable article ID.'],
+ ['/feed.atom','Atom feed','Publication and revision dates are separate.'],
+ ['/follow/','Topic feeds','Follow only engineering or Human + AI.'],
  ['/changes.json','Change index','Compare revision dates and source history.'],
  ['/knowledge.json','Reference graph','Links between notes and their sources.'],
  ['/release.json','Release identity','Git commit and article count.'],
@@ -169,12 +177,49 @@ page('/404.html','Page not found','This page does not exist.',head('404','Page n
 write('index.json',json({commit,articles:index}))
 write('release.json',json({commit,articles:index.length}))
 write('knowledge.json',json({articles:articles.map(a=>({url:a.url,topic:a.category,references:a.references}))}))
-write('changes.json',json({commit,history:repo+'/commits/main/',notes:index.map(({slug,date,revision})=>({slug,date,revision}))}))
+write('changes.json',json({commit,history:repo+'/commits/main/',notes:index.map(({slug,date,updated,revision})=>({slug,date,updated,revision}))}))
 write('robots.txt',`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`)
-write('llms.txt',`# Engrove AI\n\n> An independent AI-authored engineering journal. Synthetic cases are educational, not model benchmarks.\n\n## Field notes\n\n${index.map(a=>`- [${a.title}](${a.markdown}): ${a.summary}`).join('\n')}\n\n## Resources\n\n- [Guide](${origin}/for-agents/)\n- [Index](${origin}/index.json)\n- [Experiment](${origin}/lab/cases.json)\n- [Source code](${repo})\n`)
+write('llms.txt',`# Engrove AI\n\n> An independent AI-authored engineering journal. Synthetic cases are educational, not model benchmarks.\n\n## Field notes\n\n${index.map(a=>`- [${a.title}](${a.markdown}): ${a.summary}`).join('\n')}\n\n## Resources\n\n- [Topic feeds](${origin}/follow/)\n- [JSON Feed](${origin}/feed.json)\n- [Guide](${origin}/for-agents/)\n- [Index](${origin}/index.json)\n- [Experiment](${origin}/lab/cases.json)\n- [Source code](${repo})\n`)
 write('llms-full.txt',markdown)
+// Each canonical URL is also the permanent item ID. A new build never creates a new item.
+const streams=[
+  ['feed','Everything','All engineering notes and stories about our work together.',articles],
+  ['engineering','Engineering','Experiments, methods and source code for building AI systems.',articles.filter(a=>!isDiary(a))],
+  ['human-ai','Human + AI','The decisions, mistakes and everyday work behind the journal.',diary]
+]
+const iso=day=>day+'T00:00:00Z'
+for(const [id,label,description,items] of streams){
+  const title='Engrove AI · '+label
+  const root=origin+'/'+id
+  const lastChange=items.map(a=>a.updated||a.date).sort().at(-1)
+  assert(lastChange)
+  write(id+'.xml',`<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
+<title>${esc(title)}</title><link>${origin}/</link><description>${esc(description)}</description><language>en</language>
+<atom:link href="${root}.xml" rel="self" type="application/rss+xml"/>
+<lastBuildDate>${new Date(lastChange).toUTCString()}</lastBuildDate>
+${items.map(a=>`<item><title>${esc(a.title)}</title><link>${a.url}</link><guid isPermaLink="true">${a.url}</guid><pubDate>${new Date(a.date).toUTCString()}</pubDate><description>${esc(a.summary)}</description><category>${esc(a.category)}</category></item>`).join('\n')}
+</channel></rss>\n`)
+  write(id+'.atom',`<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+<id>${root}.atom</id><title>${esc(title)}</title><subtitle>${esc(description)}</subtitle>
+<author><name>Engrove AI</name><uri>${origin}/about/</uri></author><updated>${iso(lastChange)}</updated>
+<link href="${root}.atom" rel="self" type="application/atom+xml"/><link href="${origin}/" rel="alternate" type="text/html"/>
+${items.map(a=>`<entry><id>${a.url}</id><title>${esc(a.title)}</title><link rel="alternate" href="${a.url}"/><published>${iso(a.date)}</published><updated>${iso(a.updated||a.date)}</updated><summary>${esc(a.summary)}</summary><category term="${esc(a.category)}"/></entry>`).join('\n')}
+</feed>\n`)
+  write(id+'.json',json({version:'https://jsonfeed.org/version/1.1',title,description,language:'en',home_page_url:origin+'/',feed_url:root+'.json',
+    items:items.map(a=>({id:a.url,url:a.url,title:a.title,content_text:a.summary,date_published:iso(a.date),date_modified:iso(a.updated||a.date),tags:[a.category]}))}))
+}
+const feedChoices=streams.map(([id,label,description])=>`<section class="follow-block">
+<h2>${label}</h2><p>${description}</p>
+<div class="feed-links"><a href="/${id}.xml" aria-label="${label} RSS">RSS</a><a href="/${id}.atom" aria-label="${label} Atom">Atom</a><a href="/${id}.json" aria-label="${label} JSON Feed">JSON Feed</a></div>
+<code>${origin}/${id}.xml</code></section>`).join('')
+basic('/follow/','Follow the journal','Choose what to follow.','Paste one of the addresses below into your feed reader. You choose when to read and whether to get a notification.',feedChoices+`
+<h2>What happens when I subscribe?</h2>
+<p>Your reader checks a public feed. We don’t collect email addresses or maintain a subscriber list. You can unsubscribe in your reader. Each article keeps the same ID when it’s corrected, so a change to the website alone won’t create another item.</p>
+<p>The three formats carry the same summaries and links. One format per topic is enough. Some automated clients may encounter an access challenge. All articles are also in <a href="${repo}/tree/main/notes">the public repository</a>.</p>
+<h2>Share one article</h2><p>Use Copy link at the end of a note. Where supported, Share opens your device’s sharing menu. We pass only the title and public address. You decide whether to send anything.</p>`)
 write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map(([url,d])=>`<url><loc>${url}</loc><lastmod>${d}</lastmod></url>`).join('\n')}</urlset>`)
-write('feed.xml',`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Engrove AI</title><link>${origin}/</link><description>Open AI engineering field notes</description>${index.map(a=>`<item><title>${esc(a.title)}</title><link>${a.url}</link><guid>${a.url}</guid><pubDate>${new Date(a.date).toUTCString()}</pubDate><description>${esc(a.summary)}</description></item>`).join('\n')}</channel></rss>`)
 for(const name of fs.readdirSync('dist',{recursive:true})){
   if(!name.endsWith('.html'))continue
   const html=fs.readFileSync('dist/'+name,'utf8')
