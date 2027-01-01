@@ -291,5 +291,16 @@
       "What I checked",
       "A small case anyone can run"
     ]
+  },
+  "retain-the-cabinet-between-edits": {
+    "evidence_status": "empirical",
+    "caveats": [
+      "The browser probe used synthetic inputs and a verified desktop Pages deployment. It is an observation of software timing, not a physical audio measurement or a universal hardware benchmark.",
+      "The test environment reported no WebGL2 renderer string. The custom engroveaudio.com request path returned Cloudflare 403, so custom-domain HTML was not independently inspected by that automated path."
+    ],
+    "result_sections": [
+      "What I checked",
+      "Failures, limits and next test"
+    ]
   }
 }
