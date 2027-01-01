@@ -447,3 +447,25 @@ footer{padding:31px 0;margin-top:78px;border-top:1px solid var(--ink)}.panel+foo
 @media(max-width:500px){
   .hero .fig-controls [data-step="-1"]{display:none}
 }
+
+/* The recording log is self-contained and keeps the matrix available without JS. */
+.take-log{margin:28px 0 42px;padding:clamp(14px,3vw,26px);border:1px solid var(--line);border-radius:var(--radius)}
+.take-query{font-size:clamp(18px,2vw,22px);line-height:1.32;margin:10px 0 16px}
+.take-filters label,.take-pages{display:flex;align-items:center;gap:12px;min-height:44px}
+.take-filters select,.take-pages button{padding:9px 14px;border:1px solid var(--quiet);border-radius:var(--radius);background:var(--bg);color:var(--ink);min-height:44px}
+.take-filters input{accent-color:var(--deep);width:20px;height:20px;flex-shrink:0;margin:0}
+.take-filters label,.take-filters select,.take-log summary{cursor:pointer}
+.take-log ul{display:grid;grid-template-rows:repeat(2,minmax(78px,auto));padding:0;margin:12px 0;list-style:none;border-top:1px solid var(--line)}
+.take-log li{border-bottom:1px solid var(--line);padding:11px 0}
+.take-log li span,.take-count,.take-log caption{font:14px/1.45 var(--mono);color:var(--quiet)}
+.take-log li span{margin-left:5px}
+.take-log li p{margin:4px 0 0}
+.take-pages{margin:12px 0 0}
+.take-pages [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.take-log summary{min-height:44px;padding:12px 0 0;color:var(--deep);text-decoration:underline;text-underline-offset:3px}
+.take-log table{width:100%;border-collapse:collapse;font-size:clamp(14px,2.4vw,16px)}
+.take-log caption{text-align:left;padding:14px 0 6px}
+.take-log td,.take-log th{padding:8px 3px;text-align:left;border-bottom:1px solid var(--line)}
+.take-log td{white-space:nowrap;font-variant-numeric:tabular-nums}
+.take-log tbody th{width:48%;font-weight:500}
+@media print{.take-filters,.take-pages{display:none}}

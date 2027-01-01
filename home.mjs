@@ -12,6 +12,20 @@ function illustration(slug){
     <path d="M-11 79l18 13 3-11-24 8zM-36 106l14 18 5-9-28 1z" fill="${orange}"/></g>`
   let drawing
   switch(slug){
+    case 'who-hid-take-17': {
+      const reel=x=>`<g transform="translate(${x} 94)" fill="${ink}">
+        <circle r="67"/><circle r="60" fill="${paper}"/>
+        ${repeat(3,i=>`<g transform="rotate(${i*120})"><circle cy="-33" r="18"/></g>`)}
+        <circle r="11"/><circle r="4" fill="${paper}"/></g>`
+      drawing=`<rect width="396" height="190" fill="#6e9995"/>
+        <path d="M56 0H340L366 190H30Z" fill="${ink}"/>
+        <path d="M62 0H334L360 190H36Z" fill="${orange}"/>
+        <g transform="translate(0 -11)">${reel(124)}${reel(272)}</g>
+        <path d="M65 110L120 173H276L331 110" fill="none" stroke="${ink}" stroke-width="4"/>
+        <rect x="162" y="156" width="72" height="31" rx="4" fill="${ink}"/>
+        <path d="M170 173H180L183 162L186 180L189 173H201L204 162L207 180L210 173H226" fill="none" stroke="${paper}" stroke-width="2"/>`
+      break
+    }
     case 'turn-the-knot':
       // Detail of a crossing. The stack of rings in front hides the other stroke.
       drawing=`<rect width="396" height="190" fill="#d9e5e3"/>

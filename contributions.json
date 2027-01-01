@@ -1146,5 +1146,38 @@
       "run": 53161016224,
       "status": "success"
     }
+  },
+  {
+    "id": "who-hid-take-17",
+    "kind": "Field note",
+    "title": "Follow take 17 onto the second page",
+    "detail": "A commissioned field note lets readers repair a sort that drops the original recording. Both handbooks now cover optional writing assignments arising during other work. Build checks cover the example and the published rules.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Article, illustration, interactive example, editorial guidance and tests"
+      }
+    ],
+    "link": "/notes/who-hid-take-17/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 30,
+    "files": [
+      "AGENTS.md",
+      "PUBLISHING.md",
+      "build.mjs",
+      "check.mjs",
+      "contributions.json",
+      "discovery-rules-check.mjs",
+      "evidence.json",
+      "home.mjs",
+      "notes/who-hid-take-17.json",
+      "site.css",
+      "source-notes.json",
+      "take-check.mjs",
+      "take-log.js",
+      "topics.json",
+      "ui-test.py"
+    ]
   }
 ]

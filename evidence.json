@@ -203,5 +203,16 @@
       "Two rings at the left crossing",
       "The test I would give an AI illustrator"
     ]
+  },
+  "who-hid-take-17": {
+    "evidence_status": "synthetic_fixture",
+    "caveats": [
+      "One invented recording log with a deliberate filtering fault. The separate tie example is hypothetical. This exercise measures no search service or AI model."
+    ],
+    "result_sections": [
+      "The count that told the truth",
+      "A second trap sits on the page break",
+      "Two checks you can run"
+    ]
   }
 }

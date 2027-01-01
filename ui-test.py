@@ -383,6 +383,52 @@ def check_trefoil(page):
     print("Trefoil playback, pause, drawing order, scrubbing, loop and motion preferences OK")
 
 
+def check_take_log(page, browser):
+    url=SITE+"/notes/who-hid-take-17/"
+    page.goto(url)
+    panel=page.locator("[data-take-log]")
+    page1=panel.get_by_role("button",name="Page 1")
+    page2=panel.get_by_role("button",name="Page 2")
+    order=panel.locator("select")
+    repair=panel.get_by_role("checkbox")
+    def numbers():
+        return panel.locator("li").evaluate_all("aa=>aa.map(a=>Number(a.dataset.take))")
+    assert numbers()==[17,31]
+    page2.press("Enter")
+    assert numbers()==[24,21]
+    order.select_option("date")
+    assert numbers()==[31,24]
+    page2.click()
+    assert numbers()==[21]
+    expect(panel.locator("[data-result]")).to_contain_text("All 3 hits returned")
+    repair.press("Space")
+    assert numbers()==[21,17]
+    expect(page2).to_have_attribute("aria-pressed","true")
+    expect(panel.locator("[data-result]")).to_contain_text("All 4 hits returned")
+    page1.click()
+    assert numbers()==[31,24]
+    order.select_option("original")
+    assert numbers()==[17,31]
+    page2.click()
+    assert numbers()==[24,21]
+    static=browser.new_context(java_script_enabled=False, offline=True,service_workers="block",
+                               viewport={"width":320,"height":700})
+    try:
+        static.route("**/*",mock)
+        reader=static.new_page()
+        reader.goto(url)
+        assert not reader.locator("[data-take-controls]:visible").count()
+        reader.locator(".take-log summary").click()
+        rows=reader.locator(".take-log tbody tr")
+        assert rows.count()==4 and rows.last.is_visible()
+        assert rows.evaluate_all("rr=>rr.map(r=>[...r.querySelectorAll('td')].map(c=>c.textContent))")==[
+            ["17, 31","24, 21"],["31, 24","21"],["17, 31","24, 21"],["31, 24","21, 17"]]
+        assert reader.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+    finally:
+        static.close()
+    print("Recording log OK. Both orders, all pages, keyboard repair and static comparison at 320px.")
+
+
 def check_discovery(page):
     page.goto(SITE)
     for step,number in [(-1,3),(1,1),(1,2)]:
@@ -903,6 +949,7 @@ with sync_playwright() as pw:
     check_kaizen(tab)
     check_trefoil(tab)
     check_front_page(tab)
+    check_take_log(tab,browser)
     check_discovery(tab)
     check_topics(tab)
     check_credits(tab)

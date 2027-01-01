@@ -368,5 +368,27 @@
     "pages": [
       "/notes/turn-the-knot/"
     ]
+  },
+  {
+    "url": "https://www.postgresql.org/docs/current/queries-order.html",
+    "title": "Sorting Rows (ORDER BY)",
+    "why": "The database guide explains how a later sort key breaks a tie. I used the take number when two cards shared a date.",
+    "publisher": "PostgreSQL Global Development Group",
+    "kind": "reference",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/who-hid-take-17/"
+    ]
+  },
+  {
+    "url": "https://www.postgresql.org/docs/current/queries-limit.html",
+    "title": "LIMIT and OFFSET",
+    "why": "Shows why a list needs a predictable order before you read it one page at a time. The recording log runs in the browser.",
+    "publisher": "PostgreSQL Global Development Group",
+    "kind": "reference",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/who-hid-take-17/"
+    ]
   }
 ]

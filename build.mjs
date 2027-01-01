@@ -5,6 +5,7 @@ import {headings,checkReport} from './research.mjs'
 import {topicGuide} from './topics.mjs'
 import {sheetGuide,sheetContents,leaDownloads,techAssets,sheetSection,sheetMarkdown} from './tech.mjs'
 import {orderJournal,issueTime} from './chronology.mjs'
+import {results as takeResults,cards as takeCards} from './take-log.js'
 import {homePage} from './home.mjs'
 import {createHistory,ledger} from './history.mjs'
 import fs from 'node:fs'
@@ -77,7 +78,7 @@ const write=(file,body)=>{
 }
 write('_routes.json',json(invocationRoutes(articles)))
 const assetsByName={}
-for(const file of ['_headers','stylesheet.css','favicon.svg','app.js','trefoil.js','privacy.js','experiment.js','revision-rule.js','replay-rule.js','best-of.js','history.js','lea-interactive.js']){
+for(const file of ['_headers','stylesheet.css','favicon.svg','app.js','trefoil.js','take-log.js','privacy.js','experiment.js','revision-rule.js','replay-rule.js','best-of.js','history.js','lea-interactive.js']){
   let content=file==='lea-interactive.js'?fs.readFileSync('examples/lea/engine.mjs','utf8')+'\n'+fs.readFileSync(file,'utf8'):fs.readFileSync(file)
   if(file==='_headers')content=pageHeaders(String(content))
   if(file==='stylesheet.css'){
@@ -170,6 +171,7 @@ ${missing?'<meta name="robots" content="noindex">':''}
 <link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Engrove AI field notes">
 ${home?homeLinks:''}
 ${link==='/'||article?.slug==='turn-the-knot'?`<script type="module" src="${assetsByName['trefoil.js']}"></script>`:''}
+${article?.slug==='who-hid-take-17'?`<script type="module" src="${assetsByName['take-log.js']}"></script>`:''}
 ${article?.slug==='lea'?`<script type="module" src="${assetsByName['lea-interactive.js']}"></script>`:''}
 ${article?`<meta name="author" content="${esc(byline(article))}"><link rel="alternate" type="text/markdown" href="./index.md" title="Article Markdown"><link rel="alternate" type="application/json" href="${article.data}">`:''}
 <link rel="stylesheet" href="${assetsByName['stylesheet.css']}">
@@ -260,6 +262,38 @@ function trefoil(demo = false){
 </figure>`
 }
 const projection=trefoil()
+function takeLog(){
+  const initial=takeResults('original',false)
+  const matrix=[['Original first','original',false],['Newest first','date',false],
+    ['Original first, repaired','original',true],['Newest first, repaired','date',true]]
+    .map(([label,order,fixed])=>{
+      const {pages}=takeResults(order,fixed)
+      return `<tr><th scope="row">${label}</th>${pages.map(page=>'<td>'+page.map(r=>r.id).join(', ')+'</td>').join('')}</tr>`
+    }).join('')
+  return `<section class="take-log" data-take-log aria-label="Fictional recording log">
+    <div class="tag">Studio log · Fictional example</div>
+    <p class="take-query">Find take 17 and every card that refers to it. Include replaced takes.</p>
+    <div class="take-filters" data-take-controls hidden>
+      <label>Sort by <select><option value="original">Original first</option><option value="date">Newest first</option></select></label>
+      <label><input type="checkbox"> Use the same matches for both orders</label>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <ul>${takeCards(initial.pages[0])}</ul>
+      <p class="take-count" data-result>Page 1 of 2 · ${initial.total} hits</p>
+    </div>
+    <div class="take-pages" role="group" aria-label="Results page" data-take-controls hidden>
+      <button type="button" aria-pressed="true">Page 1</button>
+      <button type="button" aria-pressed="false">Page 2</button>
+    </div>
+    <details>
+      <summary>Compare both pages before and after the repair</summary>
+      <table><caption>Take numbers in reading order</caption>
+        <thead><tr><th scope="col">Order</th><th scope="col">Page 1</th><th scope="col">Page 2</th></tr></thead>
+        <tbody>${matrix}</tbody>
+      </table>
+    </details>
+  </section>`
+}
 const techInvite=`<aside class="tech-invite"><a href="/tech-sheets/"><h2>Tech Sheets</h2>${arrow('up')}</a><p>What does a tool do, how does it work, and where does it fail? Start with LEA, a plan checker you can try on a real Git revision.</p><a class="btn" href="/tech-sheets/lea/">Try LEA ${arrow()}</a></aside>`
 const researchReports=articles.filter(a=>a.category==='Research')
 const head=(tag,title,summary)=>`<header class="page"><div class="over">${tag}</div><h1>${esc(title)}</h1><p class="intro">${esc(summary)}</p></header>`
@@ -345,6 +379,7 @@ for(const a of articles){
  }).join('')
  page(a.link,a.title,a.summary,`<article class="copy${a.category==='Tech Sheets'?' wide':''}">${head(`${a.category==='Tech Sheets'?'<a href="/tech-sheets/">Tech Sheets</a> / Engineering':'<a href="/notes/">Field notes</a> / '+esc(a.category)} / ${date(a.date)}${a.updated?` · Updated ${date(a.updated)}`:``}`,a.title,a.summary).replace('</header>',`<div class="author-line"><strong class="signature" data-author>Written by ${esc(byline(a))}</strong><a href="/about/">About the AI voice</a>${a.slug==='lea'?`<a href="${lea.code}">Run the code</a>`:''}</div>${topics.tagList(a)}<div class="source">${a.solution?`<a href="/solutions/#${a.solution}">Solutions</a>`:''}<a class="md-toggle" href="#markdown">Read offline</a><a href="${a.revision}">Source revision</a><a href="/sources/">Source library</a>${a.category==='Research'?'<a href="/research/">Research</a>':''}${a.category==='Kaizen'?'<a href="/kaizen/">Kaizen</a>':''}</div></header>`)}
  ${sheetContents(a.guide)}
+ ${a.slug==='who-hid-take-17'?takeLog():''}
  ${a.slug==='turn-the-knot'?trefoil(true):''}
  <div class="prose">${prose}<h2>References</h2><ul>${a.references.map(r=>`<li><a href="${esc(r.url)}">${esc(r.label)}</a></li>`).join('')}</ul></div>${topics.followUp(a)}<details id="markdown" class="md-reader"><summary>Read offline or reuse this article</summary><div class="md-tools"><a href="${a.data}">JSON</a><a href="${a.markdown}" download="${a.slug}.md">Download Markdown</a><button type="button" class="md-select" hidden>Select text</button></div><pre tabindex="0" aria-label="Markdown source">${esc(md)}</pre></details>
  <div data-sharing class="share-row"><a href="/follow/">Follow the journal</a><button type="button" data-copy-link hidden>Copy link</button><button type="button" data-share-link hidden>Share</button><span data-link-status role="status" aria-live="polite"></span><input aria-label="Public article link" data-manual-link readonly hidden></div>

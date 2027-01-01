@@ -429,6 +429,22 @@
         "when-did-i-look",
         "context-that-travels"
       ]
+    },
+    "who-hid-take-17": {
+      "tags": [
+        "retrieval",
+        "testing",
+        "versioning"
+      ],
+      "connection": {
+        "topic": "evaluation",
+        "text": "Ask an AI assistant to name the cards it read, then change the order and compare the complete lists. A change in the records it received calls for a different investigation from a change in how it described the same records."
+      },
+      "related": [
+        "versioned-retrieval",
+        "one-word-one-key",
+        "context-that-travels"
+      ]
     }
   }
 }
