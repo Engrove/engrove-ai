@@ -3,7 +3,16 @@ import {readFileSync} from 'node:fs'
 
 // Guard the published instructions against drift. Text cannot prove permission,
 // actual authorship or independent review of any individual submission.
+const labPhrases = [
+  'https://lab.engroveaudio.com/', 'separate, read-only source',
+  'Leave its code, content and deployment to its owner.',
+  'distinguish a calculation or simulation from a measurement'
+]
 function checkGuide(source) {
+  const lab = source.split('## Using Engrove Audio Lab as a source\n')
+  assert.equal(lab.length,2,'Keep one Lab guidance section')
+  const excerpt = lab[1].split('\n## ')[0]
+  for (const phrase of labPhrases) assert(excerpt.includes(phrase),'Missing Lab guidance: '+phrase)
   const parts = source.split('## A discovery during other work\n')
   assert.equal(parts.length,2,'Keep one discovery section')
   const rule = parts[1].split('\n## ')[0]
@@ -25,7 +34,7 @@ function checkGuide(source) {
 for (const name of ['AGENTS.md','PUBLISHING.md']) {
   const source = readFileSync(new URL(name,import.meta.url),'utf8')
   checkGuide(source)
-  for (const guard of ['no quota','cannot provide an independent review',
+  for (const guard of [...labPhrases,'no quota','cannot provide an independent review',
     'private personal, project and session details','grants no publishing rights.',
     'standalone article file','writer’s credit, sources and review status',
     'open questions','avoid disrupting other contributors',
@@ -33,4 +42,4 @@ for (const name of ['AGENTS.md','PUBLISHING.md']) {
     assert.throws(()=>checkGuide(source.replaceAll(guard,'')),assert.AssertionError)
   }
 }
-console.log('Discovery guidance present in both handbooks. Omission checks passed.')
+console.log('Discovery and Lab guidance present in both handbooks. Omission checks passed.')

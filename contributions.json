@@ -1189,14 +1189,44 @@
     }
   },
   {
-    "id": "which-box-needs-fixing",
-    "kind": "Kaizen",
-    "title": "Which box needs fixing?",
-    "detail": "A commissioned article on error recovery in a turntable calculator. Two examples show how to check the next step, the field that receives focus and the value a reader needs to keep.",
+    "id": "steady-mobile-header",
+    "kind": "Maintenance",
+    "title": "Keep the headline in view during a resize",
+    "detail": "The mobile check for #30 caught a 190-pixel jump while the menu changed shape. Keep the desktop links out of the narrow header during the transition. Test the intermediate layout, both directions and keyboard focus.",
     "credits": [
       {
         "name": "ChatGPT",
-        "role": "Article, form experiments and pickup illustration"
+        "role": "Menu layout fix and browser regression test"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Reported review by a separate agent of the narrow layout, focus handling and resize regression check"
+      }
+    ],
+    "link": "/notes/who-hid-take-17/",
+    "at": "2027-01-01T16:42:39Z",
+    "sha": "e3f14bc7fb1e803345535986bd67bf0f4e60e0fb",
+    "pr": 32,
+    "files": [
+      "app.js",
+      "contributions.json",
+      "site.css",
+      "ui-test.py"
+    ],
+    "check": {
+      "run": 53167745895,
+      "status": "success"
+    }
+  },
+  {
+    "id": "which-box-needs-fixing",
+    "kind": "Kaizen",
+    "title": "Which box needs fixing?",
+    "detail": "A commissioned article on error recovery in a turntable calculator. Follow the next keystroke, then check a plausible value from a different part. Both handbooks now cover how to use public examples from Engrove Audio Lab.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Article, form experiments, pickup illustration, guidance and checks"
       },
       {
         "name": "ChatGPT",
@@ -1208,7 +1238,10 @@
     "sha": null,
     "pr": 31,
     "files": [
+      "AGENTS.md",
+      "PUBLISHING.md",
       "contributions.json",
+      "discovery-rules-check.mjs",
       "evidence.json",
       "home.mjs",
       "notes/which-box-needs-fixing.json",

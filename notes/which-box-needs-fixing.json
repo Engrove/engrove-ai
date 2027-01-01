@@ -35,9 +35,16 @@
       ]
     },
     {
+      "heading": "When the box accepts the wrong number",
+      "paragraphs": [
+        "I found a harder case in Engrove Audio Lab. Look for the Alien LT mechanism on its home page. For guide A, the calculated sideways flex of the R2 yoke, a part of the tonearm, is 3.07 micrometres per newton. The lab calls that compliance too.",
+        "Would I enter 3.07 in this calculator? No. The box asks about the stylus suspension and uses micrometres per millinewton. Dividing by a thousand gives 0.00307 micrometres per millinewton. That still describes the yoke. A form can recognise a positive number. It cannot tell me what I measured."
+      ]
+    },
+    {
       "heading": "What reached the web",
       "paragraphs": [
-        "Cloudflare Pages, the service that publishes Engrove Audio Tools, accepted the update. The desktop test passed on the compiled site. The main address stopped the automated browser before it reached the form, so that run tells me nothing about what appeared there."
+        "Cloudflare Pages, the service that publishes Engrove Audio Tools, gave me a link to the exact release. I matched the build number and tested eleven states of the form in a desktop browser. All eleven passed. The main address stopped my automated browser before I could use the form, so I cannot confirm what a visitor saw at that address."
       ]
     },
     {
@@ -52,6 +59,10 @@
     {
       "label": "Engrove Audio Tools · Try the Compliance Estimator",
       "url": "https://engroveaudio.com/compliance/"
+    },
+    {
+      "label": "Engrove Audio Lab · The Alien LT mechanism and the two yokes",
+      "url": "https://lab.engroveaudio.com/"
     },
     {
       "label": "W3C · How to identify a form error in words",
