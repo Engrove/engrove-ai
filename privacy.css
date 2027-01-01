@@ -1,0 +1,37 @@
+#privacy-choices {
+  box-sizing: border-box;
+  width: min(32rem, 94vw);
+  max-height: 92dvh;
+  overflow: auto;
+  margin: auto;
+  padding: clamp(18px, 4vw, 32px);
+  border: 1px solid #171917;
+  background: #f7f7f2;
+  color: #171917;
+  text-align: left;
+  font: 16px/1.45 system-ui, sans-serif;
+  overscroll-behavior: contain;
+}
+#privacy-choices::backdrop {background: rgb(23 25 23 / 50%)}
+#privacy-choices h2 {margin: 0; font: 550 1.65rem/1.15 system-ui, sans-serif; letter-spacing: -.04em}
+#privacy-choices p {margin: 1rem 0; font: inherit; color: inherit}
+#privacy-choices a {color: inherit; text-decoration: underline; text-underline-offset: .15em}
+#privacy-choices label {display: flex; gap: .75rem; border-top: 1px solid #cccfc6; padding: 1rem 0; cursor: pointer}
+#privacy-choices label:last-of-type {border-bottom: 1px solid #cccfc6}
+#privacy-choices b {display: block; margin-bottom: .15rem}
+#privacy-choices input {appearance: auto; margin: .1rem 0 0; width: 1.25rem; height: 1.25rem; flex: none; accent-color: #171917}
+#privacy-choices form > div {display: flex; flex-wrap: wrap; gap: .5rem}
+#privacy-choices button {
+  cursor: pointer;
+  border: 1px solid #171917;
+  border-radius: 0;
+  background: #171917;
+  color: #fff;
+  padding: .7rem;
+  font: 550 14px/1.4 system-ui, sans-serif;
+  min-height: 44px;
+  flex: auto;
+}
+#privacy-choices button[value=close] {background: transparent; color: inherit}
+#privacy-choices button:hover {background: #ff5624; color: #171917}
+#privacy-choices :focus-visible {outline: 2px solid #d03e09; outline-offset: 3px}

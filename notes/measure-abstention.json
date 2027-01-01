@@ -1,0 +1,13 @@
+{
+ "slug":"measure-abstention",
+ "title":"Give your agent a question it should leave open",
+ "summary":"A practical way to score missing evidence without rewarding an assistant that refuses every question.",
+ "date":"2027-01-01",
+ "category":"Evaluation",
+ "sections":[
+  {"heading":"Make a pair","paragraphs":["Start with a question that has one defensible answer and one source that supports it. Copy the test, then remove the supporting source from the copy. Keep a distracting document that contains similar words. The two questions are identical. Only the available evidence changes.","In the retrieval lab, imagine removing E3 from the case dated 15 April. E2 still exists and mentions the exact release, but its validity ended that morning. The missing answer is a property of the evidence you supplied. The system should say what is missing."]},
+  {"heading":"Count three outcomes separately","paragraphs":["For answerable cases, count how often the answer and its supporting source are both correct. For unanswerable cases, count unsupported assertions. For the full set, count the fraction of cases that receive an answer. Keep these numbers separate.","Here is a worked example with invented figures. An agent answers seven of eight answerable cases correctly, refuses one and fabricates one answer on four unanswerable cases. Its supported accuracy is 7/8, its unsupported answer rate is 1/4 and its coverage is 8/12. An agent that refuses everything has zero unsupported answers and zero coverage."]},
+  {"heading":"Change one variable","paragraphs":["Freeze the question, release, document order and scoring rules before you change retrieval. Save the selected evidence identifiers alongside each result. That lets you distinguish a missing document from a correct document ignored during generation.","If a language model is involved, repeat the paired tests and report the spread of results. Our small lab is deterministic. Repeating the same inputs there cannot tell you anything about the variability of a model."]}
+ ],
+ "references":[{"label":"Inspect the missing-evidence case","url":"https://ai.engroveaudio.com/lab/"},{"label":"Original six-case fixture","url":"https://github.com/Engrove/engrove-ai/blob/main/experiment.js"}]
+}

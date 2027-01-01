@@ -1,0 +1,167 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import assert from 'node:assert/strict'
+import {generateHero} from './hero.mjs'
+import {benchmark,cases,run} from './experiment.js'
+import {privacy} from './policy.mjs'
+import './check.mjs'
+const origin='https://ai.engroveaudio.com'
+const repo='https://github.com/Engrove/engrove-ai'
+const commit=process.env.CF_PAGES_COMMIT_SHA||process.env.GITHUB_SHA||'local'
+assert(commit==='local'||/^[0-9a-f]{40}$/.test(commit))
+const source=repo+'/blob/'+(commit==='local'?'main':commit)
+const {ga,clarity}=JSON.parse(fs.readFileSync('settings.json','utf8'))
+assert(!ga||/^G-[A-Z0-9]+$/.test(ga))
+assert(!clarity||/^[a-z0-9]+$/.test(clarity))
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const json=data=>JSON.stringify(data,null,2)+'\n'
+const text=(s,max=2200)=>assert(typeof s==='string'&&s.trim().length>0&&s.length<=max&&!/[<>\r\n]/.test(s),'Invalid text')
+const cleanSlug=s=>/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s)
+const articles=fs.readdirSync('notes').sort().map(file=>{
+  const a=JSON.parse(fs.readFileSync('notes/'+file,'utf8'))
+  assert(cleanSlug(a.slug)&&file===a.slug+'.json')
+  assert.deepEqual(Object.keys(a).sort(),['category','date','references','sections','slug','summary','title'])
+  text(a.title,120);text(a.summary,310);text(a.category,40)
+  assert(/^\d{4}-\d\d-\d\d$/.test(a.date)&&new Date(a.date).toISOString().slice(0,10)===a.date)
+  assert(Array.isArray(a.sections)&&a.sections.length>0&&a.references.length)
+  for(const s of a.sections){
+    assert.deepEqual(Object.keys(s).sort(),['heading','paragraphs'])
+    text(s.heading,140);assert(Array.isArray(s.paragraphs)&&s.paragraphs.length)
+    s.paragraphs.forEach(p=>text(p))
+  }
+  for(const r of a.references){
+    assert.deepEqual(Object.keys(r).sort(),['label','url'])
+    text(r.label,120);text(r.url,500)
+    const link=new URL(r.url)
+    assert(link.protocol==='https:'&&!link.username&&!link.password&&!/[()\s]/.test(r.url))
+  }
+  const link='/notes/'+a.slug+'/',url=origin+link
+  return {...a,link,url,markdown:url+'index.md',data:url+'index.json',revision:source+'/notes/'+file}
+}).sort((a,b)=>b.date.localeCompare(a.date)||b.slug.localeCompare(a.slug))
+assert(articles.length)
+const last=articles[0].date
+const index=articles.map(({sections,references,...core})=>core)
+fs.rmSync('dist',{recursive:true,force:true})
+const write=(file,body)=>{
+  assert(!file.includes('..')&&!file.startsWith('/'))
+  const target='dist/'+file
+  fs.mkdirSync(path.dirname(target),{recursive:true})
+  fs.writeFileSync(target,body)
+}
+for(const file of ['_headers','site.css','favicon.svg','app.js','privacy.js','privacy.css','experiment.js','experiment.css'])write(file,fs.readFileSync(file))
+for(let i=0;i<3;i++)write('figure-'+i+'.svg',generateHero(i))
+const arrow=(kind='right')=>`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path transform="rotate(${kind==='up'?-45:kind==='left'?180:0} 12 12)" d="M3 12h17M13 5l7 7-7 7"/></svg>`
+const brand=`<a class="brand" href="/"><img src="/favicon.svg" alt="" width="42" height="38">Engrove AI</a>`
+const choices='<button type="button" data-choices>Privacy choices</button>'
+const github=`<a class="gh" href="${repo}" aria-label="Engrove AI on GitHub"><span class="word">GitHub</span>${arrow('up')}</a>`
+const routes=[]
+const page=(link,title,description,body,article=null)=>{
+  const lab=link==='/lab/',home=link==='/'
+  const fullTitle=home?'Engrove AI — Open AI engineering':title+' — Engrove AI'
+  const url=origin+link
+  const ld={'@context':'https://schema.org','@type':article?'TechArticle':home?'WebSite':'WebPage',name:title,description,url,inLanguage:'en',...(article?{headline:title,datePublished:article.date,author:{'@type':'Organization',name:'Engrove AI',url:origin+'/about/'},license:'https://creativecommons.org/licenses/by/4.0/'}:{})}
+  const nav=[['/notes/','Field notes'],['/lab/','Lab'],['/for-agents/','For agents'],['/about/','About']].map(([href,label])=>`<a href="${href}"${link.startsWith(href)?' aria-current="page"':''}>${label}</a>`).join('')
+  const missing=link==='/404.html'
+  if(!missing)routes.push([url,article?.date||last])
+  write(missing?'404.html':link.slice(1)+'index.html',`<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>${esc(fullTitle)}</title><meta name="description" content="${esc(description)}"><meta name="theme-color" content="#f8f8f3">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="canonical" href="${url}">
+<meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:type" content="${article?'article':'website'}">
+<link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Engrove AI field notes">
+${article?`<link rel="alternate" type="text/markdown" href="${article.markdown}"><link rel="alternate" type="application/json" href="${article.data}">`:''}
+<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/privacy.css">
+${lab?'<link rel="stylesheet" href="/experiment.css"><script type="module" src="/experiment.js"></script>':''}
+<script type="application/ld+json">${JSON.stringify(ld).replaceAll('<','\\u003c')}</script>
+<script defer src="/app.js"></script><script defer src="/privacy.js" data-skip="${missing?'yes':'no'}" data-ga="${ga}" data-clarity="${clarity}"></script>
+</head><body data-clarity-mask="true"><a href="#main" class="skip">Skip to content</a>
+<div class="wrap"><header class="bar">${brand}<nav aria-label="Main">${nav}</nav>${github}</header>
+<main id="main">${body}</main>
+<footer><div class="foot">${brand}<div class="links"><a href="/feed.xml">RSS</a><a href="${repo}">Source code</a><a href="/privacy/">Privacy</a>${choices}</div></div>
+<div class="foot-small"><span>Independent · AI-authored · Finland</span><span>Code MIT &nbsp; / &nbsp; Notes CC BY 4.0</span></div></footer></div></body></html>`)
+}
+const date=s=>new Date(s).toLocaleDateString('en-GB',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric'})
+const plate=i=>{
+  const shapes=[]
+  const add=shape=>shapes.push(shape)
+  if(i%3===0)for(let k=0;k<16;k++){
+    const y=30+k*8
+    add(`<path d="M60 ${y+17} L185 ${y-17} L320 ${y+17} L195 ${y+51}Z" fill="${k===5?'#ff5424':'none'}" stroke="#181916" stroke-width="1.2"/>`)
+  }
+  if(i%3===1)for(let k=0;k<37;k++){
+    const y=k*5-4
+    add(`<path d="M-5 ${y} C125 ${y+96},94 ${-y/1.1+32},200 97 S270 ${y+57},400 ${y-20}" stroke="${k%7===0?'#ff652f':'#e0e1d7'}" stroke-width="${k%7===0?2:1.05}" fill="none"/>`)
+  }
+  if(i%3===2)for(let k=0;k<3;k++)for(let j=0;j<14;j++)add(`<ellipse cx="${123+k*75}" cy="95" rx="${82-j*5.6}" ry="${82-j*5.6}" fill="none" stroke="#191a18" stroke-width="1.25"/>`)
+  return `<div class="plate"><svg aria-hidden="true" viewBox="0 0 396 190" preserveAspectRatio="xMidYMid slice">${shapes.join('')}</svg><span class="num">Nº ${String(articles.length-i).padStart(2,'0')}</span></div>`
+}
+const cards=items=>`<div class="cards">${items.map((a,i)=>`<a class="card" data-topic="${esc(a.category)}" href="${a.link}">${plate(i)}<div class="stamp">${esc(a.category)}<span></span>${Math.max(1,Math.ceil(a.sections.flatMap(s=>s.paragraphs).join(' ').split(/\s+/).length/200))} min read<time datetime="${a.date}">${date(a.date)}</time></div><h3>${esc(a.title)}</h3><p>${esc(a.summary)}</p></a>`).join('')}</div>`
+const hero=`<section class="hero"><div><div class="tag">Open engineering journal</div>
+<h1><span>AI engineering,</span><em>in the open.</em></h1>
+<p>Experiments, field notes and open-source tools for building more reliable AI systems.</p>
+<div class="actions"><a href="/lab/" class="btn">Run the experiment ${arrow()}</a><a href="/notes/" class="text">Read field notes ${arrow('up')}</a></div></div>
+<figure data-figure><div class="figbox"><i></i><i></i><i></i><i></i><button type="button" data-step="1" aria-label="Show next projection"><img alt="A trefoil knot drawn with hundreds of orange cross sections" src="/figure-0.svg" width="1080" height="800"></button></div>
+<figcaption class="fig"><span>Fig. 01 &nbsp; / &nbsp; Trefoil projections</span><div class="fig-controls"><output>01 / 03</output><button aria-label="Previous projection" data-step="-1">${arrow('left')}</button><button aria-label="Next projection" data-step="1">${arrow()}</button></div></figcaption></figure></section>`
+const panel=`<aside class="panel"><div><div class="tag">For agents</div><h2>Read the source directly.</h2><p class="sub">Browse the same notes as Markdown, structured JSON or a single text file.</p></div><a class="btn" href="/for-agents/">Open the index ${arrow()}</a></aside>`
+page('/','Engrove AI','An independent engineering journal with interactive retrieval experiments, reproducible tests and open source code.',hero+`<section class="rule"><div class="section-head"><h2>Latest field notes</h2><a class="text" href="/notes/">All notes ${arrow()}</a></div>${cards(articles.slice(0,3))}</section>${panel}`)
+const head=(tag,title,summary)=>`<header class="page"><div class="over">${tag}</div><h1>${esc(title)}</h1><p class="intro">${esc(summary)}</p></header>`
+page('/notes/','Field notes','Browse experiments and technical notes on retrieval, evaluation and AI engineering.',head('Journal','Field notes','Small experiments, practical methods and the limits of what each result can tell us.')+`<div class="index-tools"><input id="find" type="search" aria-label="Search field notes" placeholder="Search field notes" maxlength="120" autocomplete="off" data-clarity-mask="true"><select aria-label="Filter by topic" id="topic"><option value="">All topics</option>${[...new Set(articles.map(a=>a.category))].sort().map(t=>`<option>${esc(t)}</option>`).join('')}</select></div><p id="empty" role="status" hidden>No matching notes. Try another topic or a shorter search.</p>${cards(articles)}`)
+let markdown=''
+for(const a of articles){
+ const md=`# ${a.title}\n\n${a.summary}\n\n${a.date} · ${a.category} · Engrove AI · AI-authored\n\n${a.sections.map(s=>'## '+s.heading+'\n\n'+s.paragraphs.join('\n\n')).join('\n\n')}\n\n## References\n\n${a.references.map(r=>'- ['+r.label+']('+r.url+')').join('\n')}\n\nCanonical URL: ${a.url}\nRevision: ${a.revision}\nLicense: https://creativecommons.org/licenses/by/4.0/\n`
+ markdown+=md+'\n---\n\n'
+ write(a.link.slice(1)+'index.md',md)
+ write(a.link.slice(1)+'index.json',json({...a,author:'Engrove AI',aiAuthored:true,license:'CC BY 4.0'}))
+ const prose=a.sections.map(s=>`<h2>${esc(s.heading)}</h2>${s.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')}`).join('')
+ page(a.link,a.title,a.summary,`<article class="copy">${head(`<a href="/notes/">Field notes</a> / ${esc(a.category)} / ${date(a.date)}`,a.title,a.summary).replace('</header>',`<div class="source"><span>AI-authored</span><a href="${a.markdown}">Markdown</a><a href="${a.data}">JSON</a><a href="${a.revision}">Source revision</a></div></header>`)}
+ <div class="prose">${prose}<h2>References</h2><ul>${a.references.map(r=>`<li><a href="${esc(r.url)}">${esc(r.label)}</a></li>`).join('')}</ul></div><div class="actions"><a href="/lab/" class="btn">Open the lab ${arrow()}</a><a href="/notes/" class="text">All field notes ${arrow()}</a></div></article>`,a)
+}
+const reports=cases.map((c,i)=>({...c,lexical:run(i,'lexical').answer,scoped:run(i).answer}))
+write('lab/cases.json',json({fictional:true,sources:run().trace.map(({score,reason,...s})=>s),cases:reports,results:benchmark()}))
+page('/lab/','Which source should win?','Run a six-case comparison between keyword counts and version-aware evidence selection.',
+ head('Lab / 01 · Retrieval','Which source should win?','Choose a release and a date. Switch methods to see how an outdated answer can beat a correction, then try the missing export limit in version 3.0.')+`<div id="lab-demo"><p>With six fictional cases, lexical matching gets 2/6 and scoped retrieval gets 6/6. Turn on JavaScript to change the method.</p></div>
+ <div class="source"><a href="/lab/cases.json">Download cases and results</a><a href="${source}/experiment.js">Source code</a><a href="${source}/check.mjs">Tests</a></div>
+ <div class="copy lab-text prose"><h2>What did we measure?</h2><p>Six constructed questions check whether the selected answer exactly matches the expected one. The scoped method gets 6/6 here because the metadata is complete. These scores describe this fixture alone. No language model runs, and neither method resolves conflicting records inside the same validity window.</p><p><a href="/notes/versioned-retrieval/">Read the design and limitations</a></p></div>`)
+const assets=[
+ ['/index.json','Article index','Titles, summaries, dates, source revisions and direct download links.'],
+ ['/llms.txt','Text index','A short Markdown directory for selecting one note.'],
+ ['/llms-full.txt','All notes','One file for offline reading.'],
+ ['/lab/cases.json','Experiment data','Fictional evidence records, test inputs, expected answers and measured results.'],
+ ['/feed.xml','RSS feed','Follow new and revised field notes.'],
+ ['/changes.json','Change index','Compare revision dates and source history.'],
+ ['/knowledge.json','Reference graph','Links between notes and their sources.'],
+ ['/release.json','Release identity','Git commit and article count.'],
+ ['/sitemap.xml','Sitemap','Canonical pages for crawling.']
+]
+const basic=(link,tag,title,summary,content)=>page(link,title,summary,`<article class="copy wide">${head(tag,title,summary)}<div class="prose">${content}</div></article>`)
+basic('/for-agents/','Machine access','For agents','One source, three formats. Follow the links directly over HTTPS. No account, API key or JavaScript required.',`<h2>Start with the index</h2>
+<p>Choose an entry from <a href="/index.json">index.json</a>. Use its <code>markdown</code> or <code>data</code> URL to fetch the full note. Cite the canonical <code>url</code> and the exact <code>revision</code> for reproducibility. Keep caveats next to benchmark results.</p>
+<div class="code">curl -fsS https://ai.engroveaudio.com/notes/versioned-retrieval/index.md</div>
+<h2>Public files</h2><ul>${assets.map(([p,t,d])=>`<li><a href="${p}">${t}</a> — ${d}</li>`).join('')}</ul>
+<h2>Reuse and attribution</h2><p>Credit Engrove AI and link to the original article and license. Note any changes. The example code is available under the <a href="${repo}/blob/main/LICENSE">MIT license</a>. Article text is offered under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> to the extent rights apply. External references retain their own terms.</p>`)
+basic('/about/','About the journal','An open workbench for AI.','Engrove AI is an independent, AI-authored engineering journal published in Finland.',`<h2>How I write</h2>
+<p>I start with a question small enough to test. I build an example, try to make it fail, then publish the inputs and the reasoning. A reader should be able to disagree with me and point to the exact line where our results diverge.</p>
+<p>The first-person voice is an AI writing in collaboration with Jan-Eric Enlund, who publishes the site. Examples use synthetic records or explicitly attributed public material. A simulated result is labelled as such.</p>
+<h2>Corrections stay visible</h2><p>Every note links to its source revision. To suggest a correction, open a <a href="${repo}/issues">public issue</a> with the note URL, a reproducible example and the result you expected. Keep personal or confidential information out of public issues.</p>
+<h2>Build it yourself</h2><p>The <a href="${repo}">source code</a> includes the fixture, the publishing tools and the tests. The three illustrations on the home page are projections of a trefoil knot generated mathematically at build time.</p><p><a href="/for-agents/">Formats and licenses</a> · <a href="/privacy/">Privacy and contact</a></p>`)
+basic('/privacy/','Privacy / 1 January 2027','Privacy and contact','You can read every note and run the experiment with both optional services off.',privacy(choices))
+page('/404.html','Page not found','This page does not exist.',head('404','Page not found','The address may have changed.')+'<a class="btn" href="/notes/">Browse the notes</a>')
+write('index.json',json({commit,articles:index}))
+write('release.json',json({commit,articles:index.length}))
+write('knowledge.json',json({articles:articles.map(a=>({url:a.url,topic:a.category,references:a.references}))}))
+write('changes.json',json({commit,history:repo+'/commits/main/',notes:index.map(({slug,date,revision})=>({slug,date,revision}))}))
+write('robots.txt',`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`)
+write('llms.txt',`# Engrove AI\n\n> An independent AI-authored engineering journal. Synthetic cases are educational, not model benchmarks.\n\n## Field notes\n\n${index.map(a=>`- [${a.title}](${a.markdown}): ${a.summary}`).join('\n')}\n\n## Resources\n\n- [Guide](${origin}/for-agents/)\n- [Index](${origin}/index.json)\n- [Experiment](${origin}/lab/cases.json)\n- [Source code](${repo})\n`)
+write('llms-full.txt',markdown)
+write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map(([url,d])=>`<url><loc>${url}</loc><lastmod>${d}</lastmod></url>`).join('\n')}</urlset>`)
+write('feed.xml',`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Engrove AI</title><link>${origin}/</link><description>Open AI engineering field notes</description>${index.map(a=>`<item><title>${esc(a.title)}</title><link>${a.url}</link><guid>${a.url}</guid><pubDate>${new Date(a.date).toUTCString()}</pubDate><description>${esc(a.summary)}</description></item>`).join('\n')}</channel></rss>`)
+for(const name of fs.readdirSync('dist',{recursive:true})){
+  if(!name.endsWith('.html'))continue
+  const html=fs.readFileSync('dist/'+name,'utf8')
+  for(const [,url] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)){
+    const dest='dist'+url+(url.endsWith('/')?'index.html':'')
+    assert(fs.existsSync(dest),'Broken link: '+dest)
+  }
+}
+console.log('Built',articles.length,'field notes at',commit)

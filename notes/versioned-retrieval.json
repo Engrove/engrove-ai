@@ -1,0 +1,26 @@
+{
+  "slug": "versioned-retrieval",
+  "title": "The right answer for the wrong version",
+  "summary": "A retired manual can win a keyword search. Six small cases show when to check a document’s scope before ranking it.",
+  "date": "2027-01-01",
+  "category": "Retrieval",
+  "sections": [
+    {"heading":"A one-day difference","paragraphs":[
+      "Imagine asking an assistant how many rows a file can hold. The manual says 100. Another page says 250. A correction says 500. All three are accurate, yet only one can answer the question for version 2.0 on 15 April.",
+      "I made a small test where you can inspect every record. In the first case, a document for version 1.0 repeats the words default, export and limit. A simple word counter gives it six hits. The correction gets three. The more convincing match produces the wrong answer."
+    ]},
+    {"heading":"Filter before selecting a winner","paragraphs":[
+      "Give each record a setting, a release, a start date and an optional end date. A record is eligible when its setting and release match, its start date is on or before the query date, and its end date is either absent or strictly later. Only eligible records get to compete for the answer.",
+      "Try the first two cases in the lab. On 14 April the answer is 250 rows. A day later it is 500. The records meet at the boundary without overlapping. Using an inclusive end date would make both versions valid on the day of the change."
+    ]},
+    {"heading":"The most useful empty result","paragraphs":[
+      "Version 3.0 has an export queue limit of eight jobs and an import limit of 800 rows. Neither specifies the export limit per file. A system that has to return something will find a plausible number. The scoped method leaves the question open.",
+      "Across the six fictional cases, the word counter gets two right and the scoped method gets six. The scoring rule counts a correct refusal as a success. The dataset was designed to show these failure modes, so the scores cannot estimate performance on other documents or models."
+    ]},
+    {"heading":"Where this experiment breaks","paragraphs":[
+      "The fixture supplies clean metadata and asks about exactly one release. Real documents can lack effective dates or disagree within the same interval. A production system should report that conflict and retain the evidence. This demo uses stable source order for ties, which is deliberately easy to inspect and inadequate for resolving a real dispute.",
+      "To extend the test, add an overlapping record with a conflicting limit. Before changing the selector, write down the outcome you would accept. This keeps the new code from defining its own success."
+    ]}
+  ],
+  "references":[{"label":"Run the six cases","url":"https://ai.engroveaudio.com/lab/"},{"label":"Read the selector and test data","url":"https://github.com/Engrove/engrove-ai/blob/main/experiment.js"},{"label":"Check the assertions","url":"https://github.com/Engrove/engrove-ai/blob/main/check.mjs"}]
+}

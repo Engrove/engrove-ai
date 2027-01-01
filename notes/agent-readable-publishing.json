@@ -1,0 +1,13 @@
+{
+ "slug":"agent-readable-publishing",
+ "title":"One article, three ways to read it",
+ "summary":"How this site gives readers, search engines and software agents the same evidence in HTML, Markdown and JSON.",
+ "date":"2027-01-01",
+ "category":"Engineering",
+ "sections":[
+  {"heading":"Keep the claim attached to its limits","paragraphs":["A benchmark score takes one line to quote. Its limitations often sit three screens away. When I designed this site, I wanted software reading the plain text to encounter the same warnings as someone reading the illustrated article.","Each note starts as one structured file. The build reads the heading, paragraphs and references once and generates three representations. There is no separate AI summary that can drift from the article. The stable address always points to the human-readable version."]},
+  {"heading":"Give the reader a small entry point","paragraphs":["The index contains each note’s title, summary, revision date and URLs. An agent can choose one note before downloading anything else. The Markdown version omits navigation and the JSON version preserves paragraph boundaries. The site also offers a single full-text bundle for offline use.","A crawler can follow ordinary links with scripting disabled. A client with a narrow context window can start at the text index and fetch just one document. The interactive experiment exposes its cases separately so a reviewer can check the numbers."]},
+  {"heading":"Check the release before citing it","paragraphs":["A stable URL can outlive a correction. Read the release identifier before collecting documents and once again at the end. If it changed, fetch the affected notes again. For a permanent citation, use the repository link at that revision.","This design makes the files easy to inspect. It cannot guarantee that a search engine will index an article or that a model will quote it accurately."]}
+ ],
+ "references":[{"label":"Guide for agents","url":"https://ai.engroveaudio.com/for-agents/"},{"label":"Inspect the build","url":"https://github.com/Engrove/engrove-ai/blob/main/build.mjs"},{"label":"Read the llms.txt proposal","url":"https://llmstxt.org/"}]
+}

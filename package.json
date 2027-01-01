@@ -1,0 +1,7 @@
+{
+  "name":"engrove-ai",
+  "type":"module",
+  "private":true,
+  "scripts":{"build":"node build.mjs","test":"node check.mjs && node build.mjs"},
+  "engines":{"node":">=22"}
+}

@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { setTimeout as sleep } from 'node:timers/promises'
+
+const site = 'https://ai.engroveaudio.com'
+const args = process.argv.slice(2)
+const local = args[0] === '--local'
+if (local) args.shift()
+const [sha, slug] = args
+const valid = s => typeof s === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s)
+if (args.length > 2 || !/^[a-f0-9]{40}$/i.test(sha) || (slug !== undefined && !valid(slug))) {
+  console.error('Usage: node verify.mjs [--local] <full commit SHA> [slug]')
+  process.exit(2)
+}
+
+async function verify() {
+  const signal = AbortSignal.timeout(15000)
+  async function get(path) {
+    if (local) return readFile('dist' + path + (path.endsWith('/') ? 'index.html' : ''), 'utf8')
+    const response = await fetch(site + path, { signal, redirect: 'error', cache: 'no-store' })
+    assert.equal(response.status, 200, path + ' returned HTTP ' + response.status)
+    return response.text()
+  }
+  async function check(path, pattern) {
+    const body = await get(path)
+    assert(pattern.test(body), 'Unexpected content at ' + path)
+    return body
+  }
+
+  const release = JSON.parse(await get('/release.json'))
+  assert.equal(release.commit, sha.toLowerCase(), 'Release commit is ' + release.commit)
+  const { articles } = JSON.parse(await get('/index.json'))
+  assert(Array.isArray(articles) && articles.length === release.articles, 'Article count mismatch')
+  const ids = new Set()
+  for (const {slug: id, title, url} of articles) {
+    assert(valid(id) && !ids.has(id) && typeof title === 'string' && title.trim(), 'Invalid article ' + id)
+    const path = '/notes/' + id + '/'
+    assert(url === site + path || url === path, 'Wrong article URL for ' + id)
+    ids.add(id)
+  }
+  if (slug) assert(ids.has(slug), 'Missing article ' + slug)
+
+  const page = /<html\b/i
+  const [sitemap] = await Promise.all([
+    check('/sitemap.xml', /<urlset\b/i),
+    check('/feed.xml', /<(?:rss|feed)\b/i),
+    check('/llms.txt', /^\s*[^<\s]/),
+    ...['/', '/lab/', '/privacy/', '/for-agents/'].map(path => check(path, page))
+  ])
+  const targets = slug ? [slug] : [...ids]
+  for (const id of targets) {
+    const path = '/notes/' + id + '/'
+    assert(sitemap.includes(site + path), 'Not in sitemap: ' + id)
+    const [html,md,data]=await Promise.all([check(path, page), check(path+'index.md', /^#\s+\S/m),get(path+'index.json')])
+    const note=JSON.parse(data)
+    assert.equal(note.title,articles.find(a=>a.slug===id).title)
+    assert(md.startsWith('# '+note.title+'\n') && html.includes(note.slug), 'Inconsistent article '+id)
+  }
+  console.log(local ? 'Local build verified' : 'Public release verified', sha, targets.join(' '))
+}
+
+const attempts = local ? 1 : 12
+for (let n = 1; n <= attempts; n++) {
+  try {
+    await verify()
+    break
+  } catch (error) {
+    console.error('Attempt ' + n + '/' + attempts + ': ' + error.message)
+    if (n === attempts) process.exitCode = 1
+    else await sleep(15000)
+  }
+}
