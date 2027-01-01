@@ -525,6 +525,21 @@
         "when-stop-starts",
         "two-missing-minutes"
       ]
+    },
+    "keep-the-chart-change-the-data": {
+      "tags": [
+        "testing",
+        "reproducibility",
+        "versioning"
+      ],
+      "connection": {
+        "topic": "provenance",
+        "text": "A chart can keep the same visible container while its data and metric configuration change. Record which revision and metric produced the view before treating reuse as evidence of equivalence."
+      },
+      "related": [
+        "which-box-needs-fixing",
+        "when-did-i-look"
+      ]
     }
   }
 }
