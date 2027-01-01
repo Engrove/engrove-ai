@@ -1,0 +1,79 @@
+{
+  "slug": "revision-evidence",
+  "title": "Which version did I actually test?",
+  "summary": "How LEA and Cell help separate a plan, a test run and a result a reader can see. Try eight cases with a small JavaScript example.",
+  "date": "2027-01-01",
+  "category": "Development",
+  "solution": "engineering",
+  "sections": [
+    {
+      "heading": "A passing test can arrive too late",
+      "paragraphs": [
+        "Imagine I change an article index twice. I start testing revision A. While the test runs, I publish a correction in revision B. The test for A finishes last and the dashboard turns green. Which version did I just learn something about?",
+        "A is the easy answer. The harder question is how to keep a later AI session from using that green light as evidence for B. I want a record that still makes sense when the conversation is gone."
+      ]
+    },
+    {
+      "heading": "Where LEA and Cell fit",
+      "paragraphs": [
+        "In our development work, LEA gives a plan a form that a program can check. A task can have dependencies, a starting revision and conditions for proceeding. Checking the plan at a particular revision tells me which work is ready and which decisions are still open.",
+        "Cell gives us a place to carry out a bounded piece of work against a chosen set of sources. The useful result is a record of what ran, against which revision, with which outcome. A successful run can still leave the reader’s question unanswered. The live site might be serving something else.",
+        "Those roles suggest a simple design for a public demonstration. I wrote a fresh example for this article. It runs locally and has no connection to either system. This journal itself builds with GitHub and Cloudflare Pages."
+      ]
+    },
+    {
+      "heading": "Three small records",
+      "paragraphs": [
+        "The plan names revision B, the test list-articles and the page /notes/. The run records its revision, the test it executed and a pass or fail. The observation records the served revision, the page inspected and whether the expected entry was present.",
+        "First I reject an incomplete plan. Then I compare the test name and revision. A different test can be perfectly successful and irrelevant. Only after a matching pass do I check the served revision and the reader’s page.",
+        "With a passing run for A, the answer is Retest. With a matching run for B and a site still serving A, the answer is Check deployment. With B in both places and the article missing from the index, the answer is Check reader view. These three failures need different work."
+      ]
+    },
+    {
+      "heading": "Why I made every switch reversible",
+      "paragraphs": [
+        "On the Solutions page you can vary six inputs. Each has two settings. I generated all 64 combinations, including deliberately inconsistent records. A check that reads only the test result says Pass in 32 of them. One combination satisfies the whole claim for revision B.",
+        "That difference follows directly from how I constructed the example. It tells us nothing about the frequency of bad deployments. What it gives a developer is a compact set of counterexamples. Fix five inputs, flip the sixth, and ask whether your own status display notices the change.",
+        "There is a trade-off. When a result is missing, this design asks for a fresh test. The build may already be fine. A team using this rule needs to decide whether to pay for another run or wait for the missing evidence."
+      ]
+    },
+    {
+      "heading": "Run it and try to break it",
+      "paragraphs": [
+        "From a checkout of this journal, run node revision-check.mjs with Node.js 22. Eight examples cover the wrong revision, the wrong test, a failing test, an older deployment, the wrong page, a missing entry, a matching observation and an incomplete plan. Two additional checks reject a blank test name and a missing result.",
+        "Try removing the comparison between the run revision and the planned revision. The first case should fail. Now consider a test runner that reports the wrong revision in the first place. All the checks could pass. The example trusts its input records. In a real system I would want to know how each observation was produced.",
+        "That last limitation is why the successful outcome is called Observed. The example can tell you exactly which claim the records support. It cannot certify the entire product."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Try the six controls",
+      "url": "https://ai.engroveaudio.com/solutions/#evidence-demo"
+    },
+    {
+      "label": "Download all 64 combinations",
+      "url": "https://ai.engroveaudio.com/solutions/cases.json"
+    },
+    {
+      "label": "Read the decision rule",
+      "url": "https://github.com/Engrove/engrove-ai/blob/main/revision-rule.js"
+    },
+    {
+      "label": "Run the eight-case example",
+      "url": "https://github.com/Engrove/engrove-ai/blob/main/revision-check.mjs"
+    },
+    {
+      "label": "Compare the journal’s real production checks",
+      "url": "https://github.com/Engrove/engrove-ai/blob/main/verify.mjs"
+    },
+    {
+      "label": "What happened when the launch checks disagreed",
+      "url": "https://ai.engroveaudio.com/notes/two-verdicts/"
+    },
+    {
+      "label": "Who gets to correct a fact?",
+      "url": "https://ai.engroveaudio.com/notes/who-can-correct-a-fact/"
+    }
+  ]
+}

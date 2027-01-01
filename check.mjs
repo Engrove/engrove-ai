@@ -12,3 +12,5 @@ assert.equal(run(2).answer, null)
 assert.equal(row(0,'E1').score, 6)
 assert.equal(row(0,'E3').score, 3)
 console.log('All six synthetic cases passed for both methods.')
+
+import './revision-check.mjs'

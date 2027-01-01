@@ -48,7 +48,7 @@ async function verify() {
     check('/sitemap.xml', /<urlset\b/i),
     check('/feed.xml', /<(?:rss|feed)\b/i),
     check('/llms.txt', /^\s*[^<\s]/),
-    ...['/', '/lab/', '/privacy/', '/for-agents/', '/follow/'].map(path => check(path, page))
+    ...['/', '/lab/', '/privacy/', '/for-agents/', '/follow/', '/solutions/'].map(path => check(path, page))
   ])
   for(const name of ['feed','engineering','human-ai']){
     const expected=articles.filter(a=>name==='feed'||(a.category==='Human + AI')===(name==='human-ai')).map(a=>a.url)
@@ -60,6 +60,11 @@ async function verify() {
     assert.deepEqual(JSON.parse(feed).items.map(item=>item.id),expected,'JSON Feed items for '+name)
   }
   console.log('Verified all nine feeds against the article index')
+  const directory=JSON.parse(await get('/solutions/index.json'))
+  const sample=JSON.parse(await get('/solutions/cases.json'))
+  assert.deepEqual(directory.items.map(i=>[i.url,i.kind]),articles.filter(a=>a.solution).map(a=>[a.url,a.solution]))
+  assert(sample.synthetic && sample.cases.length===64 && sample.cases.filter(c=>c.assessment==='Observed').length===1)
+  console.log('Verified Solutions index and 64 synthetic cases')
   const targets = slug ? [slug] : [...ids]
   for (const id of targets) {
     const path = '/notes/' + id + '/'
