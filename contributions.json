@@ -925,6 +925,7 @@
       "history.mjs",
       "notes/reality-gate.json",
       "reality-check.mjs",
+      "source-notes.json",
       "topics.json",
       "ui-test.py",
       "verify.mjs"

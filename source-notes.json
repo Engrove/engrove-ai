@@ -258,5 +258,16 @@
     "pages": [
       "/notes/one-word-one-key/"
     ]
+  },
+  {
+    "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.3.3",
+    "title": "RFC 9110, section 15.3.3 — 202 Accepted",
+    "publisher": "RFC Editor",
+    "kind": "reference",
+    "why": "Explains why the library can accept a request while the outcome is still uncertain. A separate observation is needed to claim pickup readiness.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/reality-gate/"
+    ]
   }
 ]
