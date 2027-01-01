@@ -186,3 +186,26 @@ if(sourceSearch){
   document.querySelector('.source-filters').hidden=false
   match()
 }
+
+// A small, isolated example. Never change real navigation for a demonstration.
+const sample = document.querySelector('.menu-test')
+if(sample){
+  const button = sample.querySelector('[data-toggle-sample]')
+  const research = sample.querySelector('[data-sample]')
+  const expected = ['Field notes','Research','Lab']
+  function checkMenu(){
+    const shown = [...sample.querySelectorAll('.sample-links span:not([hidden])')].map(link=>link.textContent)
+    const valid = shown.filter(label=>expected.includes(label)).length
+    const reachable = expected.filter(label=>shown.includes(label)).length
+    const complete = reachable === expected.length && shown.length === expected.length
+    sample.querySelector('[data-valid]').textContent = (valid===shown.length?'Yes':'No')+' · '+valid+' of '+shown.length
+    sample.querySelector('[data-complete]').textContent = (complete?'Yes':'No')+' · '+reachable+' of '+expected.length
+    sample.querySelector('[data-explanation]').textContent = complete
+      ? 'All three sections are present. Both checks pass.'
+      : 'Both links work, but Research is missing.'
+    button.textContent = research.hidden ? 'Restore Research' : 'Hide Research'
+  }
+  button.addEventListener('click',()=>{research.hidden=!research.hidden;checkMenu()})
+  checkMenu()
+  button.hidden=false
+}

@@ -166,13 +166,17 @@ async function verify() {
   const catalogue=JSON.parse(await get('/sources/index.json'))
   const graph=JSON.parse(await get('/knowledge.json'))
   assert.equal(catalogue.commit,sha.toLowerCase())
+  assert.equal(graph.commit,commit)
+  assert.deepEqual(graph.articles.map(({url,by,topic})=>({url,by,topic})),
+    articles.map(({url,by,category})=>({url,by,topic:category})),'Reference graph coverage')
   const bySource=new Map(catalogue.items.map(i=>[i.url,i]))
   assert.equal(bySource.size,catalogue.items.length)
   for(const a of graph.articles)for(const r of a.references)assert(bySource.get(r.url)?.uses.some(x=>x.url===a.url&&x.role==='cited'),'Missing source for '+a.url)
   console.log('Verified source library and article citations',bySource.size)
   const directory=JSON.parse(await get('/solutions/index.json'))
   const sample=JSON.parse(await get('/solutions/cases.json'))
-  assert.deepEqual(directory.items.map(i=>[i.url,i.kind]),articles.filter(a=>a.solution).map(a=>[a.url,a.solution]))
+  assert.equal(directory.commit,commit)
+  assert.deepEqual(directory.items,articles.filter(a=>a.solution).map(({solution,...rest})=>({...rest,kind:solution})))
   assert(sample.synthetic && sample.cases.length===64 && sample.cases.filter(c=>c.assessment==='Observed').length===1)
   console.log('Verified Solutions index and 64 synthetic cases')
   const replayed=JSON.parse(await get('/solutions/histories.json'))
@@ -221,15 +225,47 @@ async function verify() {
   assert.deepEqual(lab.results,{lexical:2,valid:6,total:6})
   assert(lab.fictional && lab.cases.length===6)
   assert(guide.includes(site+'/research/index.json') && guide.includes(site+'/human-ai/'))
-  const sections=['/notes/','/research/','/lab/','/solutions/','/tech-sheets/','/human-ai/','/sources/','/for-agents/','/follow/','/journey/','/updates/','/about/','/privacy/']
+  const sections=['/notes/','/research/','/lab/','/solutions/','/kaizen/','/tech-sheets/','/human-ai/','/sources/','/for-agents/','/follow/','/journey/','/updates/','/about/','/privacy/']
   const routes=['/',...sections,...articles.map(a=>a.link)]
   assert.deepEqual(Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g),m=>m[1]).sort(),routes.map(p=>site+p).sort())
+  const [kaizenText,sectionText,robots]=await Promise.all(['/kaizen/index.json','/sections.json','/robots.txt'].map(get))
+  const kaizen=JSON.parse(kaizenText),menu=JSON.parse(sectionText)
+  assert.equal(kaizen.commit,commit)
+  assert.deepEqual(kaizen.items,articles.filter(a=>a.category==='Kaizen'))
+  assert(kaizen.items.length>0)
+  assert.equal(menu.commit,commit)
+  assert.deepEqual(menu.items.map(a=>a.url).sort(),sections.map(s=>site+s).sort())
+  assert(menu.items.every(a=>a.name?.trim()))
+  for(const path of ['/sections.json','/kaizen/index.json','/index.json','/knowledge.json','/release.json','/changes.json','/llms-full.txt']){
+    assert(guide.includes('('+site+path+')'),'Missing text directory link '+path)
+  }
+  for(const a of articles)assert(guide.includes('('+a.markdown+')'),'Missing article '+a.slug)
+  assert(robots.split(/\r?\n/).some(line=>line.trim()==='Sitemap: '+site+'/sitemap.xml'),'Sitemap not advertised in robots.txt')
+  if(local){
+    assert(/User-agent: \*\s+Allow: \//.test(robots))
+    assert((await get('/404.html')).includes('<meta name="robots" content="noindex">'))
+  }
+  const styles=new Set()
+  const collections=new Map([['/notes/',articles],['/research/',directoryResearch.items],['/kaizen/',kaizen.items],
+    ['/human-ai/',articles.filter(a=>a.category==='Human + AI')],['/tech-sheets/',articles.filter(a=>a.category==='Tech Sheets')]])
   function checkPage(html,path){
     const url=site+path
     assert.deepEqual(Array.from(html.matchAll(/<link rel="canonical" href="([^"]+)"/g),m=>m[1]),[url],path)
     assert(html.includes('property="og:url" content="'+url+'"'),path)
     const ld=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])
     assert.equal(ld.url,url)
+    const css=Array.from(html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g),m=>m[1])
+    assert.equal(css.length,1,path)
+    assert(/^\/static\/[a-f0-9]{16}\/stylesheet\.css$/.test(css[0]),path)
+    styles.add(css[0])
+    assert(!/<meta name="robots" content="[^"]*noindex/i.test(html),path)
+    if(collections.has(path)){
+      const listed=collections.get(path)
+      assert.equal(ld['@type'],'CollectionPage')
+      assert.equal(ld.mainEntity.numberOfItems,listed.length)
+      assert.deepEqual(ld.mainEntity.itemListElement,listed.map((a,i)=>({'@type':'ListItem',position:i+1,name:a.title,url:a.url})))
+      for(const entry of listed)requireLink(html,path,entry.link)
+    }
     const bar=html.match(/<header class="bar">([\s\S]*?)<\/header>/)?.[1]
     assert(bar && (bar.match(/aria-current=/g)||[]).length===1,'Missing or ambiguous section: '+path)
     const nav=bar.match(/<nav [^>]+>([\s\S]*?)<\/nav>/)[1]
@@ -238,9 +274,12 @@ async function verify() {
   for(const path of ['/',...sections]){
     const html=await check(path,page)
     checkPage(html,path)
-    if(path==='/human-ai/' || path==='/notes/')for(const item of articles){
-      if(path==='/notes/' || item.category==='Human + AI')requireLink(html,path,item.link)
+    if(path==='/for-agents/')for(const ref of ['/sections.json','/kaizen/index.json','/knowledge.json','/index.json'])requireLink(html,path,ref)
+    if(['/','/notes/','/for-agents/','/research/','/kaizen/','/tech-sheets/'].includes(path)){
+      const file=['/','/notes/','/for-agents/'].includes(path)?'/index.json':path+'index.json'
+      assert(html.includes('<link rel="alternate" href="'+file+'" type="application/json"'),path)
     }
+    if(path==='/human-ai/')for(const ext of ['xml','atom','json'])assert(html.includes('rel="alternate" href="/human-ai.'+ext+'"'))
   }
   const comparisons=[]
   const targets = slug ? [...new Set([slug, 'lea'])] : [...bySlug.keys()]
@@ -250,6 +289,7 @@ async function verify() {
     const [html,md,data]=await Promise.all([check(path, page), check(path+'index.md', /^#\s+\S/m),get(path+'index.json')])
     checkPage(html,path)
     const note=JSON.parse(data)
+    assert.deepEqual(graph.articles.find(a=>a.url===url)?.references,note.references,'Reference graph for '+id)
     comparisons.push({id,html,md,data,note})
     assert.deepEqual([note.slug, note.title, note.url, note.category], [id, title, url, category])
     assert(md.startsWith('# '+title+'\n') && md.includes('Canonical URL: '+url) && html.includes(id),
@@ -270,6 +310,10 @@ async function verify() {
     execFileSync(process.execPath, ['format-parity-check.mjs', '--dist'], {stdio: ['ignore', 'ignore', 'inherit']})
     console.log('Verified the published format audit command')
   }
+  assert.equal(styles.size,1,'Visual standards differ between pages')
+  const css=await get([...styles][0])
+  for(const token of ['--ink:','--title:','--control:','.menu-test','#lab-demo','#privacy-choices','#book'])assert(css.includes(token),'Missing shared CSS '+token)
+  console.log('Verified one stylesheet, Kaizen, section directory, crawler links and the complete reference graph')
   // Everything above was read over several requests. Ask again which release is served.
   // A release replaced and then restored between the two reads still goes unnoticed.
   const after = JSON.parse(await get('/release.json'))

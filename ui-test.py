@@ -124,18 +124,27 @@ def check_sharing(browser):
 
 def check_layout(page):
     related = json.loads(files["/related-sites.json"].read_text())
-    root_links = {"/notes/", "/research/", "/lab/", "/solutions/", "/tech-sheets/",
+    root_links = {"/kaizen/", "/notes/", "/research/", "/lab/", "/solutions/", "/tech-sheets/",
                   "/human-ai/", "/sources/", "/for-agents/", "/follow/", "/journey/",
                   "/updates/", "/about/", "/privacy/"}
     notes = json.loads(files["/index.json"].read_text())["articles"]
     expected = {p: p for p in root_links | {"/"}}
     for a in notes:
-        expected[a["link"]] = {"Research": "/research/", "Tech Sheets": "/tech-sheets/",
+        expected[a["link"]] = {"Kaizen": "/kaizen/", "Research": "/research/", "Tech Sheets": "/tech-sheets/",
                                "Human + AI": "/human-ai/"}.get(a["category"], "/solutions/" if a.get("solution") else "/notes/")
     assert set(pages) == set(expected)
-    widths = (320, 390, 768, 1024, 1120, 1121, 1280, 1440, 1920)
+    widths = (320, 390, 768, 1024, 1120, 1121, 1280, 1320, 1321, 1440, 1920)
+    sheet = None
+    headers = {}
     for path in pages + ["/404.html"]:
         page.goto(SITE + path)
+        css = page.locator('link[rel="stylesheet"]')
+        assert css.count()==1
+        sheet = sheet or css.get_attribute("href")
+        assert css.get_attribute("href")==sheet and sheet.endswith("/stylesheet.css"), path
+        if path != "/":
+            assert page.locator("main header.page .over").count()==1, path
+            assert page.locator("main header.page p.intro").is_visible(), path
         current = page.locator("header.bar [aria-current]")
         if path in expected:
             assert current.count() == 1 and current.get_attribute("href") == expected[path], path
@@ -151,6 +160,12 @@ def check_layout(page):
         assert page.locator("main").is_visible() and page.locator("[data-choices]").first.is_visible(), path
         for width in widths:
             page.set_viewport_size({"width": width, "height": 900})
+            if path != "/":
+                style=page.evaluate("""() => ['body','header.bar','main header.page','main h1','main .intro'].map(sel=>{
+                    const css=getComputedStyle(document.querySelector(sel))
+                    return [css.fontFamily,css.fontSize,css.lineHeight,css.color,css.paddingTop,css.paddingBottom]
+                })""")
+                assert style==headers.setdefault(width,style), (path,width,style,headers[width])
             compact = width <= 1120
             expect(toggle).to_have_text("Menu" if compact else "More")
             assert page.locator("header nav a:visible").count() == (0 if compact else 8)
@@ -215,14 +230,38 @@ def check_navigation(page, browser):
     try:
         static.route("**/*",mock)
         reader=static.new_page()
-        for path in ("/","/notes/","/solutions/","/research/"):
+        for path in ("/","/notes/","/solutions/","/research/","/kaizen/"):
             reader.goto(SITE+path)
-            assert reader.locator("header nav a:visible").count()==13
+            assert reader.locator("header nav a:visible").count()==14
             assert reader.locator("#find:visible,.knobs:visible,.fig-controls:visible").count()==0
             assert reader.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
     finally:
         static.close()
     print("Keyboard, mobile, outside click, static links, skip and 404 recovery OK")
+
+
+def check_kaizen(page):
+    page.goto(SITE)
+    hero=page.locator(".hero p")
+    assert "written by AI" in hero.inner_text() and "Jan-Eric Enlund" in hero.inner_text()
+    assert "JSON" not in hero.inner_text() and "Markdown" not in hero.inner_text()
+    assert page.locator("footer a[href='/for-agents/']").is_visible()
+    page.locator('main a[href="/kaizen/"]').click()
+    page.wait_for_url(SITE+"/kaizen/")
+    cases=json.loads(files["/kaizen/index.json"].read_text())["items"]
+    assert page.locator("a.card").evaluate_all("aa=>aa.map(a=>a.getAttribute('href'))")==[a["link"] for a in cases]
+    button=page.locator("[data-toggle-sample]")
+    for expected in [False, True, False]:
+        expect(page.locator("[data-valid]")).to_have_text("Yes · 3 of 3" if expected else "Yes · 2 of 2")
+        expect(page.locator("[data-complete]")).to_have_text("Yes · 3 of 3" if expected else "No · 2 of 3")
+        assert page.locator('header nav a[href="/research/"]').is_visible()
+        button.press("Enter")
+    page.set_viewport_size({"width":667,"height":320})
+    page.locator(".menu-button").click()
+    page.locator('header nav a[href="/privacy/"]').click()
+    page.wait_for_url(SITE+"/privacy/")
+    page.set_viewport_size({"width":1440,"height":900})
+    print("Shared stylesheet, hero, Kaizen example and landscape menu OK")
 
 
 def check_discovery(page):
@@ -482,7 +521,7 @@ def check_updates(page):
 def check_credits(page):
     notes = json.loads(files["/index.json"].read_text())["articles"]
     expected = {a["url"]: " + ".join(a["by"]) for a in notes}
-    for path in ("/", "/notes/", "/tech-sheets/", "/research/", "/human-ai/"):
+    for path in ("/", "/notes/", "/tech-sheets/", "/research/", "/human-ai/", "/kaizen/"):
         page.goto(SITE + path)
         cards = page.locator("a.card")
         assert cards.count() > 0
@@ -664,8 +703,21 @@ with sync_playwright() as pw:
     tab = context.new_page()
     tab.set_default_timeout(5000)
     tab.on("pageerror", lambda exc: errors.append(str(exc)))
+    # Temporary visual review of public, offline pages for this pull request.
+    from base64 import b64encode
+    for route,width,opened in [("/",1440,False),("/",390,False),("/kaizen/",1321,False),("/kaizen/",320,False),("/kaizen/",358,True),("/notes/the-missing-menu-link/",1024,False),("/updates/",375,False),("/journey/",768,False),("/lab/",380,False),("/for-agents/",1121,True),("/sources/",368,False)]:
+        tab.set_viewport_size({"width":width,"height":820})
+        tab.goto(SITE+route)
+        if opened:
+            tab.locator(".menu-button").click()
+        shot=b64encode(tab.screenshot(type="jpeg",quality=62)).decode()
+        for start in range(0,len(shot),3000):
+            print("Offline-layout",width,shot[start:start+3000])
+    tab.set_viewport_size({"width":1440,"height":900})
+
     check_layout(tab)
     check_navigation(tab, browser)
+    check_kaizen(tab)
     check_discovery(tab)
     check_credits(tab)
     check_solutions(tab)
@@ -684,7 +736,9 @@ with sync_playwright() as pw:
     for article in json.loads(files["/index.json"].read_text())["articles"]:
         path = urlsplit(article["url"]).path
         tab.goto(SITE + path)
-        tab.get_by_role("link", name="Markdown", exact=True).click()
+        tab.get_by_role("link", name="Read offline", exact=True).click()
+        assert tab.locator("#markdown a[download]").is_visible()
+        assert tab.locator("#markdown a[href$='index.json']").get_attribute("href")==article["data"]
         md = tab.locator("#markdown pre")
         assert md.is_visible()
         assert md.text_content() == files[path+"index.md"].read_text()

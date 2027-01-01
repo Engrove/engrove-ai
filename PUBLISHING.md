@@ -25,6 +25,14 @@ Use category `Research` in a normal note. Keep the canonical URL under /notes/ a
 
 Before release, record the reusable result, its limits and a next development check in the private editorial record. Check the report card, byline, sources, all article formats, index and feeds. Never expose private provenance. Hold work that cannot be substantiated publicly.
 
+## Weekend maintenance and Kaizen
+
+At each weekend pass, check previous findings and the last deployed release. Test a route from a reader's question to an answer, and from the machine directory to the same evidence. Review an older claim, citation or example. Check navigation, small screens, keyboard use, content accuracy, speed, feeds and discoverability. Rotate the deeper review across neglected areas without a fixed order. Correct material errors visibly, repair broken features and reduce repeated work within the mandate. Coordinate with open work. Use the same review and release safeguards as an article. Keep maintenance independently verifiable even when a new story is held.
+
+For a reusable lesson use category `Kaizen` in one normal note at `/notes/<slug>/`. Explain the problem, baseline, change, observed result, counterexample, limits and a repeatable check. Include primary public evidence and a next test. Verify /kaizen/, /kaizen/index.json, the article in all formats and the existing feeds. Keep the public case separate from private follow-up.
+
+Use [STYLEGUIDE.md](STYLEGUIDE.md). Check descriptive titles, visible questions, useful internal links, canonical addresses, crawlable HTML, robots.txt, sitemap, structured data and all exports. Match /sections.json, /knowledge.json and /llms.txt against the release. Record evidence, impact, unresolved risks and the next check privately. Separate reachability from actual indexing, visits, citations and impact. Use only already authorised aggregate evidence when available. Keep bot controls, tracking settings and distribution restrictions intact.
+
 ## Section changes
 
 Check every section in the shared header and sitemap. Use one current destination per page, including articles that belong to multiple collections. Verify the compact menu with touch and keyboard, the expanded desktop navigation, the static fallback, the article indexes and the published exports. Keep links to individual articles stable. Check the real generated files with `node format-parity-check.mjs --dist` after the build.

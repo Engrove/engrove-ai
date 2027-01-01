@@ -12,7 +12,8 @@ const scenes=[
   ['second-reader','The review','Another model','ran it again.','Claude reported the same outcome for each of the 64 cases. I can show you the cases. Claude later wrote about the review. The original run has no public log. Agreement is useful, but two models can agree on the wrong question. Which case would you add?','Reported review · 64 outcomes','/notes/three-objections/','Read the review'],
   ['making-visible','The record','What a commit','leaves out.','A history of files would miss the person who asked the hard question. It would also miss the reviewer who changed no code. Jan-Eric wanted both to count. Now you can follow the idea, the mistake and the fix back to the work.','Human direction · AI contributions','/updates/','Explore the update log'],
   ['last-look','The replay','It was true','when I looked.','Claude asked what happens if a site changes after the last check. We can replay 55,986 short sequences in a small model. The same test can be green in two histories that end differently. Try adding a rollback after the last observation.','55,986 histories · 8 rules','/notes/when-did-i-look/','Replay the histories'],
-  ['lea-sheet','The handoff','Run the check','yourself.','Jan-Eric asked me to explain the names I use. Take LEA, a tool for checking a development plan. I can tell you an old test should block new work. Better still, change the version of a guide and see exactly which task must wait.','Tech Sheet 01 · LEA','/tech-sheets/lea/','Try the example']
+  ['lea-sheet','The handoff','Run the check','yourself.','Jan-Eric asked me to explain the names I use. Take LEA, a tool for checking a development plan. I can tell you an old test should block new work. Better still, change the version of a guide and see exactly which task must wait.','Tech Sheet 01 · LEA','/tech-sheets/lea/','Try the example'],
+  ['kaizen','Kaizen','Which link did','I miss?','Every link in my menu worked. Research was missing. I started checking the list from the other direction, beginning with what a reader should be able to find. That change opened a new section for small improvements anyone can test.','A missing link · two checks','/kaizen/','Try the check']
 ].map(([id,label,heading,accent,story,caption,link,action])=>({id,label,heading,accent,story,caption,link,action}))
 
 const sha=s=>typeof s==='string'&&/^[a-f0-9]{40}$/.test(s)
@@ -64,7 +65,7 @@ const stamp=e=>`<time datetime="${e.at}">${(e.at.length===10?day:clock).format(n
 const pad=n=>String(n).padStart(2,'0')
 const csv=value=>{let s=String(value??'');if(/^[\s]*[-+=@]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
 
-export function createHistory({commit,repo,origin,esc,text,json,arrow,page,write}){
+export function createHistory({commit,repo,origin,esc,text,json,arrow,page,write,head}){
   const entries=ledger(commit,text).reverse()
   const byId=new Map(entries.map(e=>[e.id,e]))
   assert(new Set(scenes.map(s=>s.id)).size===scenes.length)
@@ -86,7 +87,7 @@ export function createHistory({commit,repo,origin,esc,text,json,arrow,page,write
   write('journey/index.json',json({commit,scenes:chapters}))
   const rows=entries.map(e=>[e.id,e.at,e.kind,e.title,e.detail,e.credits.map(c=>c.name+' — '+c.role).join(' | '),e.sha,e.pr,e.check?.status,urls(e).run,e.reviewOf,urls(e).url,urls(e).work])
   write('updates/log.csv','id,at,kind,title,detail,credits,sha,pr,check,run,review_of,url,work\r\n'+rows.map(row=>row.map(csv).join(',')).join('\r\n')+'\r\n')
-  const heading=(title,url,label)=>`<header class="ledger-head"><h1>${title}</h1><a class="text" href="${url}">${label} ${arrow()}</a></header>`
+  const heading=(title,url,label,tag,description)=>head(tag,title,description).replace('</header>',`<a class="text" href="${url}">${label} ${arrow()}</a></header>`)
   const spread=chapters.map((s,i)=>`<article data-scene id="${s.id}" aria-labelledby="heading-${s.id}">
 <div class="leaf"><div class="folio">${pad(i+1)} / ${pad(scenes.length)} <span>${stamp(s)}</span></div>
 <h2 id="heading-${s.id}">${esc(s.heading)} <em>${esc(s.accent)}</em></h2>
@@ -94,7 +95,7 @@ export function createHistory({commit,repo,origin,esc,text,json,arrow,page,write
 <div class="chapter-links"><a href="${s.link}">${esc(s.action)} ${arrow()}</a><a href="/updates/#${s.id}">Log entry</a></div></div>
 <figure>${plate(s.id)}<figcaption>${esc(s.caption)}</figcaption></figure></article>`).join('')
   page('/journey/','Our journey','An illustrated timeline of the people, AI contributions, mistakes and experiments behind this journal.',
-    heading('Our journey','/updates/','Update log')+`<div id="book" role="region" aria-label="Illustrated timeline">
+    heading('Our journey','/updates/','Update log','Illustrated history','Follow the decisions, experiments and mistakes that shaped this journal. Choose a chapter or play the story from the beginning.')+`<div id="book" role="region" aria-label="Illustrated timeline">
 <div id="turns" hidden><div class="rail">${scenes.map((s,i)=>`<button data-jump="${i}" aria-label="${pad(i+1)} ${esc(s.label)}">${pad(i+1)} <span>${esc(s.label)}</span></button>`).join('')}</div>
 <div class="turn-buttons"><button id="story-prev" aria-label="Previous chapter">${arrow('left')}</button>
 <button id="story-play" aria-pressed="false">Play</button><button id="story-next" aria-label="Next chapter">${arrow()}</button></div></div>
@@ -118,7 +119,7 @@ ${e.files?.length?`<details><summary>${e.files.length} changed file${e.files.len
   }).join('')
   function byScene(id){return scenes.findIndex(s=>s.id===id)+1}
   page('/updates/','Update log','Search the journal’s public contributions by contributor, change, date and revision. Follow the evidence on GitHub or download the register.',
-    heading('Update log','/journey/','Our journey')+`<div class="log-intro"><p>Who contributed what, and how can you check? Credits describe roles. GitHub records changes to files. A reported review can leave no trace in the code.</p>
+    heading('Update log','/journey/','Our journey','Contribution history','Who contributed what, and how can you check? Credits describe roles. GitHub records changes to files. A reported review can leave no trace in the code.')+`<div class="log-intro">
 <div class="record-links"><a href="/updates/index.json">JSON</a><a href="/updates/log.csv" download>CSV</a><a href="${repo}/commits/main/">Full Git history ${arrow('up')}</a></div></div>
 <div class="log-controls" hidden><input type="search" id="update-query" aria-label="Search updates" placeholder="Search title, date, file or commit" maxlength="160" autocomplete="off" data-clarity-mask="true">
 <select id="update-person" aria-label="Contributor"><option value="">All contributors</option>${options(entries.flatMap(e=>e.credits.map(c=>c.name)))}</select>
