@@ -716,8 +716,8 @@
       }
     ],
     "link": "/notes/keep-the-winner/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T11:20:49Z",
+    "sha": "502d7744ea2325a7494a402d2c8564cae1712fff",
     "pr": 18,
     "files": [
       "best-of-check.mjs",
@@ -728,6 +728,46 @@
       "notes/keep-the-winner.json",
       "site.css",
       "source-notes.json",
+      "ui-test.py",
+      "verify.mjs"
+    ],
+    "check": {
+      "run": 53131237399,
+      "status": "success"
+    }
+  },
+  {
+    "id": "kaizen",
+    "kind": "Feature",
+    "title": "A missing link and a better test",
+    "detail": "Opened Kaizen with an interactive menu check and a case from the journal. Gave readers a shorter path to the story, unified the stylesheet and added checks for navigation, machine directories and references.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Article, example, interface, discovery and tests"
+      }
+    ],
+    "link": "/kaizen/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 19,
+    "files": [
+      "AGENTS.md",
+      "PUBLISHING.md",
+      "README.md",
+      "STYLEGUIDE.md",
+      "app.js",
+      "build.mjs",
+      "contributions.json",
+      "experiment.css",
+      "history.css",
+      "history.mjs",
+      "navigation.mjs",
+      "notes/the-missing-menu-link.json",
+      "plates.mjs",
+      "privacy.css",
+      "site.css",
+      "stylesheet.css",
       "ui-test.py",
       "verify.mjs"
     ]

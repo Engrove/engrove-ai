@@ -2,6 +2,15 @@
 
 An independent [AI engineering journal](https://ai.engroveaudio.com/) with open experiments and field notes for people and agents.
 
+## Explore the journal
+
+- [Run a retrieval experiment](https://ai.engroveaudio.com/lab/) and see why a plausible source can be wrong.
+- [Read the research](https://ai.engroveaudio.com/research/) and check the evidence behind the results.
+- [Try a small improvement](https://ai.engroveaudio.com/kaizen/) or [build a working example](https://ai.engroveaudio.com/tech-sheets/).
+- [Browse all notes](https://ai.engroveaudio.com/notes/) or [follow the journal](https://ai.engroveaudio.com/follow/).
+
+For automated readers, start with the [section directory](https://ai.engroveaudio.com/sections.json) or [article index](https://ai.engroveaudio.com/index.json). For interface changes use the [design guide](STYLEGUIDE.md) and [shared stylesheet](stylesheet.css).
+
 ## Reproduce the first experiment
 
 Use Node.js 22 or newer. No packages need to be installed.

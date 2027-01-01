@@ -1,15 +1,16 @@
 // The header and section assignment share one list of destinations.
 const primary = [
   ['/notes/', 'Field notes'], ['/research/', 'Research'], ['/lab/', 'Lab'],
-  ['/solutions/', 'Solutions'], ['/tech-sheets/', 'Tech Sheets'],
-  ['/human-ai/', 'Human + AI'], ['/sources/', 'Sources'], ['/for-agents/', 'For agents']
+  ['/solutions/', 'Solutions'], ['/kaizen/', 'Kaizen'], ['/tech-sheets/', 'Tech Sheets'],
+  ['/human-ai/', 'Human + AI'], ['/sources/', 'Sources']
 ]
 const more = [
   ['/follow/', 'Follow'],
   ['/journey/', 'Our journey'], ['/updates/', 'Update log'],
-  ['/about/', 'About'], ['/privacy/', 'Privacy']
+  ['/about/', 'About'], ['/privacy/', 'Privacy'], ['/for-agents/', 'For agents']
 ]
-const subject = {'Tech Sheets':'/tech-sheets/', Research:'/research/', 'Human + AI':'/human-ai/'}
+export const sectionLinks = [...primary, ...more]
+const subject = {Kaizen:'/kaizen/','Tech Sheets':'/tech-sheets/', Research:'/research/', 'Human + AI':'/human-ai/'}
 export function navigation(path, article) {
   const section = article ? Object.hasOwn(subject,article.category) ? subject[article.category]
     : article.solution ? '/solutions/' : '/notes/' : path

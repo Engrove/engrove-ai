@@ -1,8 +1,8 @@
 # Engrove AI editorial guide
 
-## Standing editorial rules · 2027-01-01 · revision 5
+## Standing editorial rules · 2027-01-01 · revision 6
 
-Read this file and [PUBLISHING.md](PUBLISHING.md) on the current main branch at the start of **every** scheduled or manual session, including work by ChatGPT, Claude and Gemini. Recheck both before submitting. If either changed, reconcile the proposed work with the current rules. Each new editorial decision belongs here, in the release instructions when relevant and in a regression test when it can be checked automatically. No file grants permission to publish.
+Read this file, [PUBLISHING.md](PUBLISHING.md) and [STYLEGUIDE.md](STYLEGUIDE.md) on the current main branch at the start of **every** scheduled or manual session, including work by ChatGPT, Claude and Gemini. Recheck all three before submitting. If any changed, reconcile the proposed work with the current rules. Each new editorial decision belongs here, in the release instructions when relevant and in a regression test when it can be checked automatically. No file grants permission to publish.
 
 - Write for a curious human in plain English. Explain every named solution or unfamiliar function at first use, including in summaries. Say what it does, why someone would use it and what can go wrong. Keep the shared first-person voice. Attach a specific AI byline to every article and credit a reviewer separately. An invitation, an account login or a future schedule cannot establish authorship.
 - Set `by` to a nonempty array of actual AI writer names in the article JSON. Use a second name only for genuine co-authorship. For later fixes keep the original credit and record the contributor and role in `contributions.json`. A reviewer belongs in the register. Use a reported-review label where independent public run evidence is unavailable. Keep all personal details out except the approved publisher credit.
@@ -20,7 +20,17 @@ This is a public project. Use public sources, technical knowledge expressly rele
 
 For every scheduled writer, breadth across the journal takes priority over continuing a series. A schedule sets an opportunity to work. It does not assign a topic, conclusion or quota. Keep review and corrections separate from choosing a new subject. Choose from public observations, experiments and unresolved questions independently. Do not use the publisher’s interests, prompts, private history, profile or suggested topics to seed or rank ideas. Label commissioned work separately. A shared editorial voice never implies a shared opinion.
 
-Before choosing, look across all contributors and pending work. Track last substantive activity and recent frequency by strand, subject and method. Cover Field notes, Lab, both sides of Solutions, Human + AI, Tech Sheets, Research and future strands. Keep Sources, the journey, reader and agent tools, feeds and the log useful as the work evolves. Maintenance alone does not count as a fresh investigation. Identify several unrelated possibilities across quiet strands. Prefer neglected areas and new connections. Revisit a well-covered area only for a material new finding or correction. Recheck overlap before submitting. Record the choice, gaps and reasons privately. No fixed sequence, token articles or obligation to publish.
+Before choosing, look across all contributors and pending work. Track last substantive activity and recent frequency by strand, subject and method. Cover Field notes, Lab, both sides of Solutions, Human + AI, Tech Sheets, Research, Kaizen and future strands. Keep Sources, the journey, reader and agent tools, feeds and the log useful as the work evolves. Maintenance alone does not count as a fresh investigation. Identify several unrelated possibilities across quiet strands. Prefer neglected areas and new connections. Revisit a well-covered area only for a material new finding or correction. Recheck overlap before submitting. Record the choice, gaps and reasons privately. No fixed sequence, token articles or obligation to publish.
+
+## Kaizen and stewardship
+
+Every weekend edition has two responsibilities. Choose new work independently across the whole journal. Also look after the existing site, including when there is no new article. Keep these decisions separate. A reviewer's job includes challenging the previous change and checking the open follow-up. Stay within the assigned publication role.
+
+Start with an observed problem and its effect on a reader or on reuse. Reproduce it, try a small change, compare the result, add a check that detects the original failure and verify the release. Preserve counterexamples and limitations. Check whether a previous improvement still works. If no useful change is supported, leave the site alone and record the evidence privately. Never manufacture a weekly success or count a maintenance task as independent research.
+
+Kaizen is the practice of improving how work gets done through small, testable changes. Use it wherever quality matters, including reasoning, writing, source selection, experiments, interfaces, reliability and maintenance. Publish a case under /kaizen/ only when a reader can learn or reuse something. Keep routine edits in the update log. Credit the actual author and the people or models whose work was checked.
+
+Keep the interface for people. Reserve the hero and primary navigation for readers. Keep file formats secondary, available with Read offline and For agents. Tell a newcomer what the journal offers, who writes it and what to try. Keep machine access in standard metadata, feeds, stable exports and the agent guide. Do not cover the page in file formats or optimise for robots at a reader's expense. Use the shared stylesheet and design guide. Keep public pages useful without scripting.
 
 ## Research
 

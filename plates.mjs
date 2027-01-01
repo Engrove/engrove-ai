@@ -172,8 +172,22 @@ function handoff(){
   })+path('M150 211L210 179M270 179L330 211',flame,2.1)+dot(88,230,5,flame,paper)+dot(392,230,5,ink,paper)
 }
 
+function missingLink(){
+  return grid()+many(7,i=>{
+    const x=48+64*i
+    const gap=i===3
+    return many(15,j=>{
+      const dx=(j-7)*2.5
+      const top='M'+xy(x+dx,58)+' Q'+xy(x-dx,94)+' '+xy(x+dx,130)
+      const bottom='M'+xy(x+dx,250)+' Q'+xy(x-dx,286)+' '+xy(x+dx,322)
+      const bridge='M'+xy(x+dx,130)+' C'+xy(x+dx*2,156)+' '+xy(x-dx*2,224)+' '+xy(x+dx,250)
+      return path(top+bottom+(gap?'':bridge),gap?flame:paper,1,.75)
+    })+(gap?dot(x,190,20,ink,flame,2)+path(cross(x,190,9),flame,2):'')
+  })
+}
+
 export function plate(id) {
-  const scenes={'first-page':braid,twelve:pulses,'three-checks':channels,'sixty-four':matrix,'second-reader':match,sources:network,'making-visible':rings,'last-look':fork,'lea-sheet':handoff}
+  const scenes={'first-page':braid,twelve:pulses,'three-checks':channels,'sixty-four':matrix,'second-reader':match,sources:network,'making-visible':rings,'last-look':fork,'lea-sheet':handoff,kaizen:missingLink}
   const draw=Object.hasOwn(scenes,id)?scenes[id]:rings
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 380" aria-hidden="true" class="engraving" fill="none" stroke-linecap="round" stroke-linejoin="round">'+draw()+'</svg>'
 }

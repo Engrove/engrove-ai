@@ -1,11 +1,6 @@
 #lab-demo {
-  --ink: #171917;
-  --line: #d3d4cb;
-  --muted: #585b53;
-  --accent: #ff5624;
-  --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   container-type: inline-size;
-  background: #f7f7f2;
+  background: var(--bg);
   color: var(--ink);
   text-align: left;
   border: 1px solid var(--ink);
@@ -29,27 +24,29 @@
   text-transform: uppercase;
   letter-spacing: .06em;
 }
-#lab-demo .ex-controls {color: var(--muted)}
+#lab-demo .ex-controls {color: var(--quiet)}
 #lab-demo .ex-tabs {display: flex; margin-top: 7px}
 #lab-demo :is(button,select) {
   cursor: pointer;
-  height: 42px;
+  height: var(--control);
   border: 1px solid var(--ink);
   background: transparent;
   color: var(--ink);
-  border-radius: 0;
+  border-radius: var(--radius);
   font: 500 13px/1 var(--mono);
   padding: 0 10px;
   text-transform: none;
   letter-spacing: normal;
 }
+#lab-demo button:first-child {border-radius:var(--radius) 0 0 var(--radius)}
+#lab-demo button:last-child {border-radius:0 var(--radius) var(--radius) 0}
 #lab-demo select {display: block; width: 100%; margin-top: 7px}
 #lab-demo button {flex: 1; white-space: nowrap}
 #lab-demo button + button {margin-left: -1px}
 #lab-demo button:hover {background: #e6e7dc}
 #lab-demo button[aria-pressed=true] {background: var(--ink); color: #fff}
 #lab-demo button[aria-pressed=true] span {color: #ff906e}
-#lab-demo :is(select,button):focus-visible {outline: 2px solid var(--accent); outline-offset: 3px; z-index: 1}
+#lab-demo :is(select,button):focus-visible {outline: 2px solid var(--focus); outline-offset: 3px; z-index: 1}
 #lab-demo .ex-result {background: #fff}
 #lab-demo .ex-result strong {
   display: block;
@@ -69,21 +66,21 @@
   border-bottom: 1px solid var(--line);
   font: 12px/1.45 var(--mono);
 }
-#lab-demo .ex-row div:first-child {font: 14px/1.45 system-ui, sans-serif}
+#lab-demo .ex-row div:first-child {font: 14px/1.45 var(--sans)}
 #lab-demo .ex-row b {font: 600 12px var(--mono); margin-right: 6px}
 #lab-demo .ex-row > :nth-child(3) {text-align: center}
 #lab-demo .ex-row > :last-child {text-align: right}
-#lab-demo .ex-row.ex-head {font-size: 11px; color: var(--muted)}
-#lab-demo .ex-picked {background: #ffe5d9; box-shadow: inset 4px 0 var(--accent)}
+#lab-demo .ex-row.ex-head {font-size: 11px; color: var(--quiet)}
+#lab-demo .ex-picked {background: #ffe5d9; box-shadow: inset 4px 0 var(--hot)}
 #lab-demo .ex-picked > :last-child {font-weight: 700}
-#lab-demo .ex-note {padding: 16px 24px; color: var(--muted); font-size: 13px; line-height: 1.55}
+#lab-demo .ex-note {padding: 16px 24px; color: var(--quiet); font-size: 13px; line-height: 1.55}
 @container (max-width: 700px) {
   #lab-demo :is(.ex-controls,.ex-result) {grid-template-columns: 1fr; gap: 16px}
   #lab-demo :is(.ex-row,.ex-controls,.ex-result,.ex-note) {padding: 15px}
   #lab-demo .ex-row {grid-template-columns: 1fr auto; gap: 5px 10px}
   #lab-demo .ex-row.ex-head {display: none}
   #lab-demo .ex-row > :first-child {grid-column: 1 / -1}
-  #lab-demo .ex-row > :nth-child(2) {grid-column: 1 / -1; color: var(--muted)}
+  #lab-demo .ex-row > :nth-child(2) {grid-column: 1 / -1; color: var(--quiet)}
   #lab-demo .ex-row > :nth-child(3) {text-align: left}
   #lab-demo .ex-row > :nth-child(3)::after {content: " hits"}
 }
