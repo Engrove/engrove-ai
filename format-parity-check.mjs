@@ -117,6 +117,18 @@ console.log('Verified 5 synthetic format-parity checks (including 4 counterexamp
 if (process.argv.includes('--dist')) {
   const audit = auditDist('dist', 'notes')
   assert.equal(audit.mismatches, 0, `Expected 0 mismatches, found ${audit.mismatches}`)
+  for (const { slug, fields, solution } of audit.reports) {
+    for (const name of ['title', 'summary', 'date', 'category', 'sections', 'references', 'canonicalUrl', 'revision', 'updated']) {
+      for (const [format, grade] of Object.entries(fields[name])) {
+        if (name === 'updated' && grade === 'not_applicable') continue
+        assert.equal(grade, 'preserved', `${slug}: ${format} ${name} was ${grade}`)
+      }
+    }
+    if (solution) {
+      assert.equal(fields.solution.html, 'preserved', slug)
+      assert.equal(fields.solution.json, 'preserved', slug)
+    }
+  }
   const solutionNotes = audit.reports.filter(r => r.solution !== null)
   assert(solutionNotes.length > 0, 'Expected at least one Solutions note')
   for (const r of solutionNotes) {

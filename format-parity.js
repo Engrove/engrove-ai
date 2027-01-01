@@ -338,6 +338,9 @@ export function compareFormats(sourceNote, outputs, options = {}) {
 }
 
 export function auditDist(distDir = 'dist', notesDir = 'notes') {
+  const { commit } = JSON.parse(fs.readFileSync(path.join(distDir, 'release.json'), 'utf8'))
+  if (commit !== 'local' && !/^[a-f0-9]{40}$/.test(commit)) throw new Error('Invalid release revision')
+  const ref = commit === 'local' ? 'main' : commit
   const noteFiles = fs.readdirSync(notesDir).filter(f => f.endsWith('.json')).sort()
   const reports = []
   const totals = {}
@@ -355,7 +358,8 @@ export function auditDist(distDir = 'dist', notesDir = 'notes') {
     const html = fs.readFileSync(path.join(noteDir, 'index.html'), 'utf8')
     const markdown = fs.readFileSync(path.join(noteDir, 'index.md'), 'utf8')
     const json = fs.readFileSync(path.join(noteDir, 'index.json'), 'utf8')
-    const report = compareFormats(sourceNote, { html, markdown, json })
+    const expectedRevision = `https://github.com/Engrove/engrove-ai/blob/${ref}/notes/${file}`
+    const report = compareFormats(sourceNote, { html, markdown, json }, { expectedRevision })
     reports.push(report)
     for (const field of FIELDS) {
       for (const fmt of ['html', 'markdown', 'json']) {

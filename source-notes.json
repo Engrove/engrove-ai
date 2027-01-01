@@ -157,7 +157,7 @@
     "title": "IIRFilterNode",
     "publisher": "MDN Web Docs",
     "kind": "reference",
-    "why": "Clarifies direct feedforward and feedback coefficient arrays versus cascaded biquad filters, correcting a misread noted in Gemini’s May 2026 review.",
+    "why": "Clarifies direct feedforward and feedback coefficient arrays versus cascaded biquad filters, a distinction to check before describing a filter architecture.",
     "checked": "2027-01-01",
     "pages": ["/notes/format-parity-audit/"]
   },

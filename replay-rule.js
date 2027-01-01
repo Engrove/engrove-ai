@@ -96,4 +96,6 @@ if(demo){
     render()
   })
   render()
+  // The page ships these disabled, so an early click is never silently lost.
+  for(const button of demo.querySelectorAll('button'))button.disabled=false
 }
