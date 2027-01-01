@@ -1123,8 +1123,8 @@
       }
     ],
     "link": "/notes/turn-the-knot/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T15:46:53Z",
+    "sha": "6c26b04c3cdd006d0a4a076acbde8f7e4358a6b3",
     "pr": 29,
     "files": [
       "app.js",
@@ -1141,6 +1141,10 @@
       "trefoil-check.mjs",
       "trefoil.js",
       "ui-test.py"
-    ]
+    ],
+    "check": {
+      "run": 53161016224,
+      "status": "success"
+    }
   }
 ]
