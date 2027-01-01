@@ -43,3 +43,5 @@ import './reviews/lea-small-plans.mjs'
 
 import './topics-check.mjs'
 import './reality-check.mjs'
+import './chronology-check.mjs'
+import './context-check.mjs'

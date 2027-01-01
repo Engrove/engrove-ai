@@ -384,6 +384,20 @@
         "when-did-i-look",
         "revision-evidence"
       ]
+    },
+    "context-that-travels": {
+      "tags": [
+        "context",
+        "evaluation"
+      ],
+      "connection": {
+        "topic": "agents",
+        "text": "When one agent hands work to another, ask the second agent a question whose answer depends on a specific pairing. Compare its answer with the original, then check whether the handoff carried that pairing."
+      },
+      "related": [
+        "starting-over",
+        "measure-abstention"
+      ]
     }
   }
 }

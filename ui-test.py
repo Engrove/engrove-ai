@@ -96,6 +96,20 @@ def check_sharing(browser):
     page.set_default_timeout(5000)
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     articles = json.loads(files["/index.json"].read_text())["articles"]
+    page.goto(SITE + "/follow/")
+    for i, feed in enumerate(["feed", "engineering", "human-ai"]):
+        block = page.locator(".follow-block").nth(i)
+        address = SITE + "/" + feed + ".xml"
+        assert block.locator("code").inner_text() == address
+        button = block.get_by_role("button", name=re.compile("Copy .* RSS address"))
+        button.click()
+        expect(block.locator("[role=status]")).to_have_text("RSS address copied")
+        assert page.evaluate("linkTest.copies.at(-1)") == address
+    page.evaluate("linkTest.deny = true")
+    page.locator(".copy-feed button").first.click()
+    expect(page.locator(".copy-feed [role=status]").first).to_contain_text("manually")
+    assert page.evaluate("window.getSelection().toString()") == SITE + "/feed.xml"
+    print("All three RSS addresses copy and support manual selection")
     for article in articles:
         url = article["url"]
         page.goto(url + "?from=offline-fixture#private-fragment")
@@ -241,6 +255,8 @@ def check_navigation(page, browser):
         for path in ("/","/notes/","/solutions/","/research/","/kaizen/","/topics/","/tech-sheets/lea/"):
             reader.goto(SITE+path)
             assert reader.locator("header nav a:visible").count()==15
+            if path=="/":
+                assert reader.locator(".latest a.card:visible").count()==4
             assert reader.locator("#find:visible,.knobs:visible,.fig-controls:visible").count()==0
             assert reader.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
     finally:
@@ -274,6 +290,37 @@ def check_kaizen(page):
     page.set_viewport_size({"width":1440,"height":900})
     print("Shared stylesheet, hero, Kaizen example and landscape menu OK")
 
+
+
+def check_front_page(page):
+    notes = json.loads(files["/index.json"].read_text())["articles"]
+    links = [a["link"] for a in notes]
+    page.goto(SITE)
+    stories = page.locator(".latest a.card")
+    hrefs = "els=>els.map(e=>e.getAttribute('href'))"
+    assert stories.evaluate_all(hrefs) == links[:4]
+    assert stories.locator("time").evaluate_all("els=>els.map(e=>e.dateTime)") == [a["journalAt"] for a in notes[:4]]
+    for width,height in [(320,640),(360,740),(390,844),(412,915),(768,1024),(1440,900)]:
+        page.set_viewport_size({"width":width,"height":height})
+        headline = stories.first.locator("h3").bounding_box()
+        print("Latest headline", width, round(headline["y"]), round(headline["y"]+headline["height"]))
+        assert headline["y"] < height and headline["y"]+headline["height"] <= height, (width,headline)
+        assert page.locator(".hero h1").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+        assert page.locator(".latest").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+    page.locator(".hero a.btn").click()
+    page.wait_for_url(notes[0]["url"])
+    page.goto(SITE)
+    page.locator(".latest .section-head a").click()
+    page.wait_for_url(SITE+"/notes/")
+    cards = page.locator(".card:visible")
+    assert cards.evaluate_all(hrefs) == links
+    page.locator("#sort-notes").select_option("old")
+    assert cards.evaluate_all(hrefs) == links[::-1]
+    page.locator("#topic").select_option(label="Research")
+    assert cards.evaluate_all(hrefs) == [a["link"] for a in reversed(notes) if a["category"]=="Research"]
+    page.locator("#reset-notes").click()
+    assert cards.evaluate_all(hrefs) == links
+    print("Front page, same-day order, archive direction, category and reset OK")
 
 def check_discovery(page):
     page.goto(SITE)
@@ -793,6 +840,7 @@ with sync_playwright() as pw:
     check_layout(tab)
     check_navigation(tab, browser)
     check_kaizen(tab)
+    check_front_page(tab)
     check_discovery(tab)
     check_topics(tab)
     check_credits(tab)

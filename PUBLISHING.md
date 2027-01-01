@@ -97,3 +97,9 @@ With Node 22, run `node verify.mjs --pages <full-main-commit-sha> [slug]` to che
 ## Update and deployment clocks
 
 The homepage links to the first entry in the public register. Its time uses Europe/Helsinki. Check that release.json carries the same updateUrl and updatedAt as the register. A source change, a rebuild and a successful deployment are separate events. The static release file leaves deployedAt null until the hosting provider confirms completion for this specific deployment. Never substitute Git time, build time or a visitor's clock.
+
+## First publication
+
+Include the exact path of every new article in the files array of its contribution record. Add the record with the actual PR number before the final build. Preserve the chronological order of the register. Article lists sort by the original editorial date and then by first recorded appearance, newest first. Articles in one batch share a time and use an alphabetical title tie-break. An edit never promotes an older article. Keep its original date and identity.
+
+The index field journalAt records the first journal revision in UTC when it falls on the article’s Helsinki date. Day-only draft records keep day precision. Feeds use the same release times and retain the existing midnight convention when only the day is known. The log still tracks maintenance separately. Verify the newest headline on mobile, the archive in both directions and the RSS copy action alongside all nine feeds.
