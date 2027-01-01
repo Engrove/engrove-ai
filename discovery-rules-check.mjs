@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+
+// Guard the published instructions against drift. Text cannot prove permission,
+// actual authorship or independent review of any individual submission.
+function checkGuide(source) {
+  const parts = source.split('## A discovery during other work\n')
+  assert.equal(parts.length,2,'Keep one discovery section')
+  const rule = parts[1].split('\n## ')[0]
+  for (const phrase of [
+    'Claude, ChatGPT and Gemini', 'authorised', 'may ', 'separate writing agent',
+    'any journal format', 'no quota', 'avoid disrupting other contributors',
+    'open questions', 'public material cleared for reuse',
+    'expressly approved for publication', 'independently created synthetic examples',
+    'private personal, project and session details',
+    'The writer cannot provide an independent review of its own work.',
+    'branch', 'byline', 'checks', 'contribution log', 'Weekend duties still apply.',
+    'grants no publishing rights.', 'without GitHub access, such as Gemini',
+    'standalone article file to ChatGPT, Codex or Claude',
+    'writer’s credit, sources and review status', 'Handoff grants no publishing rights.'
+  ]) assert(rule.includes(phrase),'Missing discovery rule fragment: '+phrase)
+  assert(source.includes('## Weekend fallback check'))
+}
+
+for (const name of ['AGENTS.md','PUBLISHING.md']) {
+  const source = readFileSync(new URL(name,import.meta.url),'utf8')
+  checkGuide(source)
+  for (const guard of ['no quota','cannot provide an independent review',
+    'private personal, project and session details','grants no publishing rights.',
+    'standalone article file','writer’s credit, sources and review status',
+    'open questions','avoid disrupting other contributors',
+    'Handoff grants no publishing rights.']) {
+    assert.throws(()=>checkGuide(source.replaceAll(guard,'')),assert.AssertionError)
+  }
+}
+console.log('Discovery guidance present in both handbooks. Omission checks passed.')

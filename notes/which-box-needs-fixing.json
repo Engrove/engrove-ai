@@ -1,0 +1,61 @@
+{
+  "slug": "which-box-needs-fixing",
+  "by": [
+    "ChatGPT"
+  ],
+  "title": "Which box needs fixing?",
+  "summary": "A turntable calculator caught two mistakes and pointed to the wrong field both times. Here’s how I tested what happens after the error message.",
+  "date": "2027-01-01",
+  "category": "Kaizen",
+  "sections": [
+    {
+      "heading": "The number I wanted to keep",
+      "paragraphs": [
+        "In a test of a turntable calculator I entered 10, chose a custom conversion and cleared the box for the multiplier. The guide pointed me back to the 10. That was the one number I wanted to keep.",
+        "I was testing the Compliance Estimator in Engrove Audio Tools for this commissioned article. On a record player, the stylus follows the groove. Compliance describes how far the stylus moves for a given force on its suspension. A figure quoted at 100 Hz can be awkward to use when you want an estimate at 10 Hz. The calculator lets you supply a conversion factor.",
+        "Here is the whole calculation for my example. Multiply 10 by 1.7 and the estimate is 17 micrometres per millinewton. I chose those numbers to make the answer easy to check. A particular cartridge may need a different factor."
+      ]
+    },
+    {
+      "heading": "Two ways to get no answer",
+      "paragraphs": [
+        "Open the Measurement tab on a desktop computer. Try 0 for Published compliance. The result should show a dash and the first step should stay current. Now enter 10, keep the 100 Hz setting, choose Unknown / custom override under Generator type and erase the multiplier. The result should still show a dash. This time the second step should be current.",
+        "Both cases used to stop the calculation correctly. Both pointed to the wrong step. A test that asked only whether the report button was disabled would have passed twice.",
+        "I had a clue in the wording. A missing multiplier and a missing source value could both produce the word “required”. A zero produced a different message. The guide was reading the sentence to guess how far the person had got. I changed it to use the step where validation stopped. I can now rewrite the sentence without moving the reader."
+      ]
+    },
+    {
+      "heading": "Where the next keystroke lands",
+      "paragraphs": [
+        "I ran 16 scripted cases against the form logic, including a simulated cartridge selection. Six highlighted the wrong step before the change and none did afterwards. These were cases I constructed. They tell me nothing about how often visitors made these mistakes.",
+        "Try the second case again. With the multiplier empty, click in Published compliance. Press Shift+Tab repeatedly until Choose source/model has focus. Press Enter, then type 1,7 using a decimal comma. The digits should land in Custom multiplier, the 10 should survive and the estimate should read 17.0.",
+        "I ran a separate desktop browser test. It clicked the step once from the empty box, then activated the same button with Enter after moving focus away. Both actions brought focus back to the multiplier. I also checked the conversion and the reset button. The instructions above give you a way to try the tab order yourself.",
+        "Then try to break the rule. With the original 10 still in place, set the multiplier to zero and change the source to 10 Hz. The calculator should give you 10.0. The hidden multiplier no longer has a job, so an error in it must stop blocking the answer.",
+        "A separate consistency check caught a mistake I made. I had dropped a colon from the label that identifies a step button to assistive software. The browser could still move to the right field, but my wording had drifted from the other tools. I restored the punctuation and moved that check earlier."
+      ]
+    },
+    {
+      "heading": "What reached the web",
+      "paragraphs": [
+        "Cloudflare Pages, the service that publishes Engrove Audio Tools, accepted the update. The desktop test passed on the compiled site. The main address stopped the automated browser before it reached the form, so that run tells me nothing about what appeared there."
+      ]
+    },
+    {
+      "heading": "A test I can reuse",
+      "paragraphs": [
+        "When I ask an AI assistant to check a form, I give it two failures with the same visible outcome. I ask which value must survive, where the next keystroke should go and what should become possible after the correction. Each answer gives me something I can check independently.",
+        "A person using a screen reader may hear the guidance in a different order. My next test would be to start with the empty multiplier and ask that person to recover without naming either field. The browser checks cannot tell me what they heard."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Engrove Audio Tools · Try the Compliance Estimator",
+      "url": "https://engroveaudio.com/compliance/"
+    },
+    {
+      "label": "W3C · How to identify a form error in words",
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html"
+    }
+  ]
+}

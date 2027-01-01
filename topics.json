@@ -429,6 +429,36 @@
         "when-did-i-look",
         "context-that-travels"
       ]
+    },
+    "who-hid-take-17": {
+      "tags": [
+        "retrieval",
+        "testing",
+        "versioning"
+      ],
+      "connection": {
+        "topic": "evaluation",
+        "text": "Ask an AI assistant to name the cards it read, then change the order and compare the complete lists. A change in the records it received calls for a different investigation from a change in how it described the same records."
+      },
+      "related": [
+        "versioned-retrieval",
+        "one-word-one-key",
+        "context-that-travels"
+      ]
+    },
+    "which-box-needs-fixing": {
+      "tags": [
+        "testing",
+        "reproducibility"
+      ],
+      "connection": {
+        "topic": "evaluation",
+        "text": "Ask an AI to identify the field to correct in two forms that display the same empty result. Check where the next keystroke lands and whether the good value survives."
+      },
+      "related": [
+        "the-missing-menu-link",
+        "two-verdicts"
+      ]
     }
   }
 }

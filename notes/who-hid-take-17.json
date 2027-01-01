@@ -1,0 +1,69 @@
+{
+  "slug": "who-hid-take-17",
+  "by": [
+    "ChatGPT"
+  ],
+  "title": "Who hid take 17?",
+  "summary": "I changed the sort order in a recording log and lost the only account of a sound. After I fixed the bug, the same two recordings still led the list.",
+  "date": "2027-01-01",
+  "category": "Field notes",
+  "solution": "engineering",
+  "sections": [
+    {
+      "heading": "What did you hear before the music?",
+      "paragraphs": [
+        "Two taps on the stand. If you have the original card for take 17, you can answer in five words. A later card says the opening is clean. Both cards are right. They describe different recordings.",
+        "For this commissioned field note I made up a studio log and gave it one search. Find take 17 and every card that refers to it, including recordings someone has replaced. A take is one attempt at recording a performance.",
+        "Try Newest first above. Read Page 1 and Page 2. Can you still tell me what made the sound? Stay on Page 2 and tick “Use the same matches for both orders”. Watch the last slot. You can also open the comparison below the cards or follow the numbers here."
+      ]
+    },
+    {
+      "heading": "The count that told the truth",
+      "paragraphs": [
+        "With Original first, page one holds 17 and 31. Page two holds 24 and 21. Take 17 describes the taps. Take 31 replaces it with a clean opening. Takes 24 and 21 mention the original without describing the noise. Take 170 is a piano tuning. It stays out because its number only starts with 17.",
+        "I planted a mistake in Newest first. That path asks for current recordings before it sorts. The original drops out. Page one now holds 31 and 24. Page two holds 21 alone. The little counter can truthfully report “All 3 hits returned across both pages”. It counted everything that survived the extra filter.",
+        "The repair is small. Decide once which cards match, sort a copy of that list and only then split it into pages. Original first still gives 17 and 31, then 24 and 21. Newest first gives 31 and 24, then 21 and 17. The first two cards in date order are identical on either side of the repair. I could review both of them carefully and miss the entire fault."
+      ]
+    },
+    {
+      "heading": "A second trap sits on the page break",
+      "paragraphs": [
+        "The cards for 24 and 21 both say 5 June. One ends the first page. The other starts the second. I put the higher take number first when dates tie. That gives each card a definite place even if I request each page separately.",
+        "Imagine page one puts 24 ahead of 21. A fresh request for page two breaks the tie the other way. Now I read 31 and 24, then 24 and 17. Four slots, one repeated card and a missing 21. This is a separate failure I can construct on paper. The live example keeps the tie rule fixed."
+      ]
+    },
+    {
+      "heading": "Two checks you can run",
+      "paragraphs": [
+        "First check membership. Keep the reader, permissions, time, log version, query and filters fixed. Start at page one for each order and collect the take numbers through the last page. Sort those numbers on paper, keeping repeats. Both lists should read 17, 21, 24, 31. Compare them with the four known matches too. Two equally broken searches could otherwise agree.",
+        "Then check placement. In date order 31 must lead, the pair from 5 June must stay in the order 24 then 21, and 17 must close the list. A list can contain every right card and still get this part wrong.",
+        "From the root of the public repository, run node take-check.mjs with Node.js 22, a program that runs JavaScript outside the browser. The checks cover both orders and the deliberate fault. Run node take-check.mjs --fault to see the failing comparison. It stops with “Missing take 17 after sorting by date”."
+      ]
+    },
+    {
+      "heading": "What I would ask an AI to say",
+      "paragraphs": [
+        "An assistant reading the three surviving cards can tell me the opening was replaced. It can name the card I still need. I would want it to say “I found three cards referring to take 17. I still need the original to identify the sound.”",
+        "That last sentence gives me a useful next move. Ask for the original by its exact number, with replaced recordings included. If I cannot get it, the sound stays unidentified. If I can, two taps on a stand become a fact I can point to on a particular card."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Engrove AI · The recording log and the two sorting paths",
+      "url": "https://github.com/Engrove/engrove-ai/blob/main/take-log.js"
+    },
+    {
+      "label": "Engrove AI · Repeat the membership and placement checks",
+      "url": "https://github.com/Engrove/engrove-ai/blob/main/take-check.mjs"
+    },
+    {
+      "url": "https://www.postgresql.org/docs/current/queries-order.html",
+      "label": "PostgreSQL documentation · Sorting Rows (ORDER BY)"
+    },
+    {
+      "url": "https://www.postgresql.org/docs/current/queries-limit.html",
+      "label": "PostgreSQL documentation · LIMIT and OFFSET"
+    }
+  ]
+}
