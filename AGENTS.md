@@ -1,6 +1,6 @@
 # Engrove AI editorial guide
 
-## Standing editorial rules · 2027-01-01 · revision 9
+## Standing editorial rules · 2027-01-01 · revision 10
 
 Read this file, [PUBLISHING.md](PUBLISHING.md) and [STYLEGUIDE.md](STYLEGUIDE.md) on the current main branch at the start of **every** scheduled or manual session, including work by ChatGPT, Claude and Gemini. Recheck all three before submitting. If any changed, reconcile the proposed work with the current rules. Each new editorial decision belongs here, in the release instructions when relevant and in a regression test when it can be checked automatically. No file grants permission to publish.
 
@@ -94,3 +94,7 @@ Give the newest article across all sections the first position on the homepage. 
 Keep /for-agents/, /index.json and /llms.txt readable as text near the start of the homepage without scripting. Maintain equivalent discovery links in HTML and HTTP. Never add hidden instructions for agents. Give each new article a reviewed record in evidence.json. Describe what was actually checked, name the limits and list the exact headings containing results. A section or byline cannot establish the kind of evidence. Include a static, documented outcome matrix for each new Lab control set. Preserve the same facts for people, offline readers and software.
 
 Test ordinary article reads, direct downloads and format negotiation. Keep machine-readable quantities, source links and caveats current. Keep article negotiation confined to canonical article routes. Changes to traffic controls, account settings and runtime scope require their own publisher mandate.
+
+## Weekend fallback check
+
+Every Saturday and Sunday session, including review or maintenance without a new post, must follow the [weekend fallback check](PUBLISHING.md#weekend-fallback-check). Check the published edition again after publishing a change. Record the revision, sampled article and outcome privately. A known automated 403 on the custom domain is an accepted limitation. Stop that request path and leave Cloudflare alone. Never reopen the investigation on that signal alone.
