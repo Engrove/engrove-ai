@@ -1106,5 +1106,37 @@
       "run": 53158325755,
       "status": "success"
     }
+  },
+  {
+    "id": "turn-the-knot",
+    "kind": "Feature",
+    "title": "Turn the trefoil and inspect a crossing",
+    "detail": "A commissioned field note animates the three home page drawings. Readers can stop the motion and change the order in which the strands are drawn. A geometry test checks the loop and the crossing.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Article, illustration, interactive geometry and tests"
+      }
+    ],
+    "link": "/notes/turn-the-knot/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 29,
+    "files": [
+      "app.js",
+      "build.mjs",
+      "check.mjs",
+      "contributions.json",
+      "evidence.json",
+      "hero.mjs",
+      "home.mjs",
+      "notes/turn-the-knot.json",
+      "site.css",
+      "source-notes.json",
+      "topics.json",
+      "trefoil-check.mjs",
+      "trefoil.js",
+      "ui-test.py"
+    ]
   }
 ]

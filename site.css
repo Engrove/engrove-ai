@@ -429,3 +429,19 @@ footer{padding:31px 0;margin-top:78px;border-top:1px solid var(--ink)}.panel+foo
 @media(max-width:680px){
   .agent-files>div,.agent-pages>a{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Keep the still image in the flow, with the live drawing directly over it. */
+.figbox canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.figbox img.moving{opacity:0}
+.fig a{text-decoration:underline}
+.fig-controls button[data-play]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fig-controls button[data-play]:hover{background:var(--deep)}
+.knot-demo{width:min(100%,520px);margin:38px auto 44px}
+.knot-tools{border-top:1px solid var(--line);margin-top:14px;padding-top:6px}
+.knot-tools label{min-height:44px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.knot-tools input{accent-color:var(--deep);margin:0;cursor:pointer}
+.knot-tools input[type=range]{flex:1;min-width:50px;height:36px}
+.knot-tools input[type=checkbox]{width:19px;height:19px}
+@media(max-width:500px){
+  .hero .fig-controls [data-step="-1"]{display:none}
+}

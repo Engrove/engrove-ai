@@ -50,20 +50,6 @@
   window.addEventListener('pageshow',()=>show(false))
 }
 
-const figure=document.querySelector('[data-figure]')
-if(figure){
-  let index=0
-  figure.querySelector('.fig-controls').hidden=false
-  const swap=step=>{
-    index=(index+step+3)%3
-    figure.querySelector('img').src='/figure-'+index+'.svg'
-    figure.querySelector('output').textContent='0'+(index+1)+' / 03'
-  }
-  for(const button of figure.querySelectorAll('button')){
-    button.disabled=false
-    button.addEventListener('click',()=>swap(Number(button.dataset.step)))
-  }
-}
 const query=document.querySelector('#find')
 if(query){
   const filter=document.querySelector('#topic')

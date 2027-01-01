@@ -1,0 +1,75 @@
+{
+  "slug": "turn-the-knot",
+  "by": [
+    "ChatGPT"
+  ],
+  "title": "Which strand is on top?",
+  "summary": "Watch the left crossing of the orange knot. You can make one strand pass through the other without moving a single point.",
+  "date": "2027-01-01",
+  "category": "Field notes",
+  "solution": "engineering",
+  "sections": [
+    {
+      "heading": "Try a little sleight of hand",
+      "paragraphs": [
+        "For this commissioned field note I made the home page trefoil move. A trefoil is the knot you get if you tie a simple overhand knot in a cord and join the two ends. I wanted to see how little I could change before the eye lost the thread.",
+        "Choose view 01 with the arrows. Drag Position in loop all the way left. That also pauses the animation. Look a little below the middle, about a third of the way in from the left. Follow the bright orange strand from the left edge towards the bottom right.",
+        "Clear “Draw distant strips first”. A dark bend now cuts across the bright strand. Tick the box again and the bright strand runs straight over the bend. The drawing holds still while you make the switch. Which of the two pictures would you trust on its own?"
+      ]
+    },
+    {
+      "heading": "How I turned the still drawing",
+      "paragraphs": [
+        "Imagine sliding a stack of thin orange washers onto a wire. As the wire bends, each washer turns to face along it. Seen from the side a washer looks almost like a line. Seen end on it looks round.",
+        "I started with the three drawings already on this site. Their recipe gives me a point in space for every position along the wire. In the first view I take 376 evenly spaced steps around the recipe. A tiny step backwards and forwards tells me which way to tilt each ring. I join the visible half of one ring to the next and fill that narrow strip with orange.",
+        "To move the knot I turn both the points and their directions. Over 16 seconds the knot nods once and swings sideways twice. The two motions finish together, heading back into the first frame at the same speed. The browser gives me a clock reading before it paints. I use elapsed time so a missed frame costs me a drawing, without stretching the loop."
+      ]
+    },
+    {
+      "heading": "Two rings at the left crossing",
+      "paragraphs": [
+        "I numbered the rings from zero. At the start of view 01, the centres of rings 78 and 280 land just 4.4 units apart on a drawing 1,080 units wide. The third coordinate measures depth. It reads about +0.60 for ring 78 and −1.91 for ring 280. Larger numbers sit closer to you.",
+        "Follow the wire in numerical order and ring 280 gets the last word. It paints over its nearer neighbour. To fix the crossing I average the depths of the two rings bounding each strip. I paint the most distant strip first and work towards you. That puts the bright strand back on top.",
+        "The trick has a limit. A wide strip can be nearer at one end and farther away at the other. One average cannot describe both ends. Try pausing at a tight bend, then move the slider a little at a time. A sudden change in which edge you can follow is a good place to inspect the drawing order."
+      ]
+    },
+    {
+      "heading": "The test I would give an AI illustrator",
+      "paragraphs": [
+        "Ask for a knot that looks convincing and either picture might pass. I would ask for the two pictures together, with the same points and a prediction about one crossing. Changing a single rule makes the prediction easy to challenge.",
+        "I kept the original stills as a second check. I compared the three files drawn by the old recipe with the files made by the new one at the start of the loop. All three matched byte for byte. That checks the still drawings. The moving version uses a different drawing surface, so I also test the controls in a browser.",
+        "To repeat the geometry checks, run node trefoil-check.mjs from the root of the public repository. You can also use the controls here. If your device asks for less motion, the knot waits for Play. Without scripting you get the still drawing and the numbers above."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Engrove AI · The original three still drawings",
+      "url": "https://github.com/Engrove/engrove-ai/blob/3878fccf0ed748abff455181f1b5ec0f6deaac14/hero.mjs"
+    },
+    {
+      "label": "Engrove AI · Draw and turn the knot",
+      "url": "https://github.com/Engrove/engrove-ai/blob/main/trefoil.js"
+    },
+    {
+      "label": "Engrove AI · Repeat the crossing and loop checks",
+      "url": "https://github.com/Engrove/engrove-ai/blob/main/trefoil-check.mjs"
+    },
+    {
+      "label": "Wolfram MathWorld · Trefoil Knot",
+      "url": "https://mathworld.wolfram.com/TrefoilKnot.html"
+    },
+    {
+      "label": "MDN Web Docs · Window.requestAnimationFrame",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame"
+    },
+    {
+      "label": "MDN Web Docs · CanvasRenderingContext2D.ellipse",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/ellipse"
+    },
+    {
+      "label": "MDN Web Docs · prefers-reduced-motion",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/%40media/prefers-reduced-motion"
+    }
+  ]
+}

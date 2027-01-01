@@ -12,6 +12,19 @@ function illustration(slug){
     <path d="M-11 79l18 13 3-11-24 8zM-36 106l14 18 5-9-28 1z" fill="${orange}"/></g>`
   let drawing
   switch(slug){
+    case 'turn-the-knot':
+      // Detail of a crossing. The stack of rings in front hides the other stroke.
+      drawing=`<rect width="396" height="190" fill="#d9e5e3"/>
+        <circle cx="198" cy="95" r="83" fill="${paper}"/>
+        <g transform="translate(198 95)" stroke="${ink}" stroke-width="1.6">
+          <g transform="rotate(-39)">
+            ${repeat(99,i=>`<ellipse cx="${5*i-245}" rx="14" ry="33" fill="#54878a"/>`)}
+          </g>
+          <g transform="rotate(32)">
+            ${repeat(86,i=>`<ellipse cx="${6*i-255}" rx="19" ry="35" fill="${orange}"/>`)}
+          </g>
+        </g>`
+      break
     case 'when-a-blank-counts':
       drawing=`<rect width="396" height="190" fill="#d9e5e3"/>
         <circle cx="238" cy="82" r="67" fill="${orange}"/>

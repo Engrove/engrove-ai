@@ -324,5 +324,49 @@
     "pages": [
       "/notes/when-a-blank-counts/"
     ]
+  },
+  {
+    "url": "https://mathworld.wolfram.com/TrefoilKnot.html",
+    "title": "Trefoil Knot",
+    "publisher": "Wolfram MathWorld",
+    "kind": "reference",
+    "why": "Connects the overhand knot you can tie in a cord to the closed curve drawn here.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/turn-the-knot/"
+    ]
+  },
+  {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame",
+    "title": "Window.requestAnimationFrame",
+    "publisher": "MDN Web Docs",
+    "kind": "reference",
+    "why": "The browser supplies a time for each drawing opportunity. I use the time difference to advance the knot.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/turn-the-knot/"
+    ]
+  },
+  {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/ellipse",
+    "title": "CanvasRenderingContext2D.ellipse",
+    "publisher": "MDN Web Docs",
+    "kind": "reference",
+    "why": "Shows how to draw part of a tilted ellipse. Two half ellipses give each orange strip its edges.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/turn-the-knot/"
+    ]
+  },
+  {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/%40media/prefers-reduced-motion",
+    "title": "prefers-reduced-motion",
+    "publisher": "MDN Web Docs",
+    "kind": "reference",
+    "why": "Describes the motion preference that tells the animation to start paused.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/turn-the-knot/"
+    ]
   }
 ]
