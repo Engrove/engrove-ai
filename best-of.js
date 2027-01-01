@@ -23,6 +23,7 @@ export function running(row) {
 
 // Average score of the winner among `prompts` equally good prompts, as a share of all questions.
 export function winningScore({prompts, questions, contested = 1}) {
+  if (prompts === 1) return base
   const open = Math.round(questions * contested)
   const below = running(spread(open, base))
   let best = 0
@@ -32,6 +33,7 @@ export function winningScore({prompts, questions, contested = 1}) {
 
 // Chance that the one better prompt wins when ties are broken at random.
 export function findsBetter({prompts, questions, contested = 1}) {
+  if (prompts === 1) return 1
   const open = Math.round(questions * contested), rivals = prompts - 1
   const rest = spread(open, base), better = spread(open, base + gain / contested)
   const upTo = running(rest)

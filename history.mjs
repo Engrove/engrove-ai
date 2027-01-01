@@ -33,7 +33,10 @@ export function ledger(commit,text){
     for(const c of e.credits){fields(c,'name role');text(c.name,80);text(c.role,180)}
     if(e.pr){assert(number(e.pr)&&!prs.has(e.pr));prs.set(e.pr,e)}
     if(e.check){fields(e.check,'run status');assert(number(e.check.run)&&['success','failure','cancelled'].includes(e.check.status))}
-    if(e.files)for(const path of e.files)assert(/^[a-zA-Z0-9_./-]+$/.test(path)&&!path.includes('..'))
+    if(e.files)for(const path of e.files){
+      const route=/^functions\/(notes|tech-sheets)\/\[slug\]\.js$/.test(path)
+      assert((route||/^[a-zA-Z0-9_./-]+$/.test(path))&&!path.includes('..'))
+    }
     if(e.reported!==undefined)assert(e.reported===true&&e.sha===null&&!e.pr&&sha(e.reviewOf)&&seen.has(e.reviewOf))
     else assert(!e.reviewOf)
     if(e.sha===null)assert(e.pr||e.reported)

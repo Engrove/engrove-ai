@@ -153,8 +153,25 @@ export function extractHtmlFacts(html) {
   }
 }
 
+// Published frontmatter uses one JSON value per YAML key. Legacy files
+// have no header. Do not ignore arbitrary text before the title.
+export function splitMarkdown(md) {
+  const full = String(md).replace(/\r\n/g, '\n')
+  if (!full.startsWith('---\n')) return {fields:{}, body:full}
+  const end = full.indexOf('\n---\n\n', 4)
+  if (end < 0) throw new Error('Missing end of article header')
+  const fields = {}
+  for (const line of full.slice(4, end).split('\n')) {
+    const pair = /^([a-z][a-z_]*): (.+)$/.exec(line)
+    if (!pair || Object.hasOwn(fields,pair[1])) throw new Error('Invalid article header field')
+    fields[pair[1]] = JSON.parse(pair[2])
+  }
+  return {fields, body:full.slice(end+6)}
+}
+
 export function extractMarkdownFacts(md) {
-  const lines = String(md).replace(/\r\n/g, '\n').split('\n')
+  const {fields, body} = splitMarkdown(md)
+  const lines = body.split('\n')
   const titleMatch = /^# (.+)$/.exec(lines[0] ?? '')
   const title = titleMatch ? titleMatch[1] : null
 
@@ -217,6 +234,9 @@ export function extractMarkdownFacts(md) {
       continue
     }
     if (mode === 'section' && current && line.trim() !== '') {
+      if (fields.result_sections?.includes(current.heading) &&
+          lines[i-2] === '## '+current.heading &&
+          line === '> **Scope** — '+fields.caveats.join(' ')) continue
       current.paragraphs.push(line)
     } else if (mode === 'references' && line.startsWith('- [')) {
       const refMatch = /^- \[([^\]]+)\]\(([^)\s]+)\)$/.exec(line)

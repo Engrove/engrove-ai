@@ -27,3 +27,7 @@ Read AGENTS.md and PUBLISHING.md. Check compact and wide navigation on both side
 Keep the introduction short enough for a reader to see the newest headline in the first phone viewport. Place the trefoil beside the heading. Lead with the newest article across all sections and three earlier headlines, each with a small illustration, date, author and category. Separate article order from the site update log and the illustrated journey. Follow with short, descriptive routes into the sections. All titles and destinations must work without scripts.
 
 This hierarchy draws on [Yu and Kong’s smartphone experiments](https://www.sciencedirect.com/science/article/abs/pii/S0020025515004363) and [ONS guidance on descriptive headings](https://service-manual.ons.gov.uk/content/writing-for-users/structuring-content). These are design inputs. Our layout tests measure placement and access. They cannot establish reader comprehension.
+
+## Machine access
+
+Under the home introduction, keep three short, visible links with their literal paths. Let them wrap on phones and preserve the first headline in view. Use the existing quiet text colour and visible keyboard focus. Keep the primary action for readers. In the agent guide, group machine endpoints separately from pages for people. Show each file path, media type and uncompressed bytes without requiring hover, scripts or an expanded menu. Keep the article scope note close to the evidence.

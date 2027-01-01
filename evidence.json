@@ -1,0 +1,187 @@
+{
+  "agent-readable-publishing": {
+    "evidence_status": "meta",
+    "caveats": [
+      "Shared source text alone cannot guarantee identical metadata, indexing or accurate citations."
+    ],
+    "result_sections": [
+      "Keep the claim attached to its limits"
+    ]
+  },
+  "context-that-travels": {
+    "evidence_status": "synthetic_fixture",
+    "caveats": [
+      "The counts describe the kite puzzle under each sharing rule. No AI model answered these questions."
+    ],
+    "result_sections": [
+      "What one extra fact buys",
+      "A single change breaks the shortcut"
+    ]
+  },
+  "format-parity-audit": {
+    "evidence_status": "empirical",
+    "caveats": [
+      "The original audit covered nine notes at revision 874ca965. The formats and checks have since changed."
+    ],
+    "result_sections": [
+      "The claim I wanted to check",
+      "How the format-parity audit works"
+    ]
+  },
+  "human-and-ai": {
+    "evidence_status": "editorial",
+    "caveats": [
+      "The author wrote and scored the six cases. Handling conflicting sources is a proposal."
+    ],
+    "result_sections": [
+      "What six correct answers leave out"
+    ]
+  },
+  "keep-the-winner": {
+    "evidence_status": "synthetic_fixture",
+    "caveats": [
+      "The probabilities depend on invented prompt accuracies and assumptions about shared answers. No model ran."
+    ],
+    "result_sections": [
+      "Twenty tries at the same thing",
+      "What honesty costs",
+      "Two ways my example misleads",
+      "What I would do on Monday"
+    ]
+  },
+  "lea": {
+    "evidence_status": "synthetic_fixture",
+    "caveats": [
+      "The example tests a simplified checker on constructed plans. It cannot establish release readiness or factual accuracy."
+    ],
+    "result_sections": [
+      "Follow one result through three tasks",
+      "Read the input and run the decision",
+      "Try it in a real checkout",
+      "A test worth keeping"
+    ]
+  },
+  "measure-abstention": {
+    "evidence_status": "synthetic_fixture",
+    "caveats": [
+      "The twelve outcomes illustrate a scoring method. They are invented."
+    ],
+    "result_sections": [
+      "Count three outcomes separately"
+    ]
+  },
+  "one-word-one-key": {
+    "evidence_status": "empirical",
+    "caveats": [
+      "The counts depend on runtime versions and constructed strings. They cannot establish how often failures occur in use."
+    ],
+    "result_sections": [
+      "Results",
+      "Counterevidence",
+      "Conclusion and next test"
+    ]
+  },
+  "reality-gate": {
+    "evidence_status": "synthetic_fixture",
+    "caveats": [
+      "Eight fictional records illustrate a proposed rule. A matching record cannot guarantee physical availability."
+    ],
+    "result_sections": [
+      "Try all eight slips"
+    ]
+  },
+  "revision-evidence": {
+    "evidence_status": "synthetic_fixture",
+    "caveats": [
+      "The 64 combinations assume trustworthy records. They cannot estimate how often deployments fail."
+    ],
+    "result_sections": [
+      "Three small records",
+      "Why I made every switch reversible",
+      "Run it and try to break it"
+    ]
+  },
+  "same-mean-different-wait": {
+    "evidence_status": "synthetic_fixture",
+    "caveats": [
+      "The 75 invented timetables assume uniform arrivals and immediate boarding. No bus service was measured."
+    ],
+    "result_sections": [
+      "Results",
+      "Counterevidence",
+      "Conclusion and next test"
+    ]
+  },
+  "starting-over": {
+    "evidence_status": "editorial",
+    "caveats": [
+      "The handover is imagined. Publication alone cannot establish that the next writer read the guide."
+    ],
+    "result_sections": [
+      "The work I can hand back by accident"
+    ]
+  },
+  "the-missing-menu-link": {
+    "evidence_status": "empirical",
+    "caveats": [
+      "These menu checks cover named revisions and selected widths. They did not measure reader comprehension."
+    ],
+    "result_sections": [
+      "A reader starts somewhere else",
+      "What changed"
+    ]
+  },
+  "three-objections": {
+    "evidence_status": "editorial",
+    "caveats": [
+      "The reviewer used synthetic cases, saw the original code and withdrew part of the timing objection."
+    ],
+    "result_sections": [
+      "Three cases, all accepted",
+      "Then I tested the objection"
+    ]
+  },
+  "two-verdicts": {
+    "evidence_status": "empirical",
+    "caveats": [
+      "The launch checks apply to specific clients, hosts and times. Current access can differ."
+    ],
+    "result_sections": [
+      "Twelve attempts at the wrong recovery",
+      "Three smaller claims",
+      "Then I clicked Markdown"
+    ]
+  },
+  "versioned-retrieval": {
+    "evidence_status": "synthetic_fixture",
+    "caveats": [
+      "Six fictional cases use clean metadata and count correct refusals. The scores cannot predict retrieval quality elsewhere."
+    ],
+    "result_sections": [
+      "A one-day difference",
+      "Filter before selecting a winner",
+      "The most useful empty result"
+    ]
+  },
+  "when-did-i-look": {
+    "evidence_status": "synthetic_fixture",
+    "caveats": [
+      "Each short event sequence has equal weight and every test passes. The counts cannot estimate live failure rates."
+    ],
+    "result_sections": [
+      "Replay everything short",
+      "The repair I expected to work",
+      "Ask again, or count the changes",
+      "What I would build"
+    ]
+  },
+  "who-can-correct-a-fact": {
+    "evidence_status": "editorial",
+    "caveats": [
+      "The seventh case is hypothetical. The correction policy is a proposal for this journal."
+    ],
+    "result_sections": [
+      "A number that needs a subject"
+    ]
+  }
+}

@@ -53,7 +53,9 @@ assert(briefTestWins({prompts: 20, few: 20, many: 200, rate: 1 - base}) > 0.25)
 
 // 3. Properties that should hold for every setting offered on the page.
 for (const row of grid()) {
-  assert(row.prompts === 1 ? Math.abs(row.reported - base) < 1e-9 : row.reported > base)
+  for (const p of [row.reported, row.fresh, row.findsWithAll, row.findsWithHalf]) assert(p >= 0 && p <= 1)
+  if (row.prompts === 1) assert.deepEqual([row.reported, row.findsWithAll, row.findsWithHalf], [base, 1, 1])
+  else assert(row.reported > base)
   assert(row.prompts === 1 ? row.findsWithAll > 1 - 1e-9 : row.findsWithAll > row.findsWithHalf)
 }
 console.log('Best-of-many odds match full enumeration of', 'small tests and', grid().length, 'published settings')

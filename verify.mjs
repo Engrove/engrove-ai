@@ -1,4 +1,5 @@
-import {compareFormats} from './format-parity.js'
+import {checkArticle,checkDirectory,checkHTTP,reportDomain} from './machine-check.mjs'
+import {compareFormats,splitMarkdown} from './format-parity.js'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
@@ -119,7 +120,8 @@ async function verify() {
 
   const release = JSON.parse(await get('/release.json'))
   assert.equal(release.commit, sha.toLowerCase(), 'Release commit is ' + release.commit)
-  const { commit,articles,relatedSites } = JSON.parse(await get('/index.json'))
+  const catalogue=JSON.parse(await get('/index.json'))
+  const {commit,articles,relatedSites}=catalogue
   assert.equal(commit, release.commit, 'Stale article index')
   assert(Array.isArray(articles) && articles.length === release.articles, 'Article count mismatch')
   const bySlug = new Map()
@@ -198,14 +200,14 @@ async function verify() {
   console.log('Verified related site links in HTML, JSON and llms.txt',peers.length)
   assert(privacy.includes('https://github.com/Engrove/engrove-ai/issues') && !/mailto\s*:|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(privacy),'Check contact route')
   console.log('Privacy page has GitHub contact and no email address')
-  const catalogue=JSON.parse(await get('/sources/index.json'))
+  const sourceCatalogue=JSON.parse(await get('/sources/index.json'))
   const graph=JSON.parse(await get('/knowledge.json'))
-  assert.equal(catalogue.commit,sha.toLowerCase())
+  assert.equal(sourceCatalogue.commit,sha.toLowerCase())
   assert.equal(graph.commit,commit)
   assert.deepEqual(graph.articles.map(({url,by,topic})=>({url,by,topic})),
     articles.map(({url,by,category})=>({url,by,topic:category})),'Reference graph coverage')
-  const bySource=new Map(catalogue.items.map(i=>[i.url,i]))
-  assert.equal(bySource.size,catalogue.items.length)
+  const bySource=new Map(sourceCatalogue.items.map(i=>[i.url,i]))
+  assert.equal(bySource.size,sourceCatalogue.items.length)
   for(const a of graph.articles)for(const r of a.references)assert(bySource.get(r.url)?.uses.some(x=>x.url===a.url&&x.role==='cited'),'Missing source for '+a.url)
   console.log('Verified source library and article citations',bySource.size)
   const directory=JSON.parse(await get('/solutions/index.json'))
@@ -348,7 +350,7 @@ async function verify() {
     assert.deepEqual(graph.articles.find(a=>a.url===url)?.references,note.references,'Reference graph for '+id)
     comparisons.push({id,html,md,data,note})
     assert.deepEqual([note.slug, note.title, note.url, note.category], [id, title, url, category])
-    assert(md.startsWith('# '+title+'\n') && md.includes('Canonical URL: '+url) && html.includes(id),
+    assert(splitMarkdown(md).body.startsWith('# '+title+'\n') && md.includes('Canonical URL: '+url) && html.includes(id),
       'Inconsistent article '+id)
     const names=bySlug.get(id).by
     assert(Array.isArray(names)&&names.length&&names.every(s=>typeof s==='string'&&s.trim()))
@@ -374,7 +376,9 @@ async function verify() {
   // A release replaced and then restored between the two reads still goes unnoticed.
   const after = JSON.parse(await get('/release.json'))
   assert.equal(after.commit, release.commit, 'Release changed during the check')
+  await checkDirectory({catalogue,get,home:start,guide,robots,allText,lab,selection,site,local})
   for(const {id,html,md,data,note} of comparisons){
+    checkArticle(bySlug.get(id),note,md,data,html,commit)
     const expected=taxonomy.notes[id]
     const graphEntry=graph.articles.find(a=>a.url===note.url)
     const related=expected.related.map(slug=>bySlug.get(slug).url)
@@ -422,6 +426,11 @@ async function verify() {
   }
   console.log('Verified topics and connections in both directions, related reading and Tech Sheet guides:',topics.items.length,'terms')
   console.log('Verified navigation, metadata, machine exports and article fidelity:',sections.length+1+targets.length,'pages')
+  if(!local){
+    await checkHTTP(target,comparisons,signal)
+    if(pages && process.env.GITHUB_ACTIONS==='true' && process.env.GITHUB_REF==='refs/heads/main')await reportDomain(site,commit,articles[0])
+  }
+  assert.equal(JSON.parse(await get('/release.json')).commit,commit,'Release changed during the check')
   console.log(local ? 'Local build verified' : 'Release verified on '+target, sha, targets.join(' '))
 }
 
