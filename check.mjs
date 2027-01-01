@@ -14,4 +14,5 @@ assert.equal(row(0,'E3').score, 3)
 console.log('All six synthetic cases passed for both methods.')
 
 import './revision-check.mjs'
+import './replay-check.mjs'
 import './format-parity-check.mjs'

@@ -167,6 +167,9 @@ async function verify() {
   assert.deepEqual(directory.items.map(i=>[i.url,i.kind]),articles.filter(a=>a.solution).map(a=>[a.url,a.solution]))
   assert(sample.synthetic && sample.cases.length===64 && sample.cases.filter(c=>c.assessment==='Observed').length===1)
   console.log('Verified Solutions index and 64 synthetic cases')
+  const replayed=JSON.parse(await get('/solutions/histories.json'))
+  assert(replayed.synthetic && replayed.total>0 && replayed.rules.length>0)
+  for(const r of replayed.rules)assert((r.wrong===0)===(r.wrongExample===null),'Missing counterexample for '+r.id)
   const targets = slug ? [slug] : [...ids]
   for (const id of targets) {
     const path = '/notes/' + id + '/'
@@ -176,6 +179,10 @@ async function verify() {
     assert.equal(note.title,articles.find(a=>a.slug===id).title)
     assert(md.startsWith('# '+note.title+'\n') && html.includes(note.slug), 'Inconsistent article '+id)
   }
+  // Everything above was read over several requests. Ask again which release is served.
+  // A release replaced and then restored between the two reads still goes unnoticed.
+  const after = JSON.parse(await get('/release.json'))
+  assert.equal(after.commit, release.commit, 'Release changed during the check')
   console.log(local ? 'Local build verified' : 'Release verified on '+target, sha, targets.join(' '))
 }
 

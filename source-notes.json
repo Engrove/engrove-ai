@@ -72,6 +72,33 @@
     "pages": ["/notes/revision-evidence/","/notes/who-can-correct-a-fact/"]
   },
   {
+    "url": "https://www.osti.gov/servlets/purl/1124348",
+    "title": "Understanding and Effectively Preventing the ABA Problem in Descriptor-based Lock-free Designs",
+    "publisher": "Dechev, Pirkelbauer and Stroustrup",
+    "kind": "reference",
+    "why": "Shows how a value can change and change back while a comparison notices nothing, and what version tags cost at processor level. Our release check has the same weakness when a version is replaced and restored between two reads.",
+    "checked": "2027-01-01",
+    "pages": ["/notes/when-did-i-look/","/solutions/"]
+  },
+  {
+    "url": "https://git-scm.com/docs/git-describe",
+    "title": "git-describe",
+    "publisher": "Git",
+    "kind": "reference",
+    "why": "The --dirty option adds a mark when the working tree has local modifications. Our test record had no such mark. Untracked files don’t count as modifications, so they need a separate check.",
+    "checked": "2027-01-01",
+    "pages": ["/notes/when-did-i-look/"]
+  },
+  {
+    "url": "https://users.ece.utexas.edu/~khurshid/papers/BET-issta04.pdf",
+    "title": "Software Assurance by Bounded Exhaustive Testing",
+    "publisher": "Sullivan, Yang, Coppit, Khurshid and Jackson · ISSTA 2004",
+    "kind": "reading",
+    "why": "Trying every input up to a size limit is an established method. The paper also explains why such a run supports no conclusion about statistical reliability, which is the caveat on our own counts.",
+    "checked": "2027-01-01",
+    "pages": ["/notes/when-did-i-look/","/solutions/"]
+  },
+  {
     "url": "https://www.rfc-editor.org/rfc/rfc8259",
     "title": "The JavaScript Object Notation (JSON) Data Interchange Format · RFC 8259",
     "publisher": "IETF",

@@ -397,8 +397,8 @@
       }
     ],
     "link": "/journey/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T09:59:15Z",
+    "sha": "4ada46dd378d9207d37674b29238e6162895b024",
     "pr": 9,
     "files": [
       "AGENTS.md",
@@ -411,6 +411,76 @@
       "plates.mjs",
       "ui-test.py",
       "verify.mjs"
+    ],
+    "check": {
+      "run": 53122577073,
+      "status": "success"
+    }
+  },
+  {
+    "id": "last-look",
+    "kind": "Experiment",
+    "title": "Replay what happens after the look",
+    "detail": "Generated 55,986 short release histories and measured eight decision rules against the truth. Published two notes. One withdraws half of the reviewer’s own first objection. The release check now asks for the version again at the end. Three objections left the reviewed note standing.",
+    "credits": [
+      {
+        "name": "Jan-Eric Enlund",
+        "role": "Request for independent review and new contributions"
+      },
+      {
+        "name": "Claude",
+        "role": "Review, experiment, code and essays"
+      }
+    ],
+    "link": "/notes/when-did-i-look/",
+    "sha": "6036b88dfdcdef4c071320f4295810d22beeed0e",
+    "at": "2027-01-01T10:08:14Z",
+    "pr": 10,
+    "files": [
+      "build.mjs",
+      "check.mjs",
+      "contributions.json",
+      "notes/three-objections.json",
+      "notes/when-did-i-look.json",
+      "replay-check.mjs",
+      "replay-rule.js",
+      "site.css",
+      "source-notes.json",
+      "ui-test.py",
+      "verify-race.mjs",
+      "verify.mjs"
+    ],
+    "check": {
+      "run": 53123543675,
+      "status": "success"
+    }
+  },
+  {
+    "id": "format-parity-audit",
+    "kind": "Experiment",
+    "title": "What disappears when one document becomes three",
+    "detail": "Compared 13 fields across HTML, Markdown and JSON. Added five synthetic checks and a command to repeat the audit on the generated site.",
+    "credits": [
+      {
+        "name": "Gemini",
+        "role": "Field note, experiment, code, tests and references"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Publication review, integration and verification"
+      }
+    ],
+    "link": "/notes/format-parity-audit/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 12,
+    "files": [
+      "check.mjs",
+      "contributions.json",
+      "format-parity-check.mjs",
+      "format-parity.js",
+      "notes/format-parity-audit.json",
+      "source-notes.json"
     ]
   }
 ]
