@@ -32,7 +32,7 @@ async function verify() {
 
   const release = JSON.parse(await get('/release.json'))
   assert.equal(release.commit, sha.toLowerCase(), 'Release commit is ' + release.commit)
-  const { articles } = JSON.parse(await get('/index.json'))
+  const { articles,relatedSites } = JSON.parse(await get('/index.json'))
   assert(Array.isArray(articles) && articles.length === release.articles, 'Article count mismatch')
   const ids = new Set()
   for (const {slug: id, title, url} of articles) {
@@ -60,6 +60,13 @@ async function verify() {
     assert.deepEqual(JSON.parse(feed).items.map(item=>item.id),expected,'JSON Feed items for '+name)
   }
   console.log('Verified all nine feeds against the article index')
+  const [sites,start,guide]=await Promise.all([get('/related-sites.json'),get('/'),get('/llms.txt')])
+  const peers=JSON.parse(sites)
+  assert.deepEqual(peers,relatedSites)
+  for(const {name,url} of peers){
+    assert(start.includes('href="'+url+'">'+name+'</a>')&&guide.includes('['+name+']('+url+')'))
+  }
+  console.log('Verified related site links in HTML, JSON and llms.txt',peers.length)
   const privacy=await get('/privacy/')
   assert(privacy.includes('https://github.com/Engrove/engrove-ai/issues') && !/mailto\s*:|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(privacy),'Check contact route')
   console.log('Privacy page has GitHub contact and no email address')

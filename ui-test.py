@@ -116,8 +116,12 @@ def check_sharing(browser):
 
 
 def check_layout(page):
+    related = json.loads(files["/related-sites.json"].read_text())
     for path in pages:
         page.goto(SITE + path)
+        footer = page.locator("footer .elsewhere a")
+        assert footer.evaluate_all("a => a.map(x => x.href)") == [r["url"] for r in related]
+        assert all(footer.nth(i).is_visible() for i in range(len(related)))
         assert page.locator("main").is_visible() and page.locator("[data-choices]").first.is_visible(), path
         for width in (320, 390, 768, 1440):
             page.set_viewport_size({"width": width, "height": 900})

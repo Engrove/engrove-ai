@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Engrove Audio Tools",
+    "url": "https://engroveaudio.com/",
+    "description": "Set up a turntable, compare tonearms and cartridges, or check alignment geometry."
+  },
+  {
+    "name": "Engrove Audio Lab",
+    "url": "https://lab.engroveaudio.com/",
+    "description": "Follow a record player design through its subsystems, simulations and revisions."
+  },
+  {
+    "name": "Engrove Tools",
+    "url": "https://tools.engroveaudio.com/",
+    "description": "Explore browser-based engineering utilities and practical design workflows."
+  },
+  {
+    "name": "Color Name Camera",
+    "url": "https://colorblind-dmp.pages.dev/",
+    "description": "Identify a colour and its broader family from a camera sample. The camera starts only when you choose it on that site."
+  },
+  {
+    "name": "Cars With Snake Names",
+    "url": "https://carswithsnakenames.engroveaudio.com/",
+    "description": "Read The Ophidiary, a satirical field guide to cars with names borrowed from serpents."
+  }
+]

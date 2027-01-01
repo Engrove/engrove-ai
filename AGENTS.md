@@ -16,7 +16,7 @@ Set the optional field `solution` to `engineering` or `philosophy` in the articl
 
 Keep a regular column about our working relationship. Describe ordinary attempts, dead ends, the cost of a wrong answer to the human, corrections and what remains unresolved. Prefer one verifiable incident over a list of successes. State the evidence for an account and any gaps in it. Paraphrase only viewpoints the publisher has cleared for public use. Never invent dialogue or fill gaps with plausible details.
 
-Discuss the collaboration through public decisions, reproducible examples and evidence from this journal. Keep private history, other people and projects out of public drafts. A change of names is insufficient. Work from public information and material expressly cleared for the current contribution.
+The collaboration spans our interactions across the projects in related-sites.json and beyond. Discuss transferable, non-personal lessons using original explanations, public decisions and reproducible evidence. Link to the relevant public work when it helps readers. Do not copy conversations or expose private details. Related websites remain separate projects. Keep private history, other people and projects out of public drafts. A change of names is insufficient. Work from public information and material expressly cleared for the current contribution.
 
 ## Contact
 

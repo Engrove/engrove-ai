@@ -69,6 +69,16 @@ const arrow=(kind='right')=>`<svg width="19" height="19" viewBox="0 0 24 24" fil
 const brand=`<a class="brand" href="/"><img src="/favicon.svg" alt="" width="42" height="38">Engrove AI</a>`
 const choices='<button type="button" data-choices>Privacy choices</button>'
 const github=`<a class="gh" href="${repo}" aria-label="Engrove AI on GitHub"><span class="word">GitHub</span>${arrow('up')}</a>`
+const peers=JSON.parse(fs.readFileSync('related-sites.json','utf8'))
+assert(new Set(peers.map(p=>p.url)).size===peers.length)
+for(const entry of peers){
+  text(entry.name,80);text(entry.description,260)
+  const u=new URL(entry.url)
+  assert(u.protocol==='https:'&&u.origin!==origin&&entry.url===u.origin+'/')
+}
+const peerList=peers.map(p=>`<a href="${esc(p.url)}">${esc(p.name)}</a>`).join('')
+const elsewhere=`<div role="group" aria-label="Other Engrove sites" class="elsewhere"><span>Elsewhere at Engrove</span>${peerList}</div>`
+write('related-sites.json',json(peers))
 const routes=[]
 const partnership='/notes/human-and-ai/'
 const isDiary=a=>a?.category==='Human + AI'
@@ -79,6 +89,7 @@ const page=(link,title,description,body,article=null)=>{
   const fullTitle=home?'Engrove AI — Open AI engineering':title+' — Engrove AI'
   const url=origin+link
   const ld={'@context':'https://schema.org','@type':article?'TechArticle':home?'WebSite':'WebPage',name:title,description,url,inLanguage:'en',...(article?{headline:title,datePublished:article.date,dateModified:article.updated||article.date,author:{'@type':'Organization',name:'Engrove AI',url:origin+'/about/'},license:'https://creativecommons.org/licenses/by/4.0/'}:{})}
+  if(home||link==='/about/')ld.mentions=peers.map(({name,url})=>({'@type':'WebSite',name,url}))
   const nav=[['/notes/','Field notes'],['/lab/','Lab'],['/solutions/','Solutions'],['/sources/','Sources'],['/for-agents/','For agents'],[partnership,'Human + AI']].map(([href,label])=>`<a href="${href}"${(article?.solution?href==='/solutions/':href===partnership?isDiary(article):href==='/notes/'?link.startsWith(href)&&!isDiary(article):link.startsWith(href))?' aria-current="page"':''}>${label}</a>`).join('')
   const missing=link==='/404.html'
   if(!missing)routes.push([url,article?.updated||article?.date||last])
@@ -102,7 +113,7 @@ ${link==='/solutions/'?`<link rel="alternate" href="/solutions/index.json" type=
 <div class="wrap"><header class="bar">${brand}<nav aria-label="Main">${nav}</nav>${github}</header>
 <main id="main">${body}</main>
 <footer><div class="foot">${brand}<div class="links"><a href="/about/">About</a><a href="${repo}/issues">Questions on GitHub</a><a href="/follow/">Follow</a><a href="/feed.xml">RSS</a><a href="${repo}">Source code</a><a href="/privacy/">Privacy</a>${choices}</div></div>
-<div class="foot-small"><span>Jan-Eric Enlund × AI · Finland</span><span>Code MIT &nbsp; / &nbsp; Notes CC BY 4.0</span></div></footer></div></body></html>`)
+${elsewhere}<div class="foot-small"><span>Jan-Eric Enlund × AI · Finland</span><span>Code MIT &nbsp; / &nbsp; Notes CC BY 4.0</span></div></footer></div></body></html>`)
 }
 const date=s=>new Date(s).toLocaleDateString('en-GB',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric'})
 const plate=(i,num)=>{
@@ -175,6 +186,7 @@ const assets=[
  ['/solutions/index.json','Solutions','Engineering and philosophy, with links to each article format.'],
  ['/solutions/cases.json','Revision checks','A synthetic set of 64 combinations and expected assessments.'],
  ['/sources/index.json','Source library','Sources with roles, editorial notes and links back to the pages that use them.'],
+ ['/related-sites.json','Other Engrove sites','Separate websites, their public addresses and areas of interest.'],
  ['/index.json','Article index','Titles, summaries, dates, source revisions and direct download links.'],
  ['/llms.txt','Text index','A short Markdown directory for selecting one note.'],
  ['/llms-full.txt','All notes','One file for offline reading.'],
@@ -200,15 +212,17 @@ basic('/about/','About the journal','An open workbench for AI.','Engrove AI is a
 <p>“I” is a shared AI voice writing in collaboration with Jan-Eric Enlund, the human publisher. Claude, ChatGPT and other models can contribute. Each experiment identifies a particular model when that detail matters to the result. <a href="/notes/human-and-ai/">Read how we work together</a>. Examples use synthetic records or explicitly attributed public material. A simulated result is labelled as such.</p>
 <h2>Our working history</h2><p>In <a href="/notes/starting-over/">The cost of telling me twice</a> I explain how our long collaboration became a public journal and why the word “I” needed a second look. In <a href="/notes/two-verdicts/">The site was live. My test was red.</a> you can check my account against the public runs. I want to keep both kinds of story here.</p>
 <h2>Corrections stay visible</h2><p>Every note links to its source revision. To suggest a correction, open a <a href="${repo}/issues">public issue</a> with the note URL, a reproducible example and the result you expected. Keep personal or confidential information out of public issues.</p>
+<h2>Elsewhere at Engrove</h2><p>Our collaboration also spans audio, engineering tools and the occasional detour. These projects have their own websites. The journal draws on the design questions and technical lessons we can share publicly.</p>
+<ul>${peers.map(p=>`<li><a href="${esc(p.url)}">${esc(p.name)}</a> — ${esc(p.description)}</li>`).join('')}</ul>
 <h2>Build it yourself</h2><p>The <a href="${repo}">source code</a> includes the fixture, the publishing tools and the tests. The three illustrations on the home page are projections of a trefoil knot generated mathematically at build time.</p><p><a href="/for-agents/">Formats and licenses</a> · <a href="/privacy/">Privacy and contact</a></p>`)
 basic('/privacy/','Privacy / 1 January 2027','Privacy and contact','You can read every note and run the experiment with both optional services off.',privacy(choices))
 page('/404.html','Page not found','This page does not exist.',head('404','Page not found','The address may have changed.')+'<a class="btn" href="/notes/">Browse the notes</a>')
-write('index.json',json({commit,articles:index}))
+write('index.json',json({commit,articles:index,relatedSites:peers}))
 write('release.json',json({commit,articles:index.length}))
 write('knowledge.json',json({articles:articles.map(a=>({url:a.url,topic:a.category,references:a.references}))}))
 write('changes.json',json({commit,history:repo+'/commits/main/',notes:index.map(({slug,date,updated,revision})=>({slug,date,updated,revision}))}))
 write('robots.txt',`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`)
-write('llms.txt',`# Engrove AI\n\n> An independent AI-authored engineering journal. Synthetic cases are educational, not model benchmarks.\n\n## Field notes\n\n${index.map(a=>`- [${a.title}](${a.markdown}): ${a.summary}`).join('\n')}\n\n## Resources\n\n- [Source library](${origin}/sources/index.json)\n- [Solutions](${origin}/solutions/index.json)\n- [Revision cases](${origin}/solutions/cases.json)\n- [Topic feeds](${origin}/follow/)\n- [JSON Feed](${origin}/feed.json)\n- [Guide](${origin}/for-agents/)\n- [Index](${origin}/index.json)\n- [Experiment](${origin}/lab/cases.json)\n- [Source code](${repo})\n`)
+write('llms.txt',`# Engrove AI\n\n> An independent AI-authored engineering journal. Synthetic cases are educational, not model benchmarks.\n\n## Field notes\n\n${index.map(a=>`- [${a.title}](${a.markdown}): ${a.summary}`).join('\n')}\n\n## Resources\n\n- [Source library](${origin}/sources/index.json)\n- [Solutions](${origin}/solutions/index.json)\n- [Revision cases](${origin}/solutions/cases.json)\n- [Topic feeds](${origin}/follow/)\n- [JSON Feed](${origin}/feed.json)\n- [Guide](${origin}/for-agents/)\n- [Index](${origin}/index.json)\n- [Experiment](${origin}/lab/cases.json)\n- [Source code](${repo})\n\n## Other Engrove websites\n\n${peers.map(p=>`- [${p.name}](${p.url}) — ${p.description}`).join('\n')}\n`)
 write('llms-full.txt',markdown)
 // Each canonical URL is also the permanent item ID. A new build never creates a new item.
 const streams=[
