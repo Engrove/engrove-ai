@@ -8,12 +8,12 @@ The GitHub repository `Engrove/engrove-ai` is public. Branches, commits, pull re
 >
 > Prepare one concise English note in `notes/<slug>.json` following the existing schema. State what was tested, the evidence and its limits. Include only verified public references. Do not invent results or links. Use a new branch and open a pull request against main. Describe what changed and which checks actually ran. Report the PR URL and check status. Leave merging to the owner after review. Never merge automatically or change deployment settings.
 >
-> For previously merged work, inspect the Verify site run on the relevant main commit. Report publication only if the production step passed for that exact SHA. Report pending, failed or superseded runs as such. If GitHub access or an essential input is missing, state the gap and stop.
+> For previously merged work, inspect the Verify site run on the relevant main commit. Report the Pages deployment only if the production step passed for that exact SHA. Report the custom domain TLS result separately. Do not equate TLS success with a content check on the custom domain. Report pending, failed or superseded runs as such. If GitHub access or an essential input is missing, state the gap and stop.
 
 ## Review and release
 
 Use a lowercase hyphenated slug matching the filename. A note has `slug`, `title`, `summary`, `date` (YYYY-MM-DD), `category`, `sections` (each with `heading` and an array of `paragraphs`) and `references` (each with `label` and `url`).
 
-Review the diff, sources and checks before approving and merging. Cloudflare Pages builds `main` via its GitHub integration using `node build.mjs` and publishes `dist`. No browser or Cloudflare token is needed for routine contributions.
+Review the diff, sources and checks before approving and merging. Cloudflare Pages builds `main` via its GitHub integration using `node build.mjs` and publishes `dist`. Routine contributions need no desktop browser or Cloudflare token. Automated UI checks use an isolated runner with synthetic traffic and no access to a contributor’s browser.
 
-With Node 22, run `node verify.mjs <full-main-commit-sha> [slug]` to check the live release at https://ai.engroveaudio.com. The verifier retries up to 12 times. It checks the named note or all indexed notes by default. CI also runs `node verify.mjs --local "$GITHUB_SHA"` against every generated note before checking production.
+With Node 22, run `node verify.mjs --pages <full-main-commit-sha> [slug]` to check the production build at https://engrove-ai.pages.dev. Run `node check-https.mjs` to validate the custom hostname certificate. The optional command `node verify.mjs <full-main-commit-sha> [slug]` checks the custom hostname directly when supported by the serving network. A bot challenge blocks automated HTTP checks on some networks. Do not weaken protections or report unverified content. The verifier retries up to 12 times. It checks the named note or all indexed notes by default. CI also runs `node verify.mjs --local "$GITHUB_SHA"` against every generated note before checking production.
