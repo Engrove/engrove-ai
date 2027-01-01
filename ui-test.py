@@ -1,9 +1,11 @@
 """Offline smoke tests. Run after node build.mjs, from the project root."""
 import json
+import re
 import shutil
+from html import unescape
 from itertools import product
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree as ET
 
 from playwright.sync_api import sync_playwright
@@ -218,6 +220,97 @@ def check_sources(page):
     print(f"Sources OK: {len(items)} unique URLs, {len(expected)} article links, search and filters")
 
 
+def check_journey(page, browser):
+    url = SITE + "/journey/"
+    page.goto(url)
+    headings = page.locator("[data-scene] h2").all_text_contents()
+    jumps = page.locator("button[data-jump]")
+    assert len(headings) == jumps.count() >= 2 and all(h.strip() for h in headings)
+
+    def check_scene(index):
+        current = page.locator("[data-scene]:not([hidden])")
+        assert current.count() == 1 and current.is_visible(), index
+        assert current.locator("h2").text_content() == headings[index], index
+        assert page.locator("[data-scene]:visible").count() == 1
+
+    check_scene(0)
+    page.locator("button#story-next").click()
+    check_scene(1)
+    page.locator("button#story-prev").click()
+    check_scene(0)
+    jumps.last.click()
+    check_scene(-1)
+
+    static = browser.new_context(java_script_enabled=False, offline=True, service_workers="block")
+    try:
+        static.route("**/*", mock)
+        reader = static.new_page()
+        reader.set_default_timeout(5000)
+        reader.goto(url)
+        assert reader.locator("[data-scene]:visible h2:visible").all_text_contents() == headings
+    finally:
+        static.close()
+    assert not requested, requested
+    print(f"Journey OK: {len(headings)} scenes, next, back, jump and static reading without JS")
+
+
+def check_updates(page):
+    log = json.loads(files["/updates/index.json"].read_text())
+    assert log["commit"] == json.loads(files["/release.json"].read_text())["commit"]
+    entries = log["entries"]
+    assert len({e["id"] for e in entries}) == len(entries), "Duplicate update ID"
+    commits = {e["sha"] for e in entries if e["sha"] is not None}
+    original = {
+        "0182a555ee489d0af8753dc004d186132a1f4183",
+        "d5c0bfd81eaabbfedd95b6d7fc7c4a953251c378",
+        "5f6f3545a3d49bd8dad4aa4104b26f2286d96cd0",
+        "9cef76f96ef0ce831bf7445e6d2ecad9b92c7c7f",
+        "4d2782f5af96c00855461c32e5ed1bcc4af10807",
+        "ecc932c8565d8e5842f8243621a52f5c2dbff504",
+        "9aa01275016644b00608790099e5f1c1dba8a03b",
+        "a7c8510171fd82a7bd40640c078bc7d3f2559e38",
+        "c6c866b305a18b2b6a3065507124a89d2af84eb4",
+        "25f40b42001634e81395fb9909c9dbabae24d6e6",
+        "71b4ad132ded5867d58e9caa7465f952637934e0",
+        "6c24aca2dc9fbd60c8ac384d4ab6b960c399f19a",
+    }
+    assert original <= commits, ("Missing original revisions", original - commits)
+    assert all(re.fullmatch(r"[a-f0-9]{40}", s) for s in commits)
+    for entry in entries:
+        assert entry["title"].strip() and entry["kind"].strip()
+        assert all(c["name"].strip() and c["role"].strip() for c in entry["credits"])
+    email = re.compile(r"mailto:|[\w.%+\-]+@[\w.\-]+\.[a-z]{2,}", re.I)
+    for text in (json.dumps(log, ensure_ascii=False), files["/updates/index.html"].read_text()):
+        assert not email.search(unescape(unquote(text))), "Email in public change history"
+
+    page.goto(SITE + "/updates/")
+    rows = page.locator("[data-update]:visible")
+    query = page.locator("input#update-query")
+    kind = page.locator("select#update-kind")
+    person = page.locator("select#update-person")
+    reset = page.locator("button#update-reset")
+    assert rows.count() == len(entries)
+    query.fill("0182a555")
+    hits = [e for e in entries if (e["sha"] or "").startswith("0182a555")]
+    results = rows.all_text_contents()
+    assert len(results) == len(hits) and all(any(e["title"] in text for text in results) for e in hits)
+    reset.click()
+    assert query.input_value() == "" and rows.count() == len(entries)
+    for dropdown in (kind, person):
+        initial = dropdown.input_value()
+        options = dropdown.locator("option").evaluate_all("opts => opts.map(o => o.value)")
+        counts = []
+        for value in options:
+            if value != initial:
+                dropdown.select_option(value)
+                counts.append(rows.count())
+        assert counts and 0 < min(counts) < len(entries), counts
+        reset.click()
+        assert dropdown.input_value() == initial and rows.count() == len(entries)
+    assert not requested, requested
+    print(f"Updates OK: {len(commits)} commits, search, both filters, reset and no email")
+
+
 def check_lab(page):
     page.goto(SITE)
     page.locator("header nav a[href='/lab/']").click()
@@ -313,6 +406,8 @@ with sync_playwright() as pw:
     check_layout(tab)
     check_solutions(tab)
     check_sources(tab)
+    check_journey(tab, browser)
+    check_updates(tab)
     check_lab(tab)
     tab.goto(SITE)
     for slug in ("starting-over", "two-verdicts"):

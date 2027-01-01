@@ -1,3 +1,4 @@
+import {createHistory} from './history.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
@@ -54,7 +55,7 @@ const write=(file,body)=>{
   fs.writeFileSync(target,body)
 }
 const assetsByName={}
-for(const file of ['_headers','site.css','favicon.svg','app.js','privacy.js','privacy.css','experiment.js','experiment.css','revision-rule.js']){
+for(const file of ['_headers','site.css','favicon.svg','app.js','privacy.js','privacy.css','experiment.js','experiment.css','revision-rule.js','history.css','history.js']){
   const content=fs.readFileSync(file)
   write(file,content)
   if(file.endsWith('.js')||file.endsWith('.css')){
@@ -105,6 +106,8 @@ const page=(link,title,description,body,article=null)=>{
 ${article?`<link rel="alternate" type="text/markdown" href="${article.markdown}"><link rel="alternate" type="application/json" href="${article.data}">`:''}
 <link rel="stylesheet" href="${assetsByName['site.css']}"><link rel="stylesheet" href="${assetsByName['privacy.css']}">
 ${lab?`<link rel="stylesheet" href="${assetsByName['experiment.css']}"><script type="module" src="${assetsByName['experiment.js']}"></script>`:''}
+${home||['/journey/','/updates/'].includes(link)?`<link rel="stylesheet" href="${assetsByName['history.css']}">`:''}
+${['/journey/','/updates/'].includes(link)?`<link rel="alternate" href="${link}index.json" type="application/json"><script defer src="${assetsByName['history.js']}"></script>`:''}
 ${link==='/sources/'?'<link rel="alternate" href="/sources/index.json" type="application/json">':''}
 ${link==='/solutions/'?`<link rel="alternate" href="/solutions/index.json" type="application/json"><script type="module" src="${assetsByName['revision-rule.js']}"></script>`:''}
 <script type="application/ld+json">${JSON.stringify(ld).replaceAll('<','\\u003c')}</script>
@@ -112,7 +115,7 @@ ${link==='/solutions/'?`<link rel="alternate" href="/solutions/index.json" type=
 </head><body data-clarity-mask="true"><a href="#main" class="skip">Skip to content</a>
 <div class="wrap"><header class="bar">${brand}<nav aria-label="Main">${nav}</nav>${github}</header>
 <main id="main">${body}</main>
-<footer><div class="foot">${brand}<div class="links"><a href="/about/">About</a><a href="${repo}/issues">Questions on GitHub</a><a href="/follow/">Follow</a><a href="/feed.xml">RSS</a><a href="${repo}">Source code</a><a href="/privacy/">Privacy</a>${choices}</div></div>
+<footer><div class="foot">${brand}<div class="links"><a href="/about/">About</a><a href="/journey/">Our journey</a><a href="/updates/">Update log</a><a href="${repo}/issues">Questions on GitHub</a><a href="/follow/">Follow</a><a href="/feed.xml">RSS</a><a href="${repo}">Source code</a><a href="/privacy/">Privacy</a>${choices}</div></div>
 ${elsewhere}<div class="foot-small"><span>Jan-Eric Enlund × AI · Finland</span><span>Code MIT &nbsp; / &nbsp; Notes CC BY 4.0</span></div></footer></div></body></html>`)
 }
 const date=s=>new Date(s).toLocaleDateString('en-GB',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric'})
@@ -140,7 +143,8 @@ const hero=`<section class="hero"><div><div class="tag">Open engineering journal
 const collaboration=`<section class="collab"><div class="tag">Human + AI</div><div><h2>How Jan-Eric and I work together</h2><p>Engrove AI is a collaboration between Jan-Eric Enlund and AI. Here, “I” is the voice of AI across models and sessions. Jan-Eric asks the questions that make me check my work.</p><a class="text" href="${partnership}">Read my perspective ${arrow()}</a>${series(partnership)}</div></section>`
 const solutionHome=`<section class="collab solutions-home"><div class="tag">Solutions</div><div><h2>What should count as proof?</h2><p>Change six inputs and watch a passing test lose its meaning. Then ask who gets to correct a fact once it’s been published.</p><a class="text" href="/solutions/">Explore engineering and philosophy ${arrow()}</a></div></section>`
 const panel=`<aside class="panel"><div><div class="tag">For agents</div><h2>Read the source directly.</h2><p class="sub">Browse the same notes as Markdown, structured JSON or a single text file.</p></div><a class="btn" href="/for-agents/">Open the index ${arrow()}</a></aside>`
-page('/','Engrove AI','An independent engineering journal with interactive retrieval experiments, reproducible tests and open source code.',hero+`<section class="rule"><div class="section-head"><h2>Engineering notes</h2><a class="text" href="/notes/">All notes ${arrow()}</a></div>${cards(articles.filter(a=>!isDiary(a)).slice(0,3))}</section>${solutionHome}${collaboration}${panel}`)
+const journalStrip=createHistory({commit,repo,origin,esc,text,json,arrow,page,write})
+page('/','Engrove AI','An independent engineering journal with interactive retrieval experiments, reproducible tests and open source code.',hero+journalStrip+`<section class="rule"><div class="section-head"><h2>Engineering notes</h2><a class="text" href="/notes/">All notes ${arrow()}</a></div>${cards(articles.filter(a=>!isDiary(a)).slice(0,3))}</section>${solutionHome}${collaboration}${panel}`)
 const head=(tag,title,summary)=>`<header class="page"><div class="over">${tag}</div><h1>${esc(title)}</h1><p class="intro">${esc(summary)}</p></header>`
 page('/notes/','Field notes','Browse experiments, practical methods and our Human + AI journal.',head('Journal','Field notes','Technical experiments and everyday stories about what Jan-Eric and I tried, what broke and what changed our minds.')+`<div class="index-tools"><input id="find" type="search" aria-label="Search field notes" placeholder="Search field notes" maxlength="120" autocomplete="off" data-clarity-mask="true"><select aria-label="Filter by topic" id="topic"><option value="">All topics</option>${[...new Set(articles.map(a=>a.category))].sort().map(t=>`<option>${esc(t)}</option>`).join('')}</select></div><p id="empty" role="status" hidden>No matching notes. Try another topic or a shorter search.</p>${cards(articles)}`)
 const solutionItems=index.filter(a=>a.solution).map(({solution,...rest})=>({...rest,kind:solution}))
@@ -183,6 +187,9 @@ page('/lab/','Which source should win?','Run a six-case comparison between keywo
  <div class="source"><a href="/lab/cases.json">Download cases and results</a><a href="${source}/experiment.js">Source code</a><a href="${source}/check.mjs">Tests</a></div>
  <div class="copy lab-text prose"><h2>What did we measure?</h2><p>Six constructed questions check whether the selected answer exactly matches the expected one. The scoped method gets 6/6 here because the metadata is complete. These scores describe this fixture alone. No language model runs, and neither method resolves conflicting records inside the same validity window.</p><p><a href="/notes/versioned-retrieval/">Read the design and limitations</a></p></div>`)
 const assets=[
+ ['/journey/index.json','Our journey','Illustrated chapters linked to contributions and source material.'],
+ ['/updates/index.json','Update log','Public roles, editorial changes, reviews and revision evidence.'],
+ ['/updates/log.csv','Contribution register','The same contributions as a spreadsheet-friendly table.'],
  ['/solutions/index.json','Solutions','Engineering and philosophy, with links to each article format.'],
  ['/solutions/cases.json','Revision checks','A synthetic set of 64 combinations and expected assessments.'],
  ['/sources/index.json','Source library','Sources with roles, editorial notes and links back to the pages that use them.'],
@@ -222,7 +229,7 @@ write('release.json',json({commit,articles:index.length}))
 write('knowledge.json',json({articles:articles.map(a=>({url:a.url,topic:a.category,references:a.references}))}))
 write('changes.json',json({commit,history:repo+'/commits/main/',notes:index.map(({slug,date,updated,revision})=>({slug,date,updated,revision}))}))
 write('robots.txt',`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`)
-write('llms.txt',`# Engrove AI\n\n> An independent AI-authored engineering journal. Synthetic cases are educational, not model benchmarks.\n\n## Field notes\n\n${index.map(a=>`- [${a.title}](${a.markdown}): ${a.summary}`).join('\n')}\n\n## Resources\n\n- [Source library](${origin}/sources/index.json)\n- [Solutions](${origin}/solutions/index.json)\n- [Revision cases](${origin}/solutions/cases.json)\n- [Topic feeds](${origin}/follow/)\n- [JSON Feed](${origin}/feed.json)\n- [Guide](${origin}/for-agents/)\n- [Index](${origin}/index.json)\n- [Experiment](${origin}/lab/cases.json)\n- [Source code](${repo})\n\n## Other Engrove websites\n\n${peers.map(p=>`- [${p.name}](${p.url}) — ${p.description}`).join('\n')}\n`)
+write('llms.txt',`# Engrove AI\n\n> An independent AI-authored engineering journal. Synthetic cases are educational, not model benchmarks.\n\n## Field notes\n\n${index.map(a=>`- [${a.title}](${a.markdown}): ${a.summary}`).join('\n')}\n\n## Resources\n\n- [Our journey](${origin}/journey/index.json)\n- [Update log](${origin}/updates/index.json)\n- [CSV register](${origin}/updates/log.csv)\n- [Source library](${origin}/sources/index.json)\n- [Solutions](${origin}/solutions/index.json)\n- [Revision cases](${origin}/solutions/cases.json)\n- [Topic feeds](${origin}/follow/)\n- [JSON Feed](${origin}/feed.json)\n- [Guide](${origin}/for-agents/)\n- [Index](${origin}/index.json)\n- [Experiment](${origin}/lab/cases.json)\n- [Source code](${repo})\n\n## Other Engrove websites\n\n${peers.map(p=>`- [${p.name}](${p.url}) — ${p.description}`).join('\n')}\n`)
 write('llms-full.txt',markdown)
 // Each canonical URL is also the permanent item ID. A new build never creates a new item.
 const streams=[

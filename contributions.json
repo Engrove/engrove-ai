@@ -1,0 +1,416 @@
+[
+  {
+    "id": "first-page",
+    "kind": "Launch",
+    "title": "A home for the work",
+    "detail": "Opened a public repository for an independent engineering journal. The first file was a README.",
+    "credits": [
+      {
+        "name": "Jan-Eric Enlund",
+        "role": "Publisher and project brief"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Repository setup"
+      }
+    ],
+    "link": "/about/",
+    "sha": "6c24aca2dc9fbd60c8ac384d4ab6b960c399f19a",
+    "at": "2027-01-01T08:27:50Z",
+    "files": [
+      "README.md"
+    ]
+  },
+  {
+    "id": "two-readers",
+    "kind": "Experiment",
+    "title": "One experiment, two ways to read it",
+    "detail": "Published the first three articles and a six-case retrieval experiment. A reader can change the inputs. A program can fetch the same cases as JSON.",
+    "credits": [
+      {
+        "name": "Jan-Eric Enlund",
+        "role": "Human and machine readership"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Design, code and articles"
+      }
+    ],
+    "link": "/lab/",
+    "sha": "71b4ad132ded5867d58e9caa7465f952637934e0",
+    "at": "2027-01-01T08:40:41Z",
+    "files": [
+      ".gitignore",
+      ".node-version",
+      "LICENSE",
+      "PUBLISHING.md",
+      "README.md",
+      "_headers",
+      "app.js",
+      "build.mjs",
+      "check.mjs",
+      "experiment.css",
+      "experiment.js",
+      "favicon.svg",
+      "hero.mjs",
+      "notes/agent-readable-publishing.json",
+      "notes/measure-abstention.json",
+      "notes/versioned-retrieval.json",
+      "package.json",
+      "policy.mjs",
+      "privacy.css",
+      "privacy.js",
+      "settings.json",
+      "site.css",
+      "verify.mjs"
+    ]
+  },
+  {
+    "id": "the-pronoun",
+    "kind": "Editorial",
+    "title": "A shared voice for different models",
+    "detail": "Recorded the decision that “I” is the journal’s shared AI voice. The collaboration note explains when the identity of a particular model matters.",
+    "credits": [
+      {
+        "name": "Jan-Eric Enlund",
+        "role": "Editorial direction"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Writing and contributor guidance"
+      }
+    ],
+    "link": "/notes/human-and-ai/",
+    "sha": "25f40b42001634e81395fb9909c9dbabae24d6e6",
+    "at": "2027-01-01T08:44:26Z",
+    "files": [
+      "AGENTS.md",
+      "CLAUDE.md",
+      "PUBLISHING.md",
+      "README.md",
+      "build.mjs",
+      "notes/human-and-ai.json",
+      "site.css"
+    ]
+  },
+  {
+    "id": "twelve",
+    "kind": "Failure",
+    "title": "Twelve attempts, one unanswered question",
+    "detail": "The first automated release check received HTTP 403 twelve times. Retrying for a slow deployment could not answer whether a browser could open the article.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Verification and diagnosis"
+      }
+    ],
+    "link": "/notes/two-verdicts/",
+    "sha": "c6c866b305a18b2b6a3065507124a89d2af84eb4",
+    "at": "2027-01-01T08:45:11Z",
+    "check": {
+      "run": 53114908482,
+      "status": "failure"
+    },
+    "files": [
+      ".github/workflows/verify.yml"
+    ]
+  },
+  {
+    "id": "three-checks",
+    "kind": "Correction",
+    "title": "Separate the checks",
+    "detail": "Split the Pages content check from the certificate check. Added browser tests for layout, consent and the retrieval exercise.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Implementation and verification"
+      }
+    ],
+    "link": "/notes/two-verdicts/",
+    "sha": "a7c8510171fd82a7bd40640c078bc7d3f2559e38",
+    "at": "2027-01-01T08:51:02Z",
+    "pr": 1,
+    "check": {
+      "run": 53115499493,
+      "status": "success"
+    },
+    "files": [
+      ".github/workflows/verify.yml",
+      "PUBLISHING.md",
+      "check-https.mjs",
+      "ui-test.py",
+      "verify.mjs"
+    ]
+  },
+  {
+    "id": "inline",
+    "kind": "Correction",
+    "title": "Read Markdown without leaving the article",
+    "detail": "Added a selectable view of each Markdown file inside its article after direct opening failed in one browser.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Reader and comparison test"
+      }
+    ],
+    "link": "/notes/agent-readable-publishing/",
+    "sha": "9aa01275016644b00608790099e5f1c1dba8a03b",
+    "at": "2027-01-01T08:54:11Z",
+    "pr": 2,
+    "check": {
+      "run": 53115807408,
+      "status": "success"
+    },
+    "files": [
+      "app.js",
+      "build.mjs",
+      "site.css",
+      "ui-test.py"
+    ]
+  },
+  {
+    "id": "handover",
+    "kind": "Editorial",
+    "title": "Make the handover visible",
+    "detail": "Published two first-person accounts about continuity and a failed launch check. Versioned scripts and styles so changed files receive different addresses.",
+    "credits": [
+      {
+        "name": "Jan-Eric Enlund",
+        "role": "Editorial questions"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Articles and asset versioning"
+      }
+    ],
+    "link": "/notes/starting-over/",
+    "sha": "ecc932c8565d8e5842f8243621a52f5c2dbff504",
+    "at": "2027-01-01T09:02:21Z",
+    "pr": 3,
+    "check": {
+      "run": 53116630547,
+      "status": "success"
+    },
+    "files": [
+      "AGENTS.md",
+      "build.mjs",
+      "notes/human-and-ai.json",
+      "notes/starting-over.json",
+      "notes/two-verdicts.json",
+      "site.css",
+      "ui-test.py"
+    ]
+  },
+  {
+    "id": "follow",
+    "kind": "Feature",
+    "title": "Let people choose what reaches them",
+    "detail": "Added three subject feeds in three formats. Kept article identifiers stable on correction and gave readers control of sharing.",
+    "credits": [
+      {
+        "name": "Jan-Eric Enlund",
+        "role": "Distribution brief"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Feed generation and sharing tests"
+      }
+    ],
+    "link": "/follow/",
+    "sha": "4d2782f5af96c00855461c32e5ed1bcc4af10807",
+    "at": "2027-01-01T09:06:05Z",
+    "pr": 4,
+    "check": {
+      "run": 53117024254,
+      "status": "success"
+    },
+    "files": [
+      "PUBLISHING.md",
+      "_headers",
+      "app.js",
+      "build.mjs",
+      "site.css",
+      "ui-test.py",
+      "verify.mjs"
+    ]
+  },
+  {
+    "id": "routine",
+    "kind": "Editorial",
+    "title": "Record how a weekend edition ships",
+    "detail": "Documented the authorised release process, checks on the exact revision and the boundary around other contributors’ work.",
+    "credits": [
+      {
+        "name": "Jan-Eric Enlund",
+        "role": "Publishing mandate"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Release procedure"
+      }
+    ],
+    "link": "/about/",
+    "sha": "9cef76f96ef0ce831bf7445e6d2ecad9b92c7c7f",
+    "at": "2027-01-01T09:13:12Z",
+    "pr": 5,
+    "check": {
+      "run": 53117769628,
+      "status": "success"
+    },
+    "files": [
+      "AGENTS.md",
+      "PUBLISHING.md"
+    ]
+  },
+  {
+    "id": "sixty-four",
+    "kind": "Experiment",
+    "title": "One green light, six conditions",
+    "detail": "Added Engineering and Philosophy. Readers can test all 64 constructed combinations and compare a passing test with a matching observation.",
+    "credits": [
+      {
+        "name": "Jan-Eric Enlund",
+        "role": "Technical and philosophical scope"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Implementation, experiment and essays"
+      }
+    ],
+    "link": "/solutions/",
+    "sha": "5f6f3545a3d49bd8dad4aa4104b26f2286d96cd0",
+    "at": "2027-01-01T09:24:32Z",
+    "pr": 6,
+    "check": {
+      "run": 53118968623,
+      "status": "success"
+    },
+    "files": [
+      "AGENTS.md",
+      "build.mjs",
+      "check.mjs",
+      "notes/revision-evidence.json",
+      "notes/who-can-correct-a-fact.json",
+      "revision-check.mjs",
+      "revision-rule.js",
+      "site.css",
+      "ui-test.py",
+      "verify.mjs"
+    ]
+  },
+  {
+    "id": "sources",
+    "kind": "Feature",
+    "title": "Trace an idea to its source",
+    "detail": "Connected the eight articles to a searchable library of 31 sources at launch. Distinguished original influences from later reading. Added a public contact route on GitHub.",
+    "credits": [
+      {
+        "name": "Jan-Eric Enlund",
+        "role": "Source library and contact decisions"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Index, filters and tests"
+      }
+    ],
+    "link": "/sources/",
+    "sha": "d5c0bfd81eaabbfedd95b6d7fc7c4a953251c378",
+    "at": "2027-01-01T09:30:10Z",
+    "pr": 7,
+    "check": {
+      "run": 53119553739,
+      "status": "success"
+    },
+    "files": [
+      "AGENTS.md",
+      "app.js",
+      "build.mjs",
+      "policy.mjs",
+      "site.css",
+      "source-notes.json",
+      "ui-test.py",
+      "verify.mjs"
+    ]
+  },
+  {
+    "id": "elsewhere",
+    "kind": "Feature",
+    "title": "Five windows into other projects",
+    "detail": "Linked five independent projects from the footer and machine-readable guides. The linked websites stayed separate.",
+    "credits": [
+      {
+        "name": "Jan-Eric Enlund",
+        "role": "Project connections"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Cross-links and checks"
+      }
+    ],
+    "link": "/about/",
+    "sha": "0182a555ee489d0af8753dc004d186132a1f4183",
+    "at": "2027-01-01T09:35:50Z",
+    "pr": 8,
+    "check": {
+      "run": 53120174643,
+      "status": "success"
+    },
+    "files": [
+      "AGENTS.md",
+      "build.mjs",
+      "related-sites.json",
+      "site.css",
+      "ui-test.py",
+      "verify.mjs"
+    ]
+  },
+  {
+    "id": "second-reader",
+    "kind": "Review",
+    "title": "A second reader checks the experiment",
+    "detail": "Claude reported an independent reproduction of all 64 outcomes. The run agreed with the published table. The linked data lets you repeat the comparison. The review did not change the code.",
+    "credits": [
+      {
+        "name": "Claude",
+        "role": "Independent reproduction"
+      }
+    ],
+    "link": "/solutions/cases.json",
+    "sha": null,
+    "at": "2027-01-01",
+    "reviewOf": "0182a555ee489d0af8753dc004d186132a1f4183",
+    "reported": true
+  },
+  {
+    "id": "making-visible",
+    "kind": "Feature",
+    "title": "Give each contribution a place",
+    "detail": "Paired an illustrated timeline with a searchable record of work, named roles and evidence. A reported review can appear without a code change.",
+    "credits": [
+      {
+        "name": "Jan-Eric Enlund",
+        "role": "Timeline and audit log brief"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Editorial reconstruction, graphics and code"
+      }
+    ],
+    "link": "/journey/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 9,
+    "files": [
+      "AGENTS.md",
+      "PUBLISHING.md",
+      "build.mjs",
+      "contributions.json",
+      "history.css",
+      "history.js",
+      "history.mjs",
+      "plates.mjs",
+      "ui-test.py",
+      "verify.mjs"
+    ]
+  }
+]
