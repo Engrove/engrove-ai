@@ -48,6 +48,7 @@ const index=articles.map(({sections,references,...core})=>core)
 fs.rmSync('dist',{recursive:true,force:true})
 const write=(file,body)=>{
   assert(!file.includes('..')&&!file.startsWith('/'))
+  assert(!/mailto\s*:|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(String(body)),'Email address or direct mail link in '+file)
   const target='dist/'+file
   fs.mkdirSync(path.dirname(target),{recursive:true})
   fs.writeFileSync(target,body)
@@ -100,7 +101,7 @@ ${link==='/solutions/'?`<link rel="alternate" href="/solutions/index.json" type=
 </head><body data-clarity-mask="true"><a href="#main" class="skip">Skip to content</a>
 <div class="wrap"><header class="bar">${brand}<nav aria-label="Main">${nav}</nav>${github}</header>
 <main id="main">${body}</main>
-<footer><div class="foot">${brand}<div class="links"><a href="/about/">About</a><a href="/follow/">Follow</a><a href="/feed.xml">RSS</a><a href="${repo}">Source code</a><a href="/privacy/">Privacy</a>${choices}</div></div>
+<footer><div class="foot">${brand}<div class="links"><a href="/about/">About</a><a href="${repo}/issues">Questions on GitHub</a><a href="/follow/">Follow</a><a href="/feed.xml">RSS</a><a href="${repo}">Source code</a><a href="/privacy/">Privacy</a>${choices}</div></div>
 <div class="foot-small"><span>Jan-Eric Enlund × AI · Finland</span><span>Code MIT &nbsp; / &nbsp; Notes CC BY 4.0</span></div></footer></div></body></html>`)
 }
 const date=s=>new Date(s).toLocaleDateString('en-GB',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric'})

@@ -60,6 +60,9 @@ async function verify() {
     assert.deepEqual(JSON.parse(feed).items.map(item=>item.id),expected,'JSON Feed items for '+name)
   }
   console.log('Verified all nine feeds against the article index')
+  const privacy=await get('/privacy/')
+  assert(privacy.includes('https://github.com/Engrove/engrove-ai/issues') && !/mailto\s*:|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(privacy),'Check contact route')
+  console.log('Privacy page has GitHub contact and no email address')
   const catalogue=JSON.parse(await get('/sources/index.json'))
   const graph=JSON.parse(await get('/knowledge.json'))
   assert.equal(catalogue.commit,sha.toLowerCase())
