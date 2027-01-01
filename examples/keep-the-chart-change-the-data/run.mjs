@@ -3,11 +3,12 @@ const assert = (condition, message) => {
 };
 
 function update(view, next) {
-  const sameShape = view.metric === next.metric
-    && view.hz.length === next.hz.length
-    && view.seriesCount === next.seriesCount;
-  if (sameShape) return { ...view, ...next, updates: view.updates + 1 };
-  return { ...view, ...next, rebuilds: view.rebuilds + 1 };
+  const candidate = { ...view, ...next };
+  const sameShape = view.metric === candidate.metric
+    && view.hz.length === candidate.hz.length
+    && view.seriesCount === candidate.seriesCount;
+  if (sameShape) return { ...candidate, updates: view.updates + 1 };
+  return { ...candidate, rebuilds: view.rebuilds + 1 };
 }
 
 const initial = {
