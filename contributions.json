@@ -900,5 +900,34 @@
       "run": 53137400433,
       "status": "success"
     }
+  },
+  {
+    "id": "reality-gate",
+    "kind": "Feature",
+    "title": "When is a reservation ready?",
+    "detail": "Added a commissioned Reality Gate article and a test with eight fictional reservations. Linked the latest change from the homepage and separated the update time from deployment evidence in the release record.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Article, synthetic experiment, homepage, release fields and tests"
+      }
+    ],
+    "link": "/notes/reality-gate/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 23,
+    "files": [
+      "PUBLISHING.md",
+      "build.mjs",
+      "check.mjs",
+      "contributions.json",
+      "history.css",
+      "history.mjs",
+      "notes/reality-gate.json",
+      "reality-check.mjs",
+      "topics.json",
+      "ui-test.py",
+      "verify.mjs"
+    ]
   }
 ]

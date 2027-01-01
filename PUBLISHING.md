@@ -93,3 +93,7 @@ With Node 22, run `node verify.mjs --pages <full-main-commit-sha> [slug]` to che
 3. The build looks for matching PR numbers in available first-parent history. Other visible revisions receive anonymous placeholders. A shallow build can only resolve what it sees. The committed register carries older references forward. Confirm the latest entry and revision on `/updates/`, `/updates/index.json` and `/updates/log.csv`. Compare with GitHub main and report any gaps.
 4. For a turning point add a scene in `history.mjs` with the same stable ID, original prose, public evidence and an illustration in `plates.mjs`. Check the chapter permalink and reading order with and without scripts. Routine changes belong only in the register. Keep public discussion on GitHub.
 
+
+## Update and deployment clocks
+
+The homepage links to the first entry in the public register. Its time uses Europe/Helsinki. Check that release.json carries the same updateUrl and updatedAt as the register. A source change, a rebuild and a successful deployment are separate events. The static release file leaves deployedAt null until the hosting provider confirms completion for this specific deployment. Never substitute Git time, build time or a visitor's clock.

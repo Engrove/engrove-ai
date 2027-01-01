@@ -148,6 +148,12 @@ async function verify() {
     get('/updates/index.json'), get('/updates/log.csv')
   ])
   checkHistory(...history, start, sitemap, guide)
+  const newest = JSON.parse(history[3]).entries[0]
+  assert.equal(release.updatedAt,newest.at)
+  assert.equal(release.updateUrl,newest.url)
+  assert(release.deployedAt===null || (typeof release.deployedAt==='string' &&
+    release.deployedAt.endsWith('Z') && Number.isFinite(Date.parse(release.deployedAt))))
+  if(local) assert.equal(release.deployedAt,null)
   for(const name of ['feed','engineering','human-ai']){
     const expected=articles.filter(a=>name==='feed'||(a.category==='Human + AI')===(name==='human-ai')).map(a=>a.url)
     const [rss,atom,feed]=await Promise.all(['xml','atom','json'].map(extension=>get('/'+name+'.'+extension)))
