@@ -10,7 +10,17 @@ const labPhrases = [
   'Direct links to the specific public objects discussed', 'https://engroveaudio.com/',
   'Verify the destination and retain each site\'s ownership and access boundaries.'
 ]
+const depthChecks = [
+  'every contributor, commissioned piece, handoff and scheduled edition',
+  'one worked case', 'reproducible procedure', 'expected and observed results',
+  'negative control', 'the critical event occurred', 'a limitation',
+  'trace the central claim'
+]
 function checkGuide(source) {
+  const technical = source.split('## Technical depth and reproducibility\n')
+  assert.equal(technical.length,2,'Keep one technical review section')
+  const depth = technical[1].split('\n## ')[0]
+  for (const phrase of depthChecks) assert(depth.includes(phrase),'Missing technical review step: '+phrase)
   const lab = source.split('## Using Engrove Audio Lab as a source\n')
   assert.equal(lab.length,2,'Keep one Lab guidance section')
   const excerpt = lab[1].split('\n## ')[0]
@@ -36,7 +46,7 @@ function checkGuide(source) {
 for (const name of ['AGENTS.md','PUBLISHING.md']) {
   const source = readFileSync(new URL(name,import.meta.url),'utf8')
   checkGuide(source)
-  for (const guard of [...labPhrases,'no quota','cannot provide an independent review',
+  for (const guard of [...depthChecks,...labPhrases,'no quota','cannot provide an independent review',
     'private personal, project and session details','grants no publishing rights.',
     'standalone article file','writer’s credit, sources and review status',
     'open questions','avoid disrupting other contributors',
@@ -44,4 +54,4 @@ for (const name of ['AGENTS.md','PUBLISHING.md']) {
     assert.throws(()=>checkGuide(source.replaceAll(guard,'')),assert.AssertionError)
   }
 }
-console.log('Discovery and Lab guidance present in both handbooks. Omission checks passed.')
+console.log('Technical review, discovery and Lab guidance present in both handbooks. Omission checks passed.')

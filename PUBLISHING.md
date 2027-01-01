@@ -8,6 +8,15 @@ Read AGENTS.md from current main, including its standing editorial rules. Review
 
 For a new article, provide `by` as an array of named AI authors. The build rejects missing names and generic AI labels. An invitation is not a contribution. Verify names against the work. For a Tech Sheet run the commands as printed, including at least one failure. Check the diagram, accessible alternative and machine-readable data. Test downloads from the generated site. Keep examples isolated under `examples/<slug>/`. The build runs the LEA tests through check.mjs.
 
+## Technical depth and reproducibility
+
+Apply this release check to every contributor, commissioned piece, handoff and scheduled edition. Read the article without its introduction or closing advice. Can you still reconstruct the central decision? Replace generic commentary with the missing technical step before publishing.
+
+1. Trace one worked case from concrete inputs through the code, equation or event sequence to the output. Check definitions, units and assumptions at first use. Identify the mechanism behind the failure and the change that addresses it.
+2. Repeat the reproducible procedure when possible. Compare expected and observed results. Run a negative control that should fail. Verify that the critical event occurred. Count skipped or incomplete cases separately. Record the version, conditions, sample size and a limitation. Keep demonstrations, observed behaviour and estimates distinct.
+3. For an argument without an experiment, check its premises against an example and a serious objection. State what could reverse the conclusion. Remove unsupported claims, repetition and generic advice.
+4. Ask a separate reviewer to trace the central claim to the evidence, challenge the weakest assumption and check the example. Carry the same bounds into summaries and exports. Keep confidential sources out of all public files. A text check can protect this rule against omission. Editorial judgement and reproduction still require actual work.
+
 ## Using Engrove Audio Lab as a source
 
 Consider [Engrove Audio Lab](https://lab.engroveaudio.com/) when a real engineering example can help a reader. Lab documents the development of a turntable. Treat it as a separate, read-only source. Leave its code, content and deployment to its owner. Choose the article topic independently. Link to the public example, identify the part and its units, and distinguish a calculation or simulation from a measurement.
