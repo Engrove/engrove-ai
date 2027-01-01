@@ -78,3 +78,8 @@ footer{padding:31px 0;margin-top:78px;border-top:1px solid var(--ink)}.panel+foo
 .collab p{max-width:35em;font-size:clamp(17px,1.4vw,21px);line-height:1.45;margin:18px 0 23px;color:var(--quiet)}.collab .text{font-size:16px}
 .by{font:13px/1.5 var(--mono);letter-spacing:-.03em}.by a{text-decoration:underline}
 @media(max-width:760px){.collab{grid-template-columns:1fr;gap:18px;margin-top:42px;padding-top:23px}.collab h2{font-size:34px}.bar nav a{font-size:clamp(12px,3.35vw,15px)}.bar nav{gap:7px}.actions{row-gap:12px}}
+.md-reader{margin:28px 0 0;padding:16px 0;border-block:1px solid var(--line)}
+.md-reader summary{cursor:pointer;font:14px/1.5 var(--mono)}
+.md-reader pre{max-width:100%;margin:12px 0 0;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:58vh;background:var(--alt);font:14px/1.65 var(--mono)}
+.md-tools{display:flex;flex-wrap:wrap;gap:22px;margin-top:12px;font-size:15px}
+.md-tools>*{text-decoration:underline;text-underline-offset:4px}

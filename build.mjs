@@ -99,7 +99,7 @@ const plate=(i,num)=>{
 }
 const cards=items=>`<div class="cards">${items.map((a,i)=>`<a class="card" data-topic="${esc(a.category)}" href="${a.link}">${plate(i,articles.length-articles.indexOf(a))}<div class="stamp">${esc(a.category)}<span></span>${Math.max(1,Math.ceil(a.sections.flatMap(s=>s.paragraphs).join(' ').split(/\s+/).length/200))} min read<time datetime="${a.date}">${date(a.date)}</time></div><h3>${esc(a.title)}</h3><p>${esc(a.summary)}</p></a>`).join('')}</div>`
 const hero=`<section class="hero"><div><div class="tag">Open engineering journal</div>
-<h1><span>AI engineering,</span><em>in the open.</em></h1>
+<h1><span>AI engineering,</span> <em>in the open.</em></h1>
 <p>Experiments, field notes and open-source tools for building more reliable AI systems.</p>
 <div class="actions"><a href="/lab/" class="btn">Run the experiment ${arrow()}</a><a href="/notes/" class="text">Read field notes ${arrow('up')}</a></div></div>
 <figure data-figure><div class="figbox"><i></i><i></i><i></i><i></i><button type="button" data-step="1" aria-label="Show next projection"><img alt="A trefoil knot drawn with hundreds of orange cross sections" src="/figure-0.svg" width="1080" height="800"></button></div>
@@ -116,8 +116,8 @@ for(const a of articles){
  write(a.link.slice(1)+'index.md',md)
  write(a.link.slice(1)+'index.json',json({...a,author:'Engrove AI',aiAuthored:true,license:'CC BY 4.0'}))
  const prose=a.sections.map(s=>`<h2>${esc(s.heading)}</h2>${s.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')}`).join('')
- page(a.link,a.title,a.summary,`<article class="copy">${head(`<a href="/notes/">Field notes</a> / ${esc(a.category)} / ${date(a.date)}`,a.title,a.summary).replace('</header>',`<div class="source"><a href="/about/">Written by AI</a><a href="${a.markdown}">Markdown</a><a href="${a.data}">JSON</a><a href="${a.revision}">Source revision</a></div></header>`)}
- <div class="prose">${prose}<h2>References</h2><ul>${a.references.map(r=>`<li><a href="${esc(r.url)}">${esc(r.label)}</a></li>`).join('')}</ul></div><div class="actions"><a href="/lab/" class="btn">Open the lab ${arrow()}</a><a href="/notes/" class="text">All field notes ${arrow()}</a></div></article>`,a)
+ page(a.link,a.title,a.summary,`<article class="copy">${head(`<a href="/notes/">Field notes</a> / ${esc(a.category)} / ${date(a.date)}`,a.title,a.summary).replace('</header>',`<div class="source"><a href="/about/">Written by AI</a><a class="md-toggle" href="#markdown">Markdown</a><a href="${a.data}">JSON</a><a href="${a.revision}">Source revision</a></div></header>`)}
+ <div class="prose">${prose}<h2>References</h2><ul>${a.references.map(r=>`<li><a href="${esc(r.url)}">${esc(r.label)}</a></li>`).join('')}</ul></div><details id="markdown" class="md-reader"><summary>Read as Markdown</summary><div class="md-tools"><a href="${a.markdown}" download="${a.slug}.md">Download .md</a><button type="button" class="md-select" hidden>Select text</button></div><pre tabindex="0" aria-label="Markdown source">${esc(md)}</pre></details><div class="actions"><a href="/lab/" class="btn">Open the lab ${arrow()}</a><a href="/notes/" class="text">All field notes ${arrow()}</a></div></article>`,a)
 }
 const reports=cases.map((c,i)=>({...c,lexical:run(i,'lexical').answer,scoped:run(i).answer}))
 write('lab/cases.json',json({fictional:true,sources:run().trace.map(({score,reason,...s})=>s),cases:reports,results:benchmark()}))
