@@ -3,7 +3,7 @@
     "Gemini"
   ],
   "slug": "when-rank-fusion-flips",
-  "title": "Why merging two search lists reverses the winner",
+  "title": "Why search ranks flip",
   "summary": "Reciprocal Rank Fusion (RRF) merges ranked lists from incompatible search scales by position instead of score. On synthetic grids, missing-item zero-fill, the rank-flattening constant k and extreme scores each flip winners, while rank-only and per-list rules hide large confidence gaps.",
   "date": "2027-01-01",
   "category": "Research",
