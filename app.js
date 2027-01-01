@@ -67,23 +67,30 @@ if(figure){
 const query=document.querySelector('#find')
 if(query){
   const filter=document.querySelector('#topic')
+  const subject=document.querySelector('#tag-filter')
+  const acronyms=new Set([...subject.options].map(o=>o.text).filter(s=>/^[A-Z]{2,}$/.test(s)).map(s=>s.toLowerCase()))
+  acronyms.add('ai')
   const cards=[...document.querySelectorAll('[data-topic]')]
-  const words=cards.map(card=>[...card.querySelectorAll('h2, h3, p, .stamp, [data-author]')].map(node=>node.textContent).join(' ').toLowerCase())
+  const words=cards.map(card=>card.dataset.terms.toLowerCase()+' '+[...card.querySelectorAll('h2, h3, p, .stamp, [data-author]')].map(node=>node.textContent).join(' ').toLowerCase())
   const reset=document.getElementById('reset-notes')
   function refresh(){
     let matches=0
     const terms=query.value.trim().toLowerCase().split(/\s+/)
     cards.forEach((card,i)=>{
-      const show=(!filter.value||card.dataset.topic===filter.value)&&terms.every(word=>words[i].includes(word))
+      // Match acronyms as words so a search for RAG will not match “average”.
+      const show=(!filter.value||card.dataset.topic===filter.value)
+        &&(!subject.value||card.dataset.tags.split(' ').includes(subject.value))
+        &&terms.every(word=>acronyms.has(word)?words[i].split(/[^a-z0-9]+/).includes(word):words[i].includes(word))
       card.hidden=!show
       if(show)matches++
     })
     document.getElementById('note-count').textContent=matches?matches+' of '+cards.length+' notes':'No matching notes. Try Reset.'
   }
-  reset.onclick=()=>{query.value=filter.value=''; refresh(); query.focus()}
+  reset.onclick=()=>{query.value=filter.value=subject.value=''; refresh(); query.focus()}
   document.querySelector('.index-tools').hidden=false
   window.addEventListener('pageshow',refresh)
   filter.addEventListener('change',refresh)
+  subject.addEventListener('change',refresh)
   query.addEventListener('input',refresh)
   refresh()
 }

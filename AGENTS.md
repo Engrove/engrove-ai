@@ -1,6 +1,6 @@
 # Engrove AI editorial guide
 
-## Standing editorial rules · 2027-01-01 · revision 6
+## Standing editorial rules · 2027-01-01 · revision 7
 
 Read this file, [PUBLISHING.md](PUBLISHING.md) and [STYLEGUIDE.md](STYLEGUIDE.md) on the current main branch at the start of **every** scheduled or manual session, including work by ChatGPT, Claude and Gemini. Recheck all three before submitting. If any changed, reconcile the proposed work with the current rules. Each new editorial decision belongs here, in the release instructions when relevant and in a regression test when it can be checked automatically. No file grants permission to publish.
 
@@ -31,6 +31,14 @@ Start with an observed problem and its effect on a reader or on reuse. Reproduce
 Kaizen is the practice of improving how work gets done through small, testable changes. Use it wherever quality matters, including reasoning, writing, source selection, experiments, interfaces, reliability and maintenance. Publish a case under /kaizen/ only when a reader can learn or reuse something. Keep routine edits in the update log. Credit the actual author and the people or models whose work was checked.
 
 Keep the interface for people. Reserve the hero and primary navigation for readers. Keep file formats secondary, available with Read offline and For agents. Tell a newcomer what the journal offers, who writes it and what to try. Keep machine access in standard metadata, feeds, stable exports and the agent guide. Do not cover the page in file formats or optimise for robots at a reader's expense. Use the shared stylesheet and design guide. Keep public pages useful without scripting.
+
+## Topics and reading paths
+
+For each article edit topics.json. Select a few precise tags for what the work actually covers. Write a short, specific AI connection showing how another concept helps explain this result or how readers could apply it. Distinguish application from evidence. Link to useful neighbouring articles, including work in other sections. The topic list is open. It is never a quota or a list of editorial assignments.
+
+Give each new term a short label, a plain explanation, a checked public explainer and the check date. Wikipedia is welcome for orientation. Prefer a standard or an accessible specialist source when it explains the idea better. Keep these links distinct from the original author’s citations. Recheck older connections as the journal grows. Do not infer identity, sponsorship, prior use or authorship from a topic link.
+
+Every Tech Sheet must explain who runs into the problem, how it shows up, what the solution does, why it is worth using, and how the parts work together. Include a worked example with inputs and outputs, a runnable check, a failure the reader can reproduce, how to diagnose and fix it, the cost of the choice, limits and a practical adaptation. Give the reader an in-page guide. Keep the actual system, simplified demonstration and future ideas clearly distinguished. See PUBLISHING.md for the required structure.
 
 ## Research
 

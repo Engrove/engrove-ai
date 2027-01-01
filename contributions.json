@@ -852,11 +852,15 @@
       }
     ],
     "link": "/updates/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T11:58:12Z",
+    "sha": "b14e45766e2156dfcddd1a4352650d677376a64d",
     "pr": 21,
     "files": [
       "contributions.json"
-    ]
+    ],
+    "check": {
+      "run": 53135180847,
+      "status": "success"
+    }
   }
 ]

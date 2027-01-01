@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {parsePlan, evaluate} from './examples/lea/engine.mjs'
 
@@ -46,3 +47,39 @@ export function sheetMarkdown(a){
   return ['## Reproduce the example','','[Diagram]('+a.diagram+') · [Plan]('+a.plan+') · [Versioned source]('+a.code+')','','```sh',commands,'```','','```jsonl',plan,'```',''].join('\n')
 }
 
+
+// Tie each reader question to a real section, even when the heading is rewritten.
+const guides = {
+  lea: {
+    problem:'Can I start the index?',
+    what:'What LEA decides',
+    why:'Why put the plan in Git?',
+    how:'What we use in development',
+    example:'Follow one result through three tasks',
+    inputs:'Read the input and run the decision',
+    run:'Try it in a real checkout',
+    failures:'When the result surprises you',
+    limits:'A test worth keeping',
+    adapt:'How to adapt it'
+  }
+}
+const questions = {problem:'The problem',what:'What it does',why:'Why this approach',how:'How it works',
+  example:'Try the example',inputs:'Inputs and outputs',run:'Run the code',failures:'Troubleshooting',
+  limits:'Limits',adapt:'Adapt it'}
+export function sheetGuide(a){
+  if(a.category!=='Tech Sheets')return null
+  const guide=guides[a.slug]
+  assert(guide,'Missing Tech Sheet guide for '+a.slug)
+  assert.deepEqual(Object.keys(guide).sort(),Object.keys(questions).sort())
+  const entries = Object.entries(questions).map(([id,label])=>{
+    const heading=guide[id]
+    assert.equal(a.sections.filter(s=>s.heading===heading).length,1,'Missing or ambiguous section '+id)
+    return {id,label,heading}
+  })
+  assert.equal(new Set(entries.map(t=>t.heading)).size,entries.length)
+  return entries
+}
+export function sheetContents(entries){
+  return entries?`<nav class="sheet-contents" aria-label="In this Tech Sheet"><div class="tag">In this Tech Sheet</div>
+    <div>${entries.map(({id,label})=>`<a href="#${id}">${label}</a>`).join('')}</div></nav>`:''
+}

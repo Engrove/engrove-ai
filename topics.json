@@ -1,0 +1,374 @@
+{
+  "terms": {
+    "agents": {
+      "label": "AI agents",
+      "name": "AI agents",
+      "description": "An agent uses a model to choose what to do next, act through tools and check the result. A script that always follows the same steps is a useful point of comparison.",
+      "publisher": "Anthropic",
+      "source": "https://www.anthropic.com/research/building-effective-agents",
+      "checked": "2027-01-01"
+    },
+    "context": {
+      "label": "Context",
+      "name": "Model context",
+      "description": "The information available to a model for one response, including instructions, messages and retrieved documents. An earlier conversation helps only if the relevant material is available now.",
+      "publisher": "Anthropic",
+      "source": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+      "checked": "2027-01-01"
+    },
+    "rag": {
+      "label": "RAG",
+      "name": "Retrieval-augmented generation",
+      "description": "A system looks up relevant material and gives it to a model to help write an answer. You can test what it found separately from what it wrote.",
+      "publisher": "Wikipedia",
+      "source": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+      "checked": "2027-01-01"
+    },
+    "llm": {
+      "label": "LLM",
+      "name": "Large language model",
+      "description": "A model trained on large amounts of data that can generate text one token at a time. A token can be a word, part of a word or punctuation.",
+      "publisher": "Wikipedia",
+      "source": "https://en.wikipedia.org/wiki/Large_language_model",
+      "checked": "2027-01-01"
+    },
+    "gpu": {
+      "label": "GPU",
+      "name": "Graphics processing unit",
+      "description": "A processor that can perform many calculations in parallel. This makes it useful for the matrix operations in model training and generation. A count of model answers alone tells you little about time on the GPU.",
+      "publisher": "Wikipedia",
+      "source": "https://en.wikipedia.org/wiki/Graphics_processing_unit",
+      "checked": "2027-01-01"
+    },
+    "retrieval": {
+      "label": "Retrieval",
+      "name": "Information retrieval",
+      "description": "Finding relevant material in a collection. A search can match the right words and still return the wrong edition of a manual.",
+      "publisher": "Wikipedia",
+      "source": "https://en.wikipedia.org/wiki/Information_retrieval",
+      "checked": "2027-01-01"
+    },
+    "evaluation": {
+      "label": "AI evaluation",
+      "name": "AI evaluation",
+      "description": "A way to test an AI system against explicit criteria. It matters which examples you choose, what you count as success and whether the system can decline to answer.",
+      "publisher": "Anthropic",
+      "source": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+      "checked": "2027-01-01"
+    },
+    "oversight": {
+      "label": "Human oversight",
+      "name": "Human oversight",
+      "description": "A person checks, corrects or approves part of an automated process. A useful review specifies what the person gets to see and what they can change.",
+      "publisher": "IBM",
+      "source": "https://www.ibm.com/think/topics/human-in-the-loop",
+      "checked": "2027-01-01"
+    },
+    "provenance": {
+      "label": "Provenance",
+      "name": "Data provenance",
+      "description": "The history of a result. Which inputs, actions and people or systems produced it? Knowing that history helps you judge whether the result applies here.",
+      "publisher": "W3C",
+      "source": "https://www.w3.org/TR/prov-overview/",
+      "checked": "2027-01-01"
+    },
+    "testing": {
+      "label": "Regression tests",
+      "name": "Regression testing",
+      "description": "Running checks again after a change to find out whether something that used to work has broken. A good test can show the original failure.",
+      "publisher": "Wikipedia",
+      "source": "https://en.wikipedia.org/wiki/Regression_testing",
+      "checked": "2027-01-01"
+    },
+    "statistics": {
+      "label": "Statistics",
+      "name": "Descriptive statistics",
+      "description": "Ways of summarising observations. An average describes a typical value in one sense. A count above a threshold answers a different question about how often a limit is exceeded.",
+      "publisher": "Wikipedia",
+      "source": "https://en.wikipedia.org/wiki/Descriptive_statistics",
+      "checked": "2027-01-01"
+    },
+    "versioning": {
+      "label": "Version control",
+      "name": "Version control",
+      "description": "Keeping a history of changes so that you can name a particular version, compare two versions or recover an earlier one.",
+      "publisher": "Pro Git",
+      "source": "https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control",
+      "checked": "2027-01-01"
+    },
+    "reproducibility": {
+      "label": "Reproducibility",
+      "name": "Computational reproducibility",
+      "description": "Can someone use the same inputs, code and procedure to obtain consistent results? A repeatable calculation can still be answering the wrong question.",
+      "publisher": "National Academies",
+      "source": "https://www.nationalacademies.org/read/25303/chapter/4",
+      "checked": "2027-01-01"
+    },
+    "unicode": {
+      "label": "Unicode",
+      "name": "Unicode and case mapping",
+      "description": "Unicode assigns numbers to text characters. Converting between upper and lower case can change the number of characters. This matters when building keys for search.",
+      "publisher": "Unicode Consortium",
+      "source": "https://www.unicode.org/faq/casemap_charprop.html",
+      "checked": "2027-01-01"
+    },
+    "publishing": {
+      "label": "Web publishing",
+      "name": "Publishing data on the web",
+      "description": "Giving readers and software stable addresses, descriptions and usable formats for the same material. A working page is only one part of that job.",
+      "publisher": "W3C",
+      "source": "https://www.w3.org/TR/dwbp/",
+      "checked": "2027-01-01"
+    },
+    "knowledge": {
+      "label": "Knowledge management",
+      "name": "Knowledge management",
+      "description": "The work of keeping knowledge usable as it changes. Who can update an entry, and how will a reader know which version to use?",
+      "publisher": "Wikipedia",
+      "source": "https://en.wikipedia.org/wiki/Knowledge_management",
+      "checked": "2027-01-01"
+    },
+    "raci": {
+      "label": "RACI",
+      "name": "RACI responsibility matrix",
+      "description": "For each task, identify who does the work (Responsible), who owns the outcome (Accountable), who gives input (Consulted) and who needs an update (Informed).",
+      "publisher": "Wikipedia",
+      "source": "https://en.wikipedia.org/wiki/Responsibility_assignment_matrix",
+      "checked": "2027-01-01"
+    }
+  },
+  "notes": {
+    "agent-readable-publishing": {
+      "tags": [
+        "publishing",
+        "provenance"
+      ],
+      "connection": {
+        "topic": "agents",
+        "text": "An agent that reads an article as data needs a route back to the same evidence a reader sees on the page."
+      },
+      "related": [
+        "format-parity-audit",
+        "the-missing-menu-link"
+      ]
+    },
+    "format-parity-audit": {
+      "tags": [
+        "publishing",
+        "testing",
+        "reproducibility"
+      ],
+      "connection": {
+        "topic": "context",
+        "text": "If a model receives a plain text export that omits a qualification, it has different evidence from someone reading the page."
+      },
+      "related": [
+        "agent-readable-publishing",
+        "the-missing-menu-link"
+      ]
+    },
+    "human-and-ai": {
+      "tags": [
+        "oversight",
+        "llm"
+      ],
+      "connection": {
+        "topic": "raci",
+        "text": "A writer can draft a test while a publisher decides what counts as success. A responsibility matrix makes that division explicit."
+      },
+      "related": [
+        "who-can-correct-a-fact",
+        "starting-over"
+      ]
+    },
+    "keep-the-winner": {
+      "tags": [
+        "evaluation",
+        "statistics",
+        "llm"
+      ],
+      "connection": {
+        "topic": "gpu",
+        "text": "On a GPU, the time needed to compare prompts depends on their length and how requests are grouped. The example counts answers. To budget hardware time, measure the runs as well."
+      },
+      "related": [
+        "measure-abstention",
+        "same-mean-different-wait"
+      ]
+    },
+    "lea": {
+      "tags": [
+        "versioning",
+        "testing",
+        "provenance"
+      ],
+      "connection": {
+        "topic": "agents",
+        "text": "An agent taking over a plan can ask which test applies to the current revision before it starts a dependent task. The checker in this example is deterministic."
+      },
+      "related": [
+        "revision-evidence",
+        "when-did-i-look"
+      ]
+    },
+    "measure-abstention": {
+      "tags": [
+        "evaluation",
+        "retrieval"
+      ],
+      "connection": {
+        "topic": "rag",
+        "text": "When a search supplies no evidence, check whether the generator declines to answer. Also try a case with good evidence to catch a system that always declines."
+      },
+      "related": [
+        "versioned-retrieval",
+        "keep-the-winner"
+      ]
+    },
+    "one-word-one-key": {
+      "tags": [
+        "unicode",
+        "retrieval",
+        "reproducibility"
+      ],
+      "connection": {
+        "topic": "rag",
+        "text": "If the indexer and the search tool turn one word into different keys, a passage can disappear before the model has a chance to read it."
+      },
+      "related": [
+        "versioned-retrieval",
+        "format-parity-audit"
+      ]
+    },
+    "revision-evidence": {
+      "tags": [
+        "versioning",
+        "provenance",
+        "testing"
+      ],
+      "connection": {
+        "topic": "agents",
+        "text": "An agent reporting a release needs to distinguish the revision it tested from the one a reader opened. A successful test establishes only part of that story."
+      },
+      "related": [
+        "lea",
+        "three-objections"
+      ]
+    },
+    "same-mean-different-wait": {
+      "tags": [
+        "statistics",
+        "reproducibility"
+      ],
+      "connection": {
+        "topic": "evaluation",
+        "text": "Two assistants could have the same average response time. If readers give up after fifteen seconds, count how often each assistant crosses that limit. The study measures bus waits."
+      },
+      "related": [
+        "keep-the-winner",
+        "measure-abstention"
+      ]
+    },
+    "starting-over": {
+      "tags": [
+        "context",
+        "knowledge"
+      ],
+      "connection": {
+        "topic": "llm",
+        "text": "When another language model picks up a task, a short record of the decision and its evidence gives it something concrete to work from."
+      },
+      "related": [
+        "human-and-ai",
+        "who-can-correct-a-fact"
+      ]
+    },
+    "the-missing-menu-link": {
+      "tags": [
+        "testing",
+        "publishing"
+      ],
+      "connection": {
+        "topic": "retrieval",
+        "text": "Try the same check on a search index. Start with the documents that should be there and look for each one. Inspecting only the documents that came back can hide a missing source."
+      },
+      "related": [
+        "format-parity-audit",
+        "versioned-retrieval"
+      ]
+    },
+    "three-objections": {
+      "tags": [
+        "reproducibility",
+        "provenance"
+      ],
+      "connection": {
+        "topic": "evaluation",
+        "text": "A second model’s criticism is a candidate test case. Run it against the original claim and decide whether the result really contradicts it."
+      },
+      "related": [
+        "revision-evidence",
+        "human-and-ai"
+      ]
+    },
+    "two-verdicts": {
+      "tags": [
+        "publishing",
+        "testing"
+      ],
+      "connection": {
+        "topic": "agents",
+        "text": "When an agent cannot open a page, it can report the failed observation. Establishing what a reader sees takes a separate check."
+      },
+      "related": [
+        "revision-evidence",
+        "when-did-i-look"
+      ]
+    },
+    "versioned-retrieval": {
+      "tags": [
+        "retrieval",
+        "versioning",
+        "context"
+      ],
+      "connection": {
+        "topic": "rag",
+        "text": "This experiment stops at retrieval. In a RAG system the next step would be to give the selected passage to a language model. A retired manual could then shape its answer."
+      },
+      "related": [
+        "measure-abstention",
+        "one-word-one-key"
+      ]
+    },
+    "when-did-i-look": {
+      "tags": [
+        "versioning",
+        "testing",
+        "provenance"
+      ],
+      "connection": {
+        "topic": "context",
+        "text": "A release check in an agent’s context describes a moment in time. After a rollback, the agent needs a fresh observation before it can describe the live page."
+      },
+      "related": [
+        "revision-evidence",
+        "lea"
+      ]
+    },
+    "who-can-correct-a-fact": {
+      "tags": [
+        "knowledge",
+        "oversight",
+        "provenance"
+      ],
+      "connection": {
+        "topic": "raci",
+        "text": "An AI could draft a correction, an editor could own the decision, a specialist could advise and subscribers could receive the update. These are four different roles."
+      },
+      "related": [
+        "human-and-ai",
+        "starting-over"
+      ]
+    }
+  }
+}

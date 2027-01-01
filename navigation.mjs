@@ -5,6 +5,7 @@ const primary = [
   ['/human-ai/', 'Human + AI'], ['/sources/', 'Sources']
 ]
 const more = [
+  ['/topics/', 'Topics'],
   ['/follow/', 'Follow'],
   ['/journey/', 'Our journey'], ['/updates/', 'Update log'],
   ['/about/', 'About'], ['/privacy/', 'Privacy'], ['/for-agents/', 'For agents']

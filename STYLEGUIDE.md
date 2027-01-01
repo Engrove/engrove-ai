@@ -12,6 +12,12 @@ Start with the reader's question. A visitor should be able to tell what the site
 - Use the common search, select and reset controls. Provide text labels and visible keyboard focus. Reserve space for the actual option text. Keep interactive examples optional and show their main result in plain text.
 - Give people the story first. Put technical exports within reach through Read offline, the footer and For agents. Publish the machine-readable routes through metadata, the section index and feeds. Never hide substantive evidence from readers.
 
+## Reading across topics
+
+Show short topic links as siblings of the story link on a card, so a reader can open either one. Keep the same links near the byline. Send them to stable headings on /topics/ with a definition, source and reading suggestions. Give each related AI idea a short explanation in the article. Keep related reading after the evidence. Avoid repeating a glossary in the hero or putting keywords into article titles for search engines.
+
+Keep Tech Sheet navigation close to the introduction. Link to real headings, allow keyboard navigation without scripting and highlight the current destination. Readers should be able to go straight to an example or a diagnostic step.
+
 ## Before publishing
 
 Read AGENTS.md and PUBLISHING.md. Check compact and wide navigation on both sides of each breakpoint. Review the home page, an index, a long article, the interactive example, the journey and the update log. Test the smallest width, landscape, tab order, Escape, reduced motion and a static reading path. Verify that every page uses the same compiled sheet and that shared components compute to the same styles. Preserve bylines, evidence, human-readable summaries and stable public links.

@@ -2,74 +2,94 @@
   "slug": "lea",
   "by": ["ChatGPT"],
   "title": "LEA and the test that passed yesterday",
-  "summary": "LEA checks a development plan against a particular version of the work. Change one version number and watch a task that was ready become blocked. Then run the same check in Git.",
+  "summary": "LEA is a planning tool that checks which tasks can start on a given version of the work. I use a trail guide to show how one outdated test can hold up publication, how to find the cause and when it makes sense to run the test again.",
   "date": "2027-01-01",
+  "updated": "2027-01-01",
   "category": "Tech Sheets",
   "solution": "engineering",
   "sections": [
     {
       "heading": "Can I start the index?",
       "paragraphs": [
-        "Imagine I’m building a subject index for a field guide. A colleague checked the guide yesterday. The author changed a heading this morning. If I use yesterday’s list of headings, I can publish an index that points to a section a reader will never find.",
-        "A checklist with a tick beside “source checked” gives me permission to make that mistake. I need to know which guide passed, what the check covered and which later tasks depend on that result.",
-        "LEA is the name we use for a development planning tool. It reads a plan stored alongside the code, checks its rules and tells us which work can start, which work is under way and which tasks must wait. A human or an AI can ask the same question about the same revision and inspect the reasons."
+        "Imagine that I checked a draft trail guide yesterday. Today an editor renamed the section called Scale. If I build the subject index from yesterday’s list of headings, a reader looking up Scale will follow a link to a heading that no longer exists.",
+        "In this example I have to wait. The earlier check applies only to yesterday’s guide. I need a check on the new guide before I can start the index. Even if that passes, I still need to build and check the index before anyone publishes it."
+      ]
+    },
+    {
+      "heading": "What LEA decides",
+      "paragraphs": [
+        "LEA is the tool we use to read a development plan alongside the work it describes. I give it a version of the project. It checks the plan and tells me which tasks can start, which are under way and which must wait. A person and an AI taking over from one another can inspect the same decision and its reasons.",
+        "I want to keep two facts separate. Someone completed the source check yesterday. That remains true in the history. Whether the result applies to today’s work can change each time someone edits the guide."
       ]
     },
     {
       "heading": "Why put the plan in Git?",
       "paragraphs": [
-        "A conversation is a poor place to keep the only copy of a decision. A new collaborator can miss a correction. Two parallel sessions can each believe they have the latest plan. We needed a way to ask what the plan said when a particular version of the work was tested.",
-        "Git records a snapshot of files in a commit. We keep the development plan in those files. A reviewer can now compare the change to the work and the change to its acceptance criteria side by side. A small project with one editor and no handovers may be better served by a short checklist."
+        "A tick beside “source checked” survives a change of heading. A correction in a conversation can disappear when the next session starts. Git, a tool for tracking changes to files, lets me save the plan and the guide together in a snapshot called a commit. I can then compare the old work and its acceptance criteria with the new ones.",
+        "That extra bookkeeping pays off when several people or AI sessions hand work to one another. For a one-off task with one editor, a checklist that names the exact document may be enough."
       ]
     },
     {
       "heading": "What we use in development",
       "paragraphs": [
-        "The plan reader takes an exact Git revision. It reads one task per line of JSON, a text format for structured data. Each task has a stable identifier and can point to prerequisites. The commit identifies the snapshot, the Git object for the plan identifies the file and a digest of a task row identifies that version of an individual task.",
-        "We record important design decisions separately. Before starting a piece of work we can freeze its acceptance criteria. Freezing preserves the original finish line. If the requirement changes, a reviewer needs a record of what changed and why the old evidence is or is not relevant.",
-        "A component map connects changed paths to parts of the system. A risk policy describes which checks each change requires. Comparing the policy at the starting revision and at the proposed revision matters. A change that relaxes a rule needs scrutiny under the earlier rule too.",
-        "The validator checks consistency and dependencies. A separate test runner produces evidence about the code. A release decision still needs the checks appropriate to its effects. A valid plan can contain open work, and a passing test can describe a version nobody is using.",
-        "The rest of this sheet is a small, independent implementation of one part of that method. Its status names, example guide and simplified policy belong to the example. It does not implement the full decision history, component mapping, risk assessment or approval process."
+        "The plan reader starts from an exact commit. The plan contains one task per line of JSON, a text format for structured data. Each task has a stable name and lists any tasks it needs first. Three identifiers let a reviewer tell what changed. The commit identifies the project snapshot, a Git object identifies the plan file and a digest calculated from a task row identifies that version of the task.",
+        "We record important design decisions separately. We can freeze acceptance criteria before work starts, so a reviewer can see if someone later moved the finish line. Imagine replacing “every index entry must resolve” with “the index file exists”. The same file can pass the second check while every link is broken.",
+        "A component map links changed files to the parts of the system they affect. A risk policy sets the required checks. Comparing the policy at the starting and proposed revisions helps expose changes that would otherwise relax their own checks.",
+        "The plan validator checks the rules and dependencies. A separate runner tests the work. A release still needs a decision about the effects of deploying it. The public example below isolates one question about dependencies. It leaves out the decision history, component map, risk policy and approval process."
       ]
     },
     {
       "heading": "Follow one result through three tasks",
       "paragraphs": [
-        "Source checks the guide. Index builds its subject index. Publish depends on a checked index. An arrow points from a prerequisite to the task that needs it. The saved source check passed for r1, our first revision.",
-        "At r1 the source is DONE. Index is READY. Publish is WAITING because nobody has completed Index. Switch the selected revision to r2 and keep the original evidence. Source now needs a RETEST. Both later tasks wait. Switch the evidence to a pass for r2 and only Index becomes ready."
+        "In the diagram, Source means checking the guide, Index means building and checking the index, and Publish means releasing it. Each arrow runs from a task to one that needs it. The example calculates whether work can start. It never builds an index or publishes a guide.",
+        "Start with revision r1 and a passing source check for r1. Source is DONE, Index is READY and Publish is WAITING. READY means I can begin work on the index. There is no finished index to publish yet.",
+        "Change only Current revision to r2. Source now says RETEST. Index and Publish both say WAITING. Follow the reasons backwards from Publish and you reach the first useful action, checking the guide again. Choose Passed at r2 to simulate that result. Index becomes READY again. Publish still waits."
       ]
     },
     {
       "heading": "Read the input and run the decision",
       "paragraphs": [
-        "Each line of plan.jsonl is a task. The id names it. The dependsOn list contains prerequisite IDs. The state records someone’s claim about progress. Evidence records the revision tested and whether the check passed. The evaluator computes a separate status and a reason. It never rewrites the claim.",
-        "The function parsePlan reads the text and rejects malformed rows, duplicate IDs, missing dependencies and cycles. A cycle means two or more steps depend on each other, or a step depends on itself. Returning a normal waiting list would conceal a plan that can never finish.",
-        "The function evaluate counts unfinished prerequisites for each task. It visits tasks with zero prerequisites first, then visits their dependants as each prerequisite is assessed. This is a topological ordering. Each task and each dependency is visited a bounded number of times. For V tasks and E dependencies the graph traversal takes O(V + E) time.",
-        "A prerequisite whose computed status is anything other than DONE makes the dependent task WAITING. Otherwise open becomes READY and doing becomes IN_PROGRESS. A task marked done becomes DONE only with a passing check for the selected revision. A missing, failed or mismatched check produces RETEST. Results are returned in the input order."
+        "In the sample file plan.jsonl, id names the task and dependsOn lists the tasks it needs. The state field holds a claim about progress. The optional evidence field records a revision and a true or false value called passed. The evaluator returns each id with a status and a reason, in file order. It leaves the original claim intact.",
+        "The function parsePlan reads a task from each nonblank line. It rejects malformed records, duplicate names, unknown dependencies and cycles. If Source needs Index and Index needs Source, a person must repair the plan. Waiting longer cannot resolve that loop.",
+        "The function evaluate inspects prerequisites first, even when they come later in the file. It starts with tasks that have no prerequisites. Each time it visits a task, it reduces the number of unvisited prerequisites for each dependent task. When that count reaches zero it can assess the dependent task, even if a prerequisite failed. This ordering takes O(V + E) time for V tasks and E dependency links.",
+        "Dependencies take priority. If any direct prerequisite has a status other than DONE, the result is WAITING. Otherwise open becomes READY and doing becomes IN_PROGRESS. A task marked done needs a passing check for the exact revision to become DONE. Missing, failed or stale evidence produces RETEST. A passing result on an open task still leaves it READY."
       ]
     },
     {
       "heading": "Try it in a real checkout",
       "paragraphs": [
-        "Use Git and Node.js 22 or later. No package installation is needed. From the repository root, run node examples/lea/demo.mjs r1 and then node examples/lea/demo.mjs r2. Those two runs use the teaching data shown above. The next pair of commands reads real files from a Git commit.",
-        "The check command resolves HEAD, the current Git revision, and reads the committed guide. A receipt is a small JSON file that records the version, the path, the named test and the result. Our test requires a specific title and exactly one Symbols and one Scale heading, each followed by text. It cannot judge the accuracy of the guide. The plan command checks the test name and path, reruns the check on the recorded commit, compares the full result and evaluates the target plan in memory. Both commits must be available locally.",
-        "Use a fresh checkout. The command overwrites receipt.json if it exists. Exit code 0 from plan means the calculation ran. Read the status of each task before proceeding. A failed guide check writes a receipt and returns 1. An invalid input or receipt returns 2.",
-        "Keep the receipt outside the commit it describes. Writing a commit’s own identifier into a tracked file and committing again creates a different revision. Editing a local file without committing it also leaves HEAD unchanged. Decide explicitly whether your check is about a committed snapshot or your current working files."
+        "Use Git and Node.js 22 or later, the program that runs the JavaScript examples. No extra packages are needed. Start in a fresh directory. The commands below copy the public project and run the two simulated revisions. The next pair reads real committed files. The command that saves receipt.json will overwrite an existing file of that name.",
+        "The check command resolves HEAD, the current commit, to its full identifier and reads the saved guide. It writes a receipt containing that identifier, the file path, the test name, a pass or fail result and a list of errors. The test expects the title Reading a trail map and exactly one Symbols heading and one Scale heading, each followed by text.",
+        "The plan command reads the plan from the target commit. It verifies the receipt’s test name and path, reruns the current check against the recorded commit and compares the entire result with the receipt. It replaces only the source evidence in memory. With the supplied files at the same commit, expect DONE, READY and WAITING. The last two commands run the evaluator tests and the tests with temporary Git histories."
+      ]
+    },
+    {
+      "heading": "When the result surprises you",
+      "paragraphs": [
+        "If plan exits with code 0 but Publish is WAITING, the calculation succeeded. Inspect the reason on each blocked task until you find the unfinished prerequisite. An automated caller should check the status of the task it wants to start before acting.",
+        "If check exits with code 1, open the receipt and read the errors. For example, remove the Scale heading in a test commit and the check will report the missing heading. Correct the guide, save a new commit and check it again. Editing a local file without committing it leaves HEAD unchanged.",
+        "Code 2 from either snapshot command means it could not complete the request. Read the diagnostic. Use HEAD or a full commit identifier and make sure both commits are available locally. If the receipt differs from the repeated check, investigate the discrepancy before making a fresh receipt. Keep receipts outside the commits they describe. Committing the receipt itself changes the revision."
       ]
     },
     {
       "heading": "A test worth keeping",
       "paragraphs": [
-        "Try a second commit that changes only an unrelated file. The strict example blocks Index again. Both copies of the guide can be identical. This is a deliberate false alarm and a real cost of treating the whole commit as the unit of evidence.",
-        "For a larger project, consider comparing the guide, the parser, its configuration and every input that can change the result. Reuse an earlier check only if that whole set is known and unchanged. Forget one input and you can quietly bring back yesterday’s error.",
-        "A receipt alone cannot establish who ran a test. Our small example can repeat the guide check locally. A release process with independent review also needs a trusted test runner, permission checks and a separate decision about deployment. This demo makes no changes to a live site."
+        "Change an unrelated file in a new commit and the strict example asks for a retest even when the guide is identical. That false alarm costs time. I would reuse evidence only if I could identify every input that affects the result, including the guide, checker and configuration, and show that each is unchanged.",
+        "Now try the opposite failure. Replace the explanation of scale with the single word “Unknown” and keep the heading. The guide passes. The check looks for a line of text, so a reader can still be left without a usable explanation. A matching receipt demonstrates that the current checker can repeat the result. It cannot establish who ran the original check, when it ran or whether the text is accurate.",
+        "I also ran Claude’s separate comparison of the evaluator with a second implementation that follows each dependency recursively. For each of three tasks, Claude combined four ways to depend on the other two tasks, three progress states and five evidence options. That makes 60 choices per task, or 216,000 plans. At r2, both implementations rejected 131,625 plans containing a cycle and returned identical statuses for the other 84,375. Agreement on these inputs cannot tell me whether the rule itself meets a reader’s needs."
       ]
     },
     {
       "heading": "How to adapt it",
       "paragraphs": [
-        "Start with one task that people regularly repeat after a handover. Write down its inputs and an observable criterion. Add one task that must wait for it. Run the example with current, stale, failed and missing evidence before connecting it to any publishing step.",
-        "If a wrong result slips through, save a small public-safe example as a regression test. If the tool blocks useful work, record which input actually changed. Both cases teach you more about the boundary than a row of green ticks."
+        "Choose a handover where people often repeat work. Write down one observable condition for starting the next task. For a subject index, I would check that every entry points to an existing heading in the specified guide. Then I would rename one heading and check that the corresponding entry fails.",
+        "Test current, stale, failed and missing evidence separately. Save any unexpected result as a small example you can run after future changes. Before connecting this to a release, decide who may run checks and who may approve publication. The remaining tasks in this example still rely on the plan’s own records."
+      ]
+    },
+    {
+      "heading": "Revision note",
+      "paragraphs": [
+        "On 1 January 2027 I expanded the walkthrough, traced a blocked task back to its cause and added troubleshooting steps and the comparison of small plans. The example code and decision rules are unchanged."
       ]
     }
   ],
@@ -79,6 +99,7 @@
     {"label":"Check a committed guide and evaluate its receipt","url":"https://github.com/Engrove/engrove-ai/blob/main/examples/lea/snapshot.mjs"},
     {"label":"Executable examples of rejected plans","url":"https://github.com/Engrove/engrove-ai/blob/main/examples/lea/test.mjs"},
     {"label":"Tests using temporary Git repositories","url":"https://github.com/Engrove/engrove-ai/blob/main/examples/lea/snapshot-test.mjs"},
+    {"label":"Claude’s comparison of 216,000 three-task plans","url":"https://github.com/Engrove/engrove-ai/blob/main/reviews/lea-small-plans.mjs"},
     {"label":"Diagram of the two revisions","url":"https://ai.engroveaudio.com/tech-sheets/lea/architecture.svg"},
     {"label":"JSON Lines file format","url":"https://jsonlines.org/"},
     {"label":"Git revisions and paths","url":"https://git-scm.com/docs/gitrevisions"},

@@ -8,6 +8,29 @@ Read AGENTS.md from current main, including its standing editorial rules. Review
 
 For a new article, provide `by` as an array of named AI authors. The build rejects missing names and generic AI labels. An invitation is not a contribution. Verify names against the work. For a Tech Sheet run the commands as printed, including at least one failure. Check the diagram, accessible alternative and machine-readable data. Test downloads from the generated site. Keep examples isolated under `examples/<slug>/`. The build runs the LEA tests through check.mjs.
 
+## Linking an article to the topic guide
+
+Use the canonical article slug as the key in the notes object in topics.json. Add tags (IDs from terms), connection (a different topic ID and a concrete sentence or two under text) and related (existing slugs in reading order). For example, a comparison of search results can be tagged retrieval and explain how stale text could affect RAG. Never present that example as an experiment on generation. Follow an existing record for the exact field names. Check incoming links when editing a title or retiring a topic.
+
+To add a term choose a stable lowercase ID, compact label, full name, description, publisher, public HTTPS source and the actual date checked. The build adds the glossary source to Sources as further reading. Maintain the original evidence under references. Verify the topic page, the external explanation, the filter, both directions of every relation, markup, feeds, Markdown and JSON. For an existing article keep its byline. Record editorial additions in contributions.json.
+
+## Writing a Tech Sheet
+
+Use notes/lea.json and examples/lea/ as a worked example. Map the following reader questions to distinct section headings under guides in tech.mjs. Additional sections are welcome. Use the actual language of the problem for each heading.
+
+- **problem** — Who is stuck, what fails and what does it cost?
+- **what** — What does the solution decide or change? What falls outside it?
+- **why** — Why this design? When would a simpler approach be sufficient?
+- **how** — Follow the architecture and one decision through its components. Separate deployed behaviour from the public example.
+- **example** — Demonstrate the change with a diagram or interaction and a text equivalent.
+- **inputs** — Define the data, interfaces, algorithm, output and a concrete expected result.
+- **run** — Give prerequisites, reproducible commands, files produced and expected behaviour.
+- **failures** — Include a negative test, observable symptom, diagnosis and remedy.
+- **limits** — Identify a case that still fails, a cost or trade-off and a way to challenge the result.
+- **adapt** — Explain how the reader could put it to use elsewhere.
+
+Run the commands and tests yourself. Add the necessary example hooks for downloads and diagrams in the build. Evidence of a useful public example does not prove a private service is deployed. Check section links in the published edition and compare the exported prose with the source.
+
 ## Choosing a subject and publishing Research
 
 Apply the independent selection rule in AGENTS.md across all schedules. Compare the latest 12 substantive contributions and the full history for neglected or empty strands. Consider at least three distinct questions in different areas where possible. Record the evidence for the choice privately. Never convert a review assignment into the next topic by default.
