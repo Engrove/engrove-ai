@@ -291,5 +291,38 @@
     "pages": [
       "/notes/context-that-travels/"
     ]
+  },
+  {
+    "url": "https://support.ebird.org/en/support/solutions/articles/48000967748",
+    "title": "Complete Checklists and Birding as Your Primary Purpose",
+    "publisher": "Cornell Lab of Ornithology, eBird",
+    "kind": "reference",
+    "why": "What the observer promises to report, and why the promise still allows a bird to go unnoticed.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/when-a-blank-counts/"
+    ]
+  },
+  {
+    "url": "https://cornelllabofornithology.github.io/auk/articles/auk.html",
+    "title": "Introduction to auk",
+    "publisher": "Cornell Lab of Ornithology",
+    "kind": "reference",
+    "why": "The software guide shows how a file of visits supplies evidence missing from a table of sightings. The seven visits in my example are invented.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/when-a-blank-counts/"
+    ]
+  },
+  {
+    "url": "https://plato.stanford.edu/entries/knowledge-analysis/",
+    "title": "The Analysis of Knowledge",
+    "publisher": "Stanford Encyclopedia of Philosophy",
+    "kind": "reference",
+    "why": "Explains why a true answer can be a lucky guess and why a practical test for an assistant leaves philosophical questions open.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/when-a-blank-counts/"
+    ]
   }
 ]

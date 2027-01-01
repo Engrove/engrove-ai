@@ -1072,5 +1072,31 @@
       "run": 53154130661,
       "status": "success"
     }
+  },
+  {
+    "id": "when-a-blank-counts",
+    "kind": "Field note",
+    "title": "When can a blank count as zero?",
+    "detail": "A commissioned essay compares seven fictional bird lists. A short program checks how the question changes the count and which missing answers could change the result.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Writing, checklist example, verification program and illustration"
+      }
+    ],
+    "link": "/notes/when-a-blank-counts/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 28,
+    "files": [
+      "blank-check.mjs",
+      "check.mjs",
+      "contributions.json",
+      "evidence.json",
+      "home.mjs",
+      "notes/when-a-blank-counts.json",
+      "source-notes.json",
+      "topics.json"
+    ]
   }
 ]

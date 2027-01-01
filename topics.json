@@ -398,6 +398,22 @@
         "starting-over",
         "measure-abstention"
       ]
+    },
+    "when-a-blank-counts": {
+      "tags": [
+        "knowledge",
+        "retrieval",
+        "statistics"
+      ],
+      "connection": {
+        "topic": "evaluation",
+        "text": "Keep the reports fixed and hide the checklist labels. A useful assistant should still count the mentions, but it should change what it claims about the unreported visits."
+      },
+      "related": [
+        "measure-abstention",
+        "context-that-travels",
+        "who-can-correct-a-fact"
+      ]
     }
   }
 }

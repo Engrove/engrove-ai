@@ -12,6 +12,22 @@ function illustration(slug){
     <path d="M-11 79l18 13 3-11-24 8zM-36 106l14 18 5-9-28 1z" fill="${orange}"/></g>`
   let drawing
   switch(slug){
+    case 'when-a-blank-counts':
+      drawing=`<rect width="396" height="190" fill="#d9e5e3"/>
+        <circle cx="238" cy="82" r="67" fill="${orange}"/>
+        <path d="M0 137 Q96 129 196 139 T396 136 V190H0Z" fill="#679497"/>
+        ${repeat(5,i=>`<path d="M${40+i*31} ${151+7*i}h${294-i*56}" stroke="${paper}" stroke-width="2"/>`)}
+        <g fill="none" stroke="${ink}" stroke-width="3">
+          <path d="M50 190Q53 110 24 61M62 190Q81 95 132 64M51 189L70 45M350 190L340 49M346 190Q337 125 301 109M356 190Q348 132 387 73"/>
+          <path d="M68 64l4-34M341 71l-3-31" stroke-width="11" stroke-linecap="round"/>
+          <path d="M75 143Q158 120 222 123T349 98M199 128l9-21m14 19l-2-19"/>
+        </g>
+        <path d="M110 128L176 83Q202 70 217 49C237 19 268 39 263 57L285 63L260 67Q251 123 206 114L176 102L118 142Z" fill="${ink}"/>
+        <path d="M212 76Q247 79 252 65Q238 128 195 108Z" fill="${paper}"/>
+        <path d="M210 85l34 4m-39 4 34 5m-40 3 31 5" stroke="${ink}" stroke-width="3"/>
+        <path d="M151 114Q194 70 224 76Q207 97 151 114Z" fill="#527378"/>
+        <circle cx="249" cy="50" r="6" fill="${paper}"/><circle cx="250" cy="50" r="3" fill="${ink}"/>`
+      break
     case 'context-that-travels':
       drawing=repeat(9,i=>`<path d="M-8 ${106+i*7}Q70 ${46+i*10} 175 ${87+i*7}T410 ${70+i*5}" fill="none" stroke="#c8c9bf"/>`)+
         kite(76,85,.72,-17,'#508fbb')+kite(319,83,.81,26,'#64936b')+kite(193,76,1.22,10,orange)
