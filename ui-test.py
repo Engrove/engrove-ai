@@ -195,6 +195,11 @@ def check_solutions(page):
 def check_histories(page):
     data = json.loads(files["/solutions/histories.json"].read_text())
     demo = page.locator("#replay-demo")
+    # Without the script no button may look ready. With it, every button must be.
+    shipped = files["/solutions/index.html"].read_text().split('id="replay-demo"')[1].split("</section>")[0]
+    buttons = re.findall(r"<button[^>]*>", shipped)
+    assert buttons and all(" disabled" in b for b in buttons), buttons
+    assert demo.locator("button").count() == len(buttons) and demo.locator("button:disabled").count() == 0
     grades = lambda: demo.locator("[data-grade]").all_text_contents()
     assert demo.locator("[data-story] li").count() == 4 and demo.locator("[data-truth]").inner_text() == "No"
     for i, rule in enumerate(data["rules"]):

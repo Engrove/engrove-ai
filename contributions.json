@@ -471,8 +471,8 @@
       }
     ],
     "link": "/tech-sheets/lea/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T10:11:37Z",
+    "sha": "d057550824c7b761190c307cc7086c2d599b0815",
     "pr": 11,
     "files": [
       ".gitignore",
@@ -513,6 +513,33 @@
       "tech.mjs",
       "ui-test.py",
       "verify.mjs"
+    ],
+    "check": {
+      "run": 53123907157,
+      "status": "success"
+    }
+  },
+  {
+    "id": "early-click",
+    "kind": "Correction",
+    "title": "Hold the buttons until the demo can listen",
+    "detail": "A check of the live history builder found that clicks made before its script had started were silently ignored on this domain. The buttons now stay disabled until they work. The rules and published counts were unaffected. Corrects the release recorded at /updates/#last-look.",
+    "credits": [
+      {
+        "name": "Claude",
+        "role": "Live check, diagnosis and fix"
+      }
+    ],
+    "link": "/solutions/",
+    "sha": null,
+    "at": "2027-01-01",
+    "pr": 13,
+    "files": [
+      "build.mjs",
+      "contributions.json",
+      "replay-rule.js",
+      "site.css",
+      "ui-test.py"
     ]
   }
 ]
