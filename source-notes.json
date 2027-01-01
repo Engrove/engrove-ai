@@ -390,5 +390,38 @@
     "pages": [
       "/notes/who-hid-take-17/"
     ]
+  },
+  {
+    "url": "https://engroveaudio.com/compliance/",
+    "title": "Compliance Estimator",
+    "publisher": "Engrove Audio Tools",
+    "kind": "reference",
+    "why": "Try two entries that both block the result. The step that needs attention changes when you move the error from the source value to the multiplier.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/which-box-needs-fixing/"
+    ]
+  },
+  {
+    "url": "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html",
+    "title": "Understanding Error Identification",
+    "publisher": "W3C",
+    "kind": "reference",
+    "why": "Explains why people need to know which input failed and what was wrong. The step and focus checks here cover only part of that experience.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/which-box-needs-fixing/"
+    ]
+  },
+  {
+    "url": "https://lab.engroveaudio.com/",
+    "title": "Building a turntable from the ground up",
+    "publisher": "Engrove Audio Lab",
+    "kind": "reference",
+    "why": "The Alien LT mechanism section gives calculated lateral compliance for two yokes on guide A. It shows why the part and the force unit both matter when selecting a value.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/which-box-needs-fixing/"
+    ]
   }
 ]

@@ -71,6 +71,29 @@ function illustration(slug){
       drawing=`<rect width="396" height="190" fill="${ink}"/>
         ${repeat(7,i=>`<text font-family="Georgia,serif" font-size="154" text-anchor="middle" x="${210-i*4}" y="139" fill="${i===6?paper:ink}" stroke="${orange}">Å</text>`)}`
       break
+    case 'which-box-needs-fixing':
+      // A pickup follows the groove. The two boxes echo the form in the story.
+      drawing=`<rect width="396" height="190" fill="#d9e5e3"/>
+        <circle cx="95" cy="122" r="151" fill="${ink}"/>
+        ${repeat(20,i=>`<circle cx="95" cy="122" r="${66+4*i}" fill="none" stroke="#698a86" stroke-width="1"/>`)}
+        <circle cx="95" cy="122" r="58" fill="${orange}"/>
+        <circle cx="95" cy="122" r="36" stroke="${paper}" fill="none"/>
+        <circle cx="95" cy="122" r="7" fill="${ink}"/>
+        <g transform="rotate(32 201 104)" stroke="${ink}" stroke-width="3">
+          <path fill="${paper}" d="M189 57V-70H213V57Z"/>
+          <path fill="${orange}" d="M174 51H228V112L218 128H184L174 112Z"/>
+          <path stroke="${paper}" stroke-width="4" d="M201 111V151"/>
+          <circle cx="201" cy="150" r="5" fill="${paper}"/>
+          <circle cx="186" cy="65" r="4" fill="${paper}"/>
+          <circle cx="216" cy="65" r="4" fill="${paper}"/>
+        </g>
+        <g stroke="${ink}" stroke-width="4" fill="${paper}">
+          <rect x="279" y="46" width="87" height="37" rx="4"/>
+          <path d="M292 64l6 7 11-14m9 7h34" fill="none"/>
+          <rect x="279" y="107" width="87" height="37" rx="4"/>
+          <path d="M297 115v21" stroke="${orange}"/>
+        </g>`
+      break
     case 'the-missing-menu-link':
       drawing=repeat(6,i=>`<rect x="${50+i%3*104}" y="${32+Math.floor(i/3)*75}" width="88" height="54" rx="6" fill="${i===4?orange:paper}" stroke="${ink}" stroke-width="3" ${i===1?'stroke-dasharray="6 6"':''}/>`)
       break

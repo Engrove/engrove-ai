@@ -214,5 +214,16 @@
       "A second trap sits on the page break",
       "Two checks you can run"
     ]
+  },
+  "which-box-needs-fixing": {
+    "evidence_status": "empirical",
+    "caveats": [
+      "Sixteen scripted form cases and a desktop browser check with synthetic values. The checks cover guidance and input handling. They do not measure error rates, screen reader usability or cartridge performance."
+    ],
+    "result_sections": [
+      "Two ways to get no answer",
+      "Where the next keystroke lands",
+      "What reached the web"
+    ]
   }
 }
