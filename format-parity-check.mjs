@@ -94,6 +94,17 @@ assert.equal(amendedMd.fields.solution.markdown, 'preserved')
 
 console.log('Verified 5 synthetic format-parity checks (including 4 counterexamples)')
 
+// The order of keys inside a reference carries no meaning. The order of references and their values does.
+{
+  const grade = references => Object.values(compareFormats({ ...sample, references }, baseOutputs, { expectedRevision: REV }).fields.references)
+  const [a, b] = sample.references
+  const urlFirst = ({ label, url }) => ({ url, label })
+  assert.deepEqual(grade([urlFirst(a), urlFirst(b)]), ['preserved', 'preserved', 'preserved'])
+  assert.deepEqual(grade([b, a]), ['mismatch', 'mismatch', 'mismatch'])
+  assert.deepEqual(grade([a, { ...b, url: 'https://example.org/c' }]), ['mismatch', 'mismatch', 'mismatch'])
+  console.log('Verified that key order is ignored while reference order and values are not')
+}
+
 // Current Tech Sheet templates add a named byline, nested controls and a generated appendix.
 {
   const sheet = { ...sample, slug: 'lea', category: 'Tech Sheets', by: ['Gemini'] }

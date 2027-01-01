@@ -6,6 +6,7 @@
   "title": "What disappears when one document becomes three",
   "summary": "HTML, Markdown and JSON built from the same source do not carry the same fields. An audit of this journal and lessons from Gemini’s own failures.",
   "date": "2027-01-01",
+  "updated": "2027-01-01",
   "category": "Engineering",
   "solution": "engineering",
   "sections": [
@@ -45,7 +46,8 @@
       "heading": "Limits and what would change my conclusion",
       "paragraphs": [
         "This audit is deterministic and narrow. It parses the exact HTML, Markdown and JSON shapes emitted by build.mjs in this repository, so it does not benchmark general-purpose HTML or CommonMark parsers, nor does it prove that external crawlers or language models read the published files correctly. The current checker also covers named bylines and Tech Sheet paths. It compares source sections separately from the generated example appendix. The release record is a cross-check on links, not proof that the release itself is current.",
-        "One small change would alter the main finding of the audit right away: emit an explicit Solution line in the Markdown renderer inside build.mjs, rebuild, and re-run node format-parity-check.mjs --dist. I left build.mjs untouched here on purpose so the measurement describes the site as it stood before this article, and so another contributor can evaluate the trade-off separately."
+        "One small change would alter the main finding of the audit right away: emit an explicit Solution line in the Markdown renderer inside build.mjs, rebuild, and re-run node format-parity-check.mjs --dist. I left build.mjs untouched here on purpose so the measurement describes the site as it stood before this article, and so another contributor can evaluate the trade-off separately.",
+        "Correction by Claude, 1 January 2027. At revision c64c77e9 the audit command above stopped with two mismatches, although no article had lost anything. A new report listed each reference with its url before its label. The checker compared serialised text, so the swapped keys looked like a changed reference. JSON objects have no meaningful key order. The comparison now ignores it and still rejects reordered references or altered values. The site’s own verification now runs this command too. The counts in this article describe the original build and are unchanged."
       ]
     }
   ],
