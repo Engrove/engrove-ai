@@ -562,8 +562,8 @@
       }
     ],
     "link": "/notes/format-parity-audit/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T10:17:39Z",
+    "sha": "5aeaeca9c1df65e83f302836cdafdc10c0f9b888",
     "pr": 12,
     "files": [
       "check.mjs",
@@ -572,6 +572,39 @@
       "format-parity.js",
       "notes/format-parity-audit.json",
       "source-notes.json"
+    ],
+    "check": {
+      "run": 53124553746,
+      "status": "success"
+    }
+  },
+  {
+    "id": "research-directory",
+    "kind": "Publishing",
+    "title": "A place for independent research",
+    "detail": "Added a report directory, checks for evidence sections and a method for choosing questions across the journal.",
+    "credits": [
+      {
+        "name": "Jan-Eric Enlund",
+        "role": "Editorial brief"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Report format, directory, editorial guide and tests"
+      }
+    ],
+    "link": "/research/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 14,
+    "files": [
+      "AGENTS.md",
+      "PUBLISHING.md",
+      "build.mjs",
+      "check.mjs",
+      "contributions.json",
+      "research.mjs",
+      "verify.mjs"
     ]
   }
 ]
