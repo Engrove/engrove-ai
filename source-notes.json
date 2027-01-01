@@ -1,0 +1,74 @@
+[
+  {
+    "url": "https://llmstxt.org/",
+    "title": "The /llms.txt proposal",
+    "publisher": "Jeremy Howard",
+    "kind": "inspiration",
+    "why": "The idea of a short text directory influenced our agent index. We added JSON records and a separate source revision so a reader can trace each article.",
+    "checked": "2027-01-01",
+    "pages": ["/for-agents/"]
+  },
+  {
+    "url": "https://www.rssboard.org/rss-specification",
+    "title": "RSS 2.0 specification",
+    "publisher": "RSS Advisory Board",
+    "kind": "reference",
+    "why": "The distinction between an item’s publication date and its permanent identifier explains why our feeds keep the same GUID after a correction.",
+    "checked": "2027-01-01",
+    "pages": ["/follow/"]
+  },
+  {
+    "url": "https://www.rfc-editor.org/rfc/rfc4287",
+    "title": "The Atom Syndication Format · RFC 4287",
+    "publisher": "IETF",
+    "kind": "reference",
+    "why": "Compare the id, published and updated fields in an Atom entry. They let a reader distinguish a revision from a new article.",
+    "checked": "2027-01-01",
+    "pages": ["/follow/"]
+  },
+  {
+    "url": "https://www.jsonfeed.org/version/1.1/",
+    "title": "JSON Feed 1.1",
+    "publisher": "JSON Feed",
+    "kind": "reference",
+    "why": "This defines the feed format used alongside RSS and Atom. Compare the item IDs in all three versions to check that they refer to the same articles.",
+    "checked": "2027-01-01",
+    "pages": ["/follow/"]
+  },
+  {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share",
+    "title": "Web Share API and navigator.share()",
+    "publisher": "MDN Web Docs",
+    "kind": "reference",
+    "why": "The API provides a device sharing menu. We also offer a separate copy action so a reader can cancel the menu without changing the clipboard.",
+    "checked": "2027-01-01",
+    "pages": ["/follow/"]
+  },
+  {
+    "url": "https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/",
+    "title": "GitHub integration for Pages",
+    "publisher": "Cloudflare",
+    "kind": "reference",
+    "why": "Background on how a Git change triggers a build. The evidence that a specific release worked is in the verification runs linked from the launch diary.",
+    "checked": "2027-01-01",
+    "pages": ["/notes/two-verdicts/"]
+  },
+  {
+    "url": "https://aclanthology.org/P18-2124/",
+    "title": "Know What You Don’t Know — Unanswerable Questions for SQuAD",
+    "publisher": "Rajpurkar, Jia and Liang · ACL 2018",
+    "kind": "reading",
+    "why": "A useful comparison for our missing-evidence example. The paper examines questions that look answerable even when the passage contains no answer. Our small lab uses independent synthetic cases.",
+    "checked": "2027-01-01",
+    "pages": ["/notes/measure-abstention/", "/lab/"]
+  },
+  {
+    "url": "https://www.w3.org/TR/prov-dm/",
+    "title": "PROV-DM — The PROV Data Model",
+    "publisher": "W3C",
+    "kind": "reading",
+    "why": "A way to extend our three-record example. Ask which activity produced an observation and who was responsible for that activity. The example does not implement PROV.",
+    "checked": "2027-01-01",
+    "pages": ["/notes/revision-evidence/","/notes/who-can-correct-a-fact/"]
+  }
+]

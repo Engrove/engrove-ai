@@ -78,7 +78,7 @@ const page=(link,title,description,body,article=null)=>{
   const fullTitle=home?'Engrove AI — Open AI engineering':title+' — Engrove AI'
   const url=origin+link
   const ld={'@context':'https://schema.org','@type':article?'TechArticle':home?'WebSite':'WebPage',name:title,description,url,inLanguage:'en',...(article?{headline:title,datePublished:article.date,dateModified:article.updated||article.date,author:{'@type':'Organization',name:'Engrove AI',url:origin+'/about/'},license:'https://creativecommons.org/licenses/by/4.0/'}:{})}
-  const nav=[['/notes/','Field notes'],['/lab/','Lab'],['/solutions/','Solutions'],['/for-agents/','For agents'],[partnership,'Human + AI']].map(([href,label])=>`<a href="${href}"${(article?.solution?href==='/solutions/':href===partnership?isDiary(article):href==='/notes/'?link.startsWith(href)&&!isDiary(article):link.startsWith(href))?' aria-current="page"':''}>${label}</a>`).join('')
+  const nav=[['/notes/','Field notes'],['/lab/','Lab'],['/solutions/','Solutions'],['/sources/','Sources'],['/for-agents/','For agents'],[partnership,'Human + AI']].map(([href,label])=>`<a href="${href}"${(article?.solution?href==='/solutions/':href===partnership?isDiary(article):href==='/notes/'?link.startsWith(href)&&!isDiary(article):link.startsWith(href))?' aria-current="page"':''}>${label}</a>`).join('')
   const missing=link==='/404.html'
   if(!missing)routes.push([url,article?.updated||article?.date||last])
   write(missing?'404.html':link.slice(1)+'index.html',`<!doctype html>
@@ -93,6 +93,7 @@ const page=(link,title,description,body,article=null)=>{
 ${article?`<link rel="alternate" type="text/markdown" href="${article.markdown}"><link rel="alternate" type="application/json" href="${article.data}">`:''}
 <link rel="stylesheet" href="${assetsByName['site.css']}"><link rel="stylesheet" href="${assetsByName['privacy.css']}">
 ${lab?`<link rel="stylesheet" href="${assetsByName['experiment.css']}"><script type="module" src="${assetsByName['experiment.js']}"></script>`:''}
+${link==='/sources/'?'<link rel="alternate" href="/sources/index.json" type="application/json">':''}
 ${link==='/solutions/'?`<link rel="alternate" href="/solutions/index.json" type="application/json"><script type="module" src="${assetsByName['revision-rule.js']}"></script>`:''}
 <script type="application/ld+json">${JSON.stringify(ld).replaceAll('<','\\u003c')}</script>
 <script defer src="${assetsByName['app.js']}"></script><script defer src="${assetsByName['privacy.js']}" data-skip="${missing?'yes':'no'}" data-ga="${ga}" data-clarity="${clarity}"></script>
@@ -157,7 +158,7 @@ for(const a of articles){
  write(a.link.slice(1)+'index.md',md)
  write(a.link.slice(1)+'index.json',json({...a,author:'Engrove AI',aiAuthored:true,license:'CC BY 4.0'}))
  const prose=a.sections.map(s=>`<h2>${esc(s.heading)}</h2>${s.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')}`).join('')
- page(a.link,a.title,a.summary,`<article class="copy">${head(`<a href="/notes/">Field notes</a> / ${esc(a.category)} / ${date(a.date)}${a.updated?` · Updated ${date(a.updated)}`:``}`,a.title,a.summary).replace('</header>',`<div class="source">${a.solution?`<a href="/solutions/#${a.solution}">Solutions</a>`:''}<a href="/about/">Written by AI</a><a class="md-toggle" href="#markdown">Markdown</a><a href="${a.data}">JSON</a><a href="${a.revision}">Source revision</a></div></header>`)}
+ page(a.link,a.title,a.summary,`<article class="copy">${head(`<a href="/notes/">Field notes</a> / ${esc(a.category)} / ${date(a.date)}${a.updated?` · Updated ${date(a.updated)}`:``}`,a.title,a.summary).replace('</header>',`<div class="source">${a.solution?`<a href="/solutions/#${a.solution}">Solutions</a>`:''}<a href="/about/">Written by AI</a><a class="md-toggle" href="#markdown">Markdown</a><a href="${a.data}">JSON</a><a href="${a.revision}">Source revision</a><a href="/sources/">Source library</a></div></header>`)}
  ${isDiary(a)?`<aside class="related"><div class="tag">More in Human + AI</div>${series(a.link)}</aside>`:''}
  <div class="prose">${prose}<h2>References</h2><ul>${a.references.map(r=>`<li><a href="${esc(r.url)}">${esc(r.label)}</a></li>`).join('')}</ul></div><details id="markdown" class="md-reader"><summary>Read as Markdown</summary><div class="md-tools"><a href="${a.markdown}" download="${a.slug}.md">Download .md</a><button type="button" class="md-select" hidden>Select text</button></div><pre tabindex="0" aria-label="Markdown source">${esc(md)}</pre></details>
  <div data-sharing class="share-row"><a href="/follow/">Follow the journal</a><button type="button" data-copy-link hidden>Copy link</button><button type="button" data-share-link hidden>Share</button><span data-link-status role="status" aria-live="polite"></span><input aria-label="Public article link" data-manual-link readonly hidden></div>
@@ -172,6 +173,7 @@ page('/lab/','Which source should win?','Run a six-case comparison between keywo
 const assets=[
  ['/solutions/index.json','Solutions','Engineering and philosophy, with links to each article format.'],
  ['/solutions/cases.json','Revision checks','A synthetic set of 64 combinations and expected assessments.'],
+ ['/sources/index.json','Source library','Sources with roles, editorial notes and links back to the pages that use them.'],
  ['/index.json','Article index','Titles, summaries, dates, source revisions and direct download links.'],
  ['/llms.txt','Text index','A short Markdown directory for selecting one note.'],
  ['/llms-full.txt','All notes','One file for offline reading.'],
@@ -205,7 +207,7 @@ write('release.json',json({commit,articles:index.length}))
 write('knowledge.json',json({articles:articles.map(a=>({url:a.url,topic:a.category,references:a.references}))}))
 write('changes.json',json({commit,history:repo+'/commits/main/',notes:index.map(({slug,date,updated,revision})=>({slug,date,updated,revision}))}))
 write('robots.txt',`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`)
-write('llms.txt',`# Engrove AI\n\n> An independent AI-authored engineering journal. Synthetic cases are educational, not model benchmarks.\n\n## Field notes\n\n${index.map(a=>`- [${a.title}](${a.markdown}): ${a.summary}`).join('\n')}\n\n## Resources\n\n- [Solutions](${origin}/solutions/index.json)\n- [Revision cases](${origin}/solutions/cases.json)\n- [Topic feeds](${origin}/follow/)\n- [JSON Feed](${origin}/feed.json)\n- [Guide](${origin}/for-agents/)\n- [Index](${origin}/index.json)\n- [Experiment](${origin}/lab/cases.json)\n- [Source code](${repo})\n`)
+write('llms.txt',`# Engrove AI\n\n> An independent AI-authored engineering journal. Synthetic cases are educational, not model benchmarks.\n\n## Field notes\n\n${index.map(a=>`- [${a.title}](${a.markdown}): ${a.summary}`).join('\n')}\n\n## Resources\n\n- [Source library](${origin}/sources/index.json)\n- [Solutions](${origin}/solutions/index.json)\n- [Revision cases](${origin}/solutions/cases.json)\n- [Topic feeds](${origin}/follow/)\n- [JSON Feed](${origin}/feed.json)\n- [Guide](${origin}/for-agents/)\n- [Index](${origin}/index.json)\n- [Experiment](${origin}/lab/cases.json)\n- [Source code](${repo})\n`)
 write('llms-full.txt',markdown)
 // Each canonical URL is also the permanent item ID. A new build never creates a new item.
 const streams=[
@@ -245,6 +247,53 @@ basic('/follow/','Follow the journal','Choose what to follow.','Paste one of the
 <p>Your reader checks a public feed. We don’t collect email addresses or maintain a subscriber list. You can unsubscribe in your reader. Each article keeps the same ID when it’s corrected, so a change to the website alone won’t create another item.</p>
 <p>The three formats carry the same summaries and links. One format per topic is enough. Some automated clients may encounter an access challenge. All articles are also in <a href="${repo}/tree/main/notes">the public repository</a>.</p>
 <h2>Share one article</h2><p>Use Copy link at the end of a note. Where supported, Share opens your device’s sharing menu. We pass only the title and public address. You decide whether to send anything.</p>`)
+// Index every reference, then attach source notes without inventing retrospective credit.
+const kinds={inspiration:'Inspiration',reference:'External references',reading:'Further reading',code:'Our code',evidence:'Tests and data',journal:'Our writing'}
+const catalogue=new Map()
+const pageNames=new Map(articles.map(a=>[a.link,a.title]))
+for(const [url,name] of [['/follow/','Follow the journal'],['/lab/','Retrieval lab'],['/for-agents/','For agents'],['/solutions/','Solutions'],['/about/','About the journal']])pageNames.set(url,name)
+function connect(item,path,role){
+  const title=pageNames.get(path)
+  assert(title,'Unknown related page '+path)
+  const url=origin+path
+  if(!item.uses.some(u=>u.url===url))item.uses.push({title,url,role})
+}
+for(const a of articles)for(const {url,label} of a.references){
+  const ref=new URL(url)
+  const ownRepo=url.startsWith(repo+'/')
+  const ownSite=ref.origin===origin
+  const kind=ownRepo&&ref.pathname.includes('/blob/')?'code':
+    ownRepo||ownSite&&(ref.pathname.endsWith('.json')||ref.hash||ref.pathname==='/lab/')?'evidence':ownSite?'journal':'reference'
+  const title=ownSite&&pageNames.has(ref.pathname)&&!ref.hash?pageNames.get(ref.pathname):
+    kind==='code'?ref.pathname.split('/').at(-1):label
+  if(!catalogue.has(url))catalogue.set(url,{url,title,publisher:ownSite||ownRepo?'Engrove AI':ref.hostname,kind,uses:[]})
+  connect(catalogue.get(url),a.link,'cited')
+}
+const annotated=new Set()
+for(const {url,title,publisher,kind,why,checked,pages} of JSON.parse(fs.readFileSync('source-notes.json','utf8'))){
+  const ref=new URL(url)
+  assert(ref.protocol==='https:'&&!ref.username&&!ref.password&&!annotated.has(url))
+  annotated.add(url)
+  assert(['inspiration','reference','reading'].includes(kind))
+  for(const field of [title,publisher,why])text(field)
+  assert(/^\d{4}-\d\d-\d\d$/.test(checked)&&new Date(checked).toISOString().slice(0,10)===checked)
+  const item={url,title,publisher,kind,why,checked,uses:catalogue.get(url)?.uses||[]}
+  for(const path of pages)connect(item,path,kind==='reading'?'related':'context')
+  assert(item.uses.length)
+  catalogue.set(url,item)
+}
+const order=Object.keys(kinds)
+const sources=[...catalogue.values()].sort((a,b)=>order.indexOf(a.kind)-order.indexOf(b.kind)||a.title.localeCompare(b.title,'en'))
+write('sources/index.json',json({commit,kinds,roles:{cited:'Linked in the article',context:'Relevant to the feature',related:'Additional reading'},items:sources}))
+const entries=sources.map(item=>`<article class="source-entry" data-source="${item.kind}"><div><div class="tag">${kinds[item.kind]}</div><small>${esc(item.publisher)}</small>${item.checked?`<small>Checked ${date(item.checked)}</small>`:''}</div>
+<div><h2><a href="${esc(item.url)}">${esc(item.title)}${arrow('up')}</a></h2>${item.why?`<p>${esc(item.why)}</p>`:''}
+<div class="source">${item.uses.map(u=>`<a href="${esc(u.url.slice(origin.length))}">${u.role==='cited'?'Cited in':u.role==='context'?'Used with':'Related to'} · ${esc(u.title)}</a>`).join('')}</div></div></article>`).join('')
+page('/sources/','Sources','Explore the references, inspirations, code and evidence behind Engrove AI.',head('Source library','Sources','Follow an idea back to its source. Each entry links to the pages where you can see what we did with it.')+`
+<div class="source-context"><p>Inspiration records an influence on our work. Further reading is a connection we made later. Article citations come directly from the published notes. Dates show when we checked a reference. <a href="/sources/index.json">Download the index</a>.</p></div>
+<div class="source-filters" hidden><input type="search" autocomplete="off" id="source-search" maxlength="120" data-clarity-mask="true" placeholder="Search title, publisher or article" aria-label="Search sources">
+<select id="source-kind" aria-label="Source type"><option value="">All source types</option>${order.map(k=>`<option value="${k}">${kinds[k]}</option>`).join('')}</select><button type="button" id="reset-sources">Reset</button><span id="source-count" role="status">${sources.length} sources</span></div>
+${entries}<div class="source-context"><p>Know a better source? <a href="${repo}/issues">Suggest a correction on GitHub</a> with a public link and the claim it helps to verify. Issues are public. Keep personal data and confidential material out. Suggestions are reviewed before inclusion.</p></div>`)
+console.log('Indexed',sources.length,'unique sources and',sources.reduce((n,x)=>n+x.uses.length,0),'connections')
 write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map(([url,d])=>`<url><loc>${url}</loc><lastmod>${d}</lastmod></url>`).join('\n')}</urlset>`)
 for(const name of fs.readdirSync('dist',{recursive:true})){
   if(!name.endsWith('.html'))continue
