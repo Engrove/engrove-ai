@@ -114,23 +114,29 @@ async function verify() {
 
   const release = JSON.parse(await get('/release.json'))
   assert.equal(release.commit, sha.toLowerCase(), 'Release commit is ' + release.commit)
-  const { articles,relatedSites } = JSON.parse(await get('/index.json'))
+  const { commit,articles,relatedSites } = JSON.parse(await get('/index.json'))
+  assert.equal(commit, release.commit, 'Stale article index')
   assert(Array.isArray(articles) && articles.length === release.articles, 'Article count mismatch')
-  const ids = new Set()
-  for (const {slug: id, title, url} of articles) {
-    assert(valid(id) && !ids.has(id) && typeof title === 'string' && title.trim(), 'Invalid article ' + id)
-    const path = '/notes/' + id + '/'
-    assert(url === site + path || url === path, 'Wrong article URL for ' + id)
-    ids.add(id)
+  const bySlug = new Map()
+  for (const article of articles) {
+    const {slug: id, title, category, url} = article
+    assert(valid(id) && !bySlug.has(id) && typeof title === 'string' && title.trim(), 'Invalid article ' + id)
+    const path = (category === 'Tech Sheets' ? '/tech-sheets/' : '/notes/') + id + '/'
+    assert.equal(url, site + path, 'Wrong article URL for ' + id)
+    assert.equal(article.link, path)
+    assert.equal(article.markdown, url + 'index.md')
+    assert.equal(article.data, url + 'index.json')
+    bySlug.set(id, article)
   }
-  if (slug) assert(ids.has(slug), 'Missing article ' + slug)
+  if (slug) assert(bySlug.has(slug), 'Missing article ' + slug)
 
   const page = /<html\b/i
-  const [sitemap, guide, start, privacy, sites] = await Promise.all([
+  const [sitemap, guide, start, privacy, sites, solutions] = await Promise.all([
     check('/sitemap.xml', /<urlset\b/i),
     check('/llms.txt', /^\s*[^<\s]/),
     check('/', page), check('/privacy/', page), get('/related-sites.json'),
-    ...['/lab/', '/for-agents/', '/follow/', '/solutions/', '/sources/'].map(path => check(path, page))
+    check('/solutions/', page),
+    ...['/lab/', '/for-agents/', '/follow/', '/sources/'].map(path => check(path, page))
   ])
   const history = await Promise.all([
     check('/journey/', page), check('/updates/', page), get('/journey/index.json'),
@@ -167,15 +173,52 @@ async function verify() {
   assert.deepEqual(directory.items.map(i=>[i.url,i.kind]),articles.filter(a=>a.solution).map(a=>[a.url,a.solution]))
   assert(sample.synthetic && sample.cases.length===64 && sample.cases.filter(c=>c.assessment==='Observed').length===1)
   console.log('Verified Solutions index and 64 synthetic cases')
-  const targets = slug ? [slug] : [...ids]
+  const sheetsPath = '/tech-sheets/'
+  const leaPath = sheetsPath + 'lea/'
+  assert.equal(bySlug.get('lea')?.category, 'Tech Sheets', 'Missing LEA tech sheet')
+  const [sheets, indexText, diagram, plan] = await Promise.all([
+    check(sheetsPath, page), get(sheetsPath + 'index.json'),
+    check(leaPath + 'architecture.svg', /<svg\b/i), get(leaPath + 'plan.jsonl')
+  ])
+  const index = JSON.parse(indexText)
+  assert.equal(index.commit, commit, 'Stale Tech Sheets index')
+  const identities = items => items.map(a => [a.slug, a.category, a.url]).sort()
+  assert.deepEqual(identities(index.items), identities(articles.filter(a => a.category === 'Tech Sheets')))
+  function requireLink(html, from, to) {
+    const anchors = html.matchAll(/<a\b[^>]*\shref="([^"]+)"/gi)
+    assert(Array.from(anchors, m => new URL(m[1], site + from).href).includes(site + to),
+      'Missing link from ' + from + ' to ' + to)
+  }
+  requireLink(start, '/', sheetsPath)
+  requireLink(solutions, '/solutions/', sheetsPath)
+  requireLink(sheets, sheetsPath, leaPath)
+  assert(sitemap.includes('<loc>' + site + sheetsPath + '</loc>'), 'Tech Sheets missing from sitemap')
+  assert(diagram.includes('</svg>'), 'Incomplete LEA diagram')
+  const tasks = plan.trim().split(/\r?\n/).map(line => JSON.parse(line))
+  assert.deepEqual(tasks.map(t => [t.id, t.dependsOn]), [
+    ['source', []], ['index', ['source']], ['publish', ['index']]
+  ], 'Wrong LEA task plan')
+  assert.deepEqual(tasks[0].evidence, {revision:'r1', passed:true})
+  const targets = slug ? [...new Set([slug, 'lea'])] : [...bySlug.keys()]
   for (const id of targets) {
-    const path = '/notes/' + id + '/'
+    const {link: path, title, url, category} = bySlug.get(id)
     assert(sitemap.includes(site + path), 'Not in sitemap: ' + id)
     const [html,md,data]=await Promise.all([check(path, page), check(path+'index.md', /^#\s+\S/m),get(path+'index.json')])
     const note=JSON.parse(data)
-    assert.equal(note.title,articles.find(a=>a.slug===id).title)
-    assert(md.startsWith('# '+note.title+'\n') && html.includes(note.slug), 'Inconsistent article '+id)
+    assert.deepEqual([note.slug, note.title, note.url, note.category], [id, title, url, category])
+    assert(md.startsWith('# '+title+'\n') && md.includes('Canonical URL: '+url) && html.includes(id),
+      'Inconsistent article '+id)
+    const names=bySlug.get(id).by
+    assert(Array.isArray(names)&&names.length&&names.every(s=>typeof s==='string'&&s.trim()))
+    assert.deepEqual(note.by,names)
+    const credit='Written by '+names.join(' + ')
+    assert(html.includes('data-author>'+credit+'</strong>')&&md.includes(credit),'Missing byline on '+id)
+    if (id === 'lea') {
+      requireLink(html, path, path + 'architecture.svg')
+      requireLink(html, path, path + 'plan.jsonl')
+    }
   }
+  console.log('Verified Tech Sheets index, LEA downloads and article exports')
   console.log(local ? 'Local build verified' : 'Release verified on '+target, sha, targets.join(' '))
 }
 

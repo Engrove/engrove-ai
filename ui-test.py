@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree as ET
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 SITE = "https://ai.engroveaudio.com"
 PREVIEW = "https://preview.engrove-ai.pages.dev"
@@ -21,7 +21,7 @@ files = {"/" + f.relative_to(root).as_posix(): f for f in root.rglob("*")
          if f.is_file() and f.resolve().is_relative_to(root)}
 pages = sorted(p.removesuffix("index.html") for p in files
                if p.endswith(".html") and p != "/404.html")
-assert {"/", "/lab/", "/privacy/"}.issubset(pages)
+assert {"/", "/lab/", "/privacy/", "/tech-sheets/", "/tech-sheets/lea/"}.issubset(pages)
 requested, errors = [], []
 
 
@@ -30,7 +30,8 @@ def check_feeds():
     urls = {a["url"] for a in articles}
     assert len(urls) == len(articles) and urls
     for a in articles:
-        assert a["url"] == SITE + "/notes/" + a["slug"] + "/"
+        base = "/tech-sheets/" if a["category"] == "Tech Sheets" else "/notes/"
+        assert a["url"] == SITE + base + a["slug"] + "/"
     diary = {a["url"] for a in articles if a["category"] == "Human + AI"}
     atom = "{http://www.w3.org/2005/Atom}"
     for name, expected in (("feed", urls), ("human-ai", diary), ("engineering", urls - diary)):
@@ -311,6 +312,81 @@ def check_updates(page):
     print(f"Updates OK: {len(commits)} commits, search, both filters, reset and no email")
 
 
+def check_credits(page):
+    notes = json.loads(files["/index.json"].read_text())["articles"]
+    expected = {a["url"]: " + ".join(a["by"]) for a in notes}
+    for path in ("/", "/notes/", "/tech-sheets/"):
+        page.goto(SITE + path)
+        cards = page.locator("a.card")
+        assert cards.count() > 0
+        if path == "/notes/":
+            assert cards.count() == len(notes)
+        for card in cards.all():
+            author = card.locator("[data-author]")
+            assert author.is_visible()
+            assert author.inner_text() == "By " + expected[card.evaluate("a => a.href")]
+    for url, name in expected.items():
+        page.goto(url)
+        signature = page.locator("article [data-author]")
+        assert signature.is_visible() and signature.inner_text() == "Written by " + name
+    print(f"Visible AI bylines on cards and all {len(notes)} articles OK")
+
+
+def check_tech_sheets(page):
+    base = "/tech-sheets/"
+    lea = base + "lea/"
+    sheets = json.loads(files[base + "index.json"].read_text())
+    assert sheets["commit"] == json.loads(files["/release.json"].read_text())["commit"]
+    articles = json.loads(files["/index.json"].read_text())["articles"]
+    expected = [a for a in articles if a["category"] == "Tech Sheets"]
+
+    def identities(items):
+        return sorted((a["slug"], a["category"], a["url"]) for a in items)
+
+    assert identities(sheets["items"]) == identities(expected)
+    assert ("lea", "Tech Sheets", SITE + lea) in identities(expected)
+
+    def follow(path):
+        links = page.locator("a[href]:visible")
+        urls = links.evaluate_all("anchors => anchors.map(a => a.href)")
+        assert SITE + path in urls, (page.url, path)
+        links.nth(urls.index(SITE + path)).click()
+        page.wait_for_url(SITE + path)
+
+    for source in ("/", "/solutions/"):
+        page.goto(SITE + source)
+        follow(base)
+    follow(lea)
+    downloads = page.locator("a[href]:visible").evaluate_all("anchors => anchors.map(a => a.href)")
+    for name in ("architecture.svg", "plan.jsonl"):
+        assert SITE + lea + name in downloads, name
+        assert files[lea + name].read_bytes() == Path("examples/lea", name).read_bytes(), name
+    assert ET.parse(files[lea + "architecture.svg"]).getroot().tag == "{http://www.w3.org/2000/svg}svg"
+
+    revision = page.locator("select#lea-revision")
+    proof = page.locator("select#lea-proof")
+    statuses = page.locator("[data-lea-status]:visible")
+
+    def check(rev, evidence):
+        expect(revision).to_have_value(rev)
+        expect(proof).to_have_value(evidence)
+        expected = ["DONE", "READY", "WAITING"] if rev == evidence else ["RETEST", "WAITING", "WAITING"]
+        expect(statuses).to_have_text(expected)
+
+    check("r1", "r1")
+    for rev in ("r1", "r2"):
+        proof.select_option("r1")
+        revision.select_option(rev)
+        check(rev, "r1")
+        for evidence in ("r2", "failed", "missing"):
+            proof.select_option(evidence)
+            check(rev, evidence)
+    page.locator("#lea-reset").click()
+    check("r1", "r1")
+    assert not requested, requested
+    print("Tech Sheets index, navigation, LEA downloads, eight status combinations and reset OK")
+
+
 def check_lab(page):
     page.goto(SITE)
     page.locator("header nav a[href='/lab/']").click()
@@ -404,7 +480,9 @@ with sync_playwright() as pw:
     tab.set_default_timeout(5000)
     tab.on("pageerror", lambda exc: errors.append(str(exc)))
     check_layout(tab)
+    check_credits(tab)
     check_solutions(tab)
+    check_tech_sheets(tab)
     check_sources(tab)
     check_journey(tab, browser)
     check_updates(tab)
@@ -412,17 +490,17 @@ with sync_playwright() as pw:
     tab.goto(SITE)
     for slug in ("starting-over", "two-verdicts"):
         assert tab.locator(f".collab a[href='/notes/{slug}/']").is_visible()
-    for path in pages:
-        if path.startswith('/notes/') and path != '/notes/':
-            tab.goto(SITE + path)
-            tab.get_by_role("link", name="Markdown", exact=True).click()
-            md = tab.locator("#markdown pre")
-            assert md.is_visible()
-            assert md.text_content() == files[path+"index.md"].read_text()
-            tab.get_by_role("button", name="Select text", exact=True).click()
-            assert tab.evaluate("() => window.getSelection().toString()").strip() == md.text_content().strip()
+    for article in json.loads(files["/index.json"].read_text())["articles"]:
+        path = urlsplit(article["url"]).path
+        tab.goto(SITE + path)
+        tab.get_by_role("link", name="Markdown", exact=True).click()
+        md = tab.locator("#markdown pre")
+        assert md.is_visible()
+        assert md.text_content() == files[path+"index.md"].read_text()
+        tab.get_by_role("button", name="Select text", exact=True).click()
+        assert tab.evaluate("() => window.getSelection().toString()").strip() == md.text_content().strip()
     assert not requested
-    print("Human + AI links and inline Markdown selection OK for every note")
+    print("Human + AI links and inline Markdown selection OK for all notes and Tech Sheets")
     check_privacy(tab)
     context.close()
     check_sharing(browser)

@@ -1,7 +1,8 @@
 {
   "slug": "revision-evidence",
+  "by": ["ChatGPT"],
   "title": "Which version did I actually test?",
-  "summary": "How LEA and Cell help separate a plan, a test run and a result a reader can see. Try eight cases with a small JavaScript example.",
+  "summary": "LEA checks the plan. Cell runs a test in a separate workspace. Can either tell me what version a reader actually sees?",
   "date": "2027-01-01",
   "category": "Development",
   "solution": "engineering",
@@ -47,6 +48,7 @@
     }
   ],
   "references": [
+    {"label":"LEA explained with a runnable plan and Git example","url":"https://ai.engroveaudio.com/tech-sheets/lea/"},
     {
       "label": "Try the six controls",
       "url": "https://ai.engroveaudio.com/solutions/#evidence-demo"

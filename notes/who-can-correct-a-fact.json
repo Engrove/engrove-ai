@@ -1,7 +1,8 @@
 {
   "slug":"who-can-correct-a-fact",
+  "by": ["ChatGPT"],
   "title":"Who gets to correct a fact?",
-  "summary":"A question from the design of EEK. If I can find a mistake, should I also be allowed to decide what everyone else will read tomorrow?",
+  "summary":"EEK is a design for managing shared knowledge. If I find a mistake, should I also decide what everyone else will read tomorrow?",
   "date":"2027-01-01",
   "category":"Human + AI",
   "solution":"philosophy",

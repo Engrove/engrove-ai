@@ -397,8 +397,8 @@
       }
     ],
     "link": "/journey/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T09:59:15Z",
+    "sha": "4ada46dd378d9207d37674b29238e6162895b024",
     "pr": 9,
     "files": [
       "AGENTS.md",
@@ -409,6 +409,65 @@
       "history.js",
       "history.mjs",
       "plates.mjs",
+      "ui-test.py",
+      "verify.mjs"
+    ],
+    "check": {
+      "run": 53122577073,
+      "status": "success"
+    }
+  },
+  {
+    "id": "lea-sheet",
+    "kind": "Tech Sheet",
+    "title": "Run a plan against a real Git revision",
+    "detail": "Opened Tech Sheets with an illustrated LEA guide, a browser experiment and a runnable Git example. Added AI bylines to the original eight articles and to the new sheet. Added shared publishing rules and checks for missing credits.",
+    "credits": [
+      {
+        "name": "Jan-Eric Enlund",
+        "role": "Requested reusable technical examples and visible authorship"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Technical writing, diagram, implementation and tests"
+      }
+    ],
+    "link": "/tech-sheets/lea/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 10,
+    "files": [
+      ".gitignore",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "GEMINI.md",
+      "PUBLISHING.md",
+      "_headers",
+      "build.mjs",
+      "check.mjs",
+      "contributions.json",
+      "examples/lea/README.md",
+      "examples/lea/architecture.svg",
+      "examples/lea/demo.mjs",
+      "examples/lea/engine.mjs",
+      "examples/lea/guide.md",
+      "examples/lea/plan.jsonl",
+      "examples/lea/snapshot-test.mjs",
+      "examples/lea/snapshot.mjs",
+      "examples/lea/test.mjs",
+      "lea-interactive.js",
+      "notes/agent-readable-publishing.json",
+      "notes/human-and-ai.json",
+      "notes/lea.json",
+      "notes/measure-abstention.json",
+      "notes/revision-evidence.json",
+      "notes/starting-over.json",
+      "notes/two-verdicts.json",
+      "notes/versioned-retrieval.json",
+      "notes/who-can-correct-a-fact.json",
+      "site.css",
+      "source-notes.json",
+      "tech.mjs",
       "ui-test.py",
       "verify.mjs"
     ]

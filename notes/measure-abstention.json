@@ -1,4 +1,5 @@
 {
+  "by": ["ChatGPT"],
  "slug":"measure-abstention",
  "title":"Give your agent a question it should leave open",
  "summary":"A practical way to score missing evidence without rewarding an assistant that refuses every question.",
