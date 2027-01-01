@@ -16,6 +16,88 @@ if (args.length > 2 || !/^[a-f0-9]{40}$/i.test(sha) || (slug !== undefined && !v
   process.exit(2)
 }
 
+// A CSV field can contain commas, doubled quotes and line breaks.
+function csvRows(text) {
+  const csv = text.replace(/^\uFEFF/, '').replace(/\r?\n$/, '')
+  const cells = /(?:"((?:[^"]|"")*)"|([^",\r\n]*))(,|\r?\n|$)/y
+  const records = []
+  let row = []
+  while (true) {
+    const cell = cells.exec(csv)
+    assert(cell, 'Invalid CSV in update log')
+    row.push(cell[1] === undefined ? cell[2] : cell[1].replaceAll('""', '"'))
+    if (cell[3] === ',') continue
+    records.push(row)
+    if (!cell[3]) return records
+    row = []
+  }
+}
+
+function checkHistory(journey, updates, storyText, logText, csv, home, sitemap, guide) {
+  const story = JSON.parse(storyText)
+  const log = JSON.parse(logText)
+  const revision = sha.toLowerCase()
+  assert.equal(story.commit, revision, 'Stale journey index')
+  assert.equal(log.commit, revision, 'Stale updates index')
+  assert(Array.isArray(story.scenes) && story.scenes.length >= 2, 'Missing journey scenes')
+  assert(Array.isArray(log.entries) && log.entries.length, 'Missing updates')
+  const byId = new Map(log.entries.map(e => [e.id, e]))
+  const commits = new Set()
+  for (const entry of log.entries) {
+    const {sha: hash, title, kind, credits} = entry
+    assert(title?.trim() && kind?.trim() && Array.isArray(credits) &&
+      credits.every(c => c.name?.trim() && c.role?.trim()), 'Incomplete update ' + entry.id)
+    if (hash === null) continue
+    assert(/^[a-f0-9]{40}$/.test(hash), 'Invalid commit for ' + entry.id)
+    commits.add(hash)
+  }
+  const original = [
+    '0182a555ee489d0af8753dc004d186132a1f4183',
+    'd5c0bfd81eaabbfedd95b6d7fc7c4a953251c378',
+    '5f6f3545a3d49bd8dad4aa4104b26f2286d96cd0',
+    '9cef76f96ef0ce831bf7445e6d2ecad9b92c7c7f',
+    '4d2782f5af96c00855461c32e5ed1bcc4af10807',
+    'ecc932c8565d8e5842f8243621a52f5c2dbff504',
+    '9aa01275016644b00608790099e5f1c1dba8a03b',
+    'a7c8510171fd82a7bd40640c078bc7d3f2559e38',
+    'c6c866b305a18b2b6a3065507124a89d2af84eb4',
+    '25f40b42001634e81395fb9909c9dbabae24d6e6',
+    '71b4ad132ded5867d58e9caa7465f952637934e0',
+    '6c24aca2dc9fbd60c8ac384d4ab6b960c399f19a',
+  ]
+  for (const hash of original) assert(commits.has(hash), 'Update log lost revision ' + hash)
+  for (const [path, html, marker, items] of [
+    ['/journey/', journey, 'data-scene', story.scenes],
+    ['/updates/', updates, 'data-update', log.entries]
+  ]) {
+    const links = [path, path + 'index.json']
+    assert(links.some(link => home.includes('href="' + link + '"') || home.includes('href="' + site + link + '"')),
+      'Missing home link to ' + path)
+    assert(links.some(link => sitemap.includes('<loc>' + site + link + '</loc>')), 'Missing sitemap URL ' + path)
+    assert(links.some(link => guide.includes('(' + site + link + ')')), 'Missing llms.txt link to ' + path)
+    const ids = items.map(i => i.id)
+    assert(new Set(ids).size === ids.length && ids.every(id => valid(id) && byId.has(id)),
+      'Duplicate or unlinked IDs in ' + path)
+    const tags = html.match(new RegExp('<[^<>]+\\s' + marker + '(?=[\\s=>])[^<>]*>', 'g')) || []
+    const rendered = tags.map(tag => tag.match(/\sid="([^"]+)"/)?.[1])
+    assert.deepEqual(rendered.sort(), ids.sort(), 'HTML and JSON disagree at ' + path)
+  }
+  const [header, ...rows] = csvRows(csv)
+  const id = header.indexOf('id'), hash = header.indexOf('sha')
+  assert(id >= 0 && hash >= 0, 'Update CSV needs id and sha columns')
+  const seen = new Set()
+  for (const row of rows) {
+    assert(row.length === header.length && byId.has(row[id]) && !seen.has(row[id]), 'Unexpected update CSV row')
+    assert.equal(row[hash], byId.get(row[id]).sha ?? '', 'CSV revision differs for ' + row[id])
+    seen.add(row[id])
+  }
+  assert.equal(seen.size, byId.size, 'Missing update CSV rows')
+  for (const text of [updates, logText, csv]) {
+    assert(!/mailto\s*:|[\w.%+-]+@[\w.-]+\.[a-z]{2,}/i.test(text), 'Email in public updates')
+  }
+  console.log('Verified journey, update history and CSV:', story.scenes.length, 'scenes and', seen.size, 'entries')
+}
+
 async function verify() {
   const signal = AbortSignal.timeout(45000)
   async function get(path) {
@@ -44,12 +126,17 @@ async function verify() {
   if (slug) assert(ids.has(slug), 'Missing article ' + slug)
 
   const page = /<html\b/i
-  const [sitemap] = await Promise.all([
+  const [sitemap, guide, start, privacy, sites] = await Promise.all([
     check('/sitemap.xml', /<urlset\b/i),
-    check('/feed.xml', /<(?:rss|feed)\b/i),
     check('/llms.txt', /^\s*[^<\s]/),
-    ...['/', '/lab/', '/privacy/', '/for-agents/', '/follow/', '/solutions/', '/sources/'].map(path => check(path, page))
+    check('/', page), check('/privacy/', page), get('/related-sites.json'),
+    ...['/lab/', '/for-agents/', '/follow/', '/solutions/', '/sources/'].map(path => check(path, page))
   ])
+  const history = await Promise.all([
+    check('/journey/', page), check('/updates/', page), get('/journey/index.json'),
+    get('/updates/index.json'), get('/updates/log.csv')
+  ])
+  checkHistory(...history, start, sitemap, guide)
   for(const name of ['feed','engineering','human-ai']){
     const expected=articles.filter(a=>name==='feed'||(a.category==='Human + AI')===(name==='human-ai')).map(a=>a.url)
     const [rss,atom,feed]=await Promise.all(['xml','atom','json'].map(extension=>get('/'+name+'.'+extension)))
@@ -60,14 +147,12 @@ async function verify() {
     assert.deepEqual(JSON.parse(feed).items.map(item=>item.id),expected,'JSON Feed items for '+name)
   }
   console.log('Verified all nine feeds against the article index')
-  const [sites,start,guide]=await Promise.all([get('/related-sites.json'),get('/'),get('/llms.txt')])
   const peers=JSON.parse(sites)
   assert.deepEqual(peers,relatedSites)
   for(const {name,url} of peers){
     assert(start.includes('href="'+url+'">'+name+'</a>')&&guide.includes('['+name+']('+url+')'))
   }
   console.log('Verified related site links in HTML, JSON and llms.txt',peers.length)
-  const privacy=await get('/privacy/')
   assert(privacy.includes('https://github.com/Engrove/engrove-ai/issues') && !/mailto\s*:|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(privacy),'Check contact route')
   console.log('Privacy page has GitHub contact and no email address')
   const catalogue=JSON.parse(await get('/sources/index.json'))

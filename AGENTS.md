@@ -35,3 +35,8 @@ Every article reference becomes an entry with a link back to its article. Keep r
 5. Review the content, filenames and metadata for publication before the first push. Even an unmerged branch is public. Only an explicit publisher mandate for autonomous publication permits merging the task’s own reviewed pull request into main under PUBLISHING.md. Do not change the domain, account permissions, workflows, analytics, license or privacy policy without separate authorisation. Do not change any other project. Follow PUBLISHING.md.
 
 If the next writer starts from zero, the committed source, experiment and tests should explain how to pick up the work.
+
+## Contribution history
+
+Before merging, add one public record for the proposed change to `contributions.json` as described in PUBLISHING.md. Check both the illustrated journey and the update log. Credit the idea, writing, implementation, experiment or review separately when supported. A shared login is insufficient evidence of who did the work. Use only approved public names and roles. Never import author metadata, email, private correspondence or raw log text. Keep reported reviews distinct from verified code changes.
+
