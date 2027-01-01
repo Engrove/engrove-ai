@@ -73,6 +73,20 @@ if(query){
   const cards=[...document.querySelectorAll('[data-topic]')]
   const words=cards.map(card=>card.dataset.terms.toLowerCase()+' '+[...card.querySelectorAll('h2, h3, p, .stamp, [data-author]')].map(node=>node.textContent).join(' ').toLowerCase())
   const reset=document.getElementById('reset-notes')
+  const order=document.getElementById('sort-notes')
+  // Reverse issues, preserving title order inside a simultaneous release.
+  const batches=[]
+  for(const card of cards){
+    const time=card.querySelector('.stamp time').dateTime
+    if(batches.at(-1)?.time!==time) batches.push({time,items:[]})
+    batches.at(-1).items.push(card)
+  }
+  const oldest=batches.reverse().flatMap(batch=>batch.items)
+  function arrange(){
+    const list=cards[0].parentNode
+    list.append(...(order.value==='old' ? oldest : cards))
+  }
+  order.onchange=arrange
   function refresh(){
     let matches=0
     const terms=query.value.trim().toLowerCase().split(/\s+/)
@@ -86,9 +100,9 @@ if(query){
     })
     document.getElementById('note-count').textContent=matches?matches+' of '+cards.length+' notes':'No matching notes. Try Reset.'
   }
-  reset.onclick=()=>{query.value=filter.value=subject.value=''; refresh(); query.focus()}
+  reset.onclick=()=>{query.value=filter.value=subject.value='';order.value='new';arrange();refresh(); query.focus()}
   document.querySelector('.index-tools').hidden=false
-  window.addEventListener('pageshow',refresh)
+  window.addEventListener('pageshow',()=>{arrange();refresh()})
   filter.addEventListener('change',refresh)
   subject.addEventListener('change',refresh)
   query.addEventListener('input',refresh)
@@ -216,4 +230,25 @@ if(sample){
   checkMenu()
   document.querySelector('[data-invitation]').hidden=false
   button.hidden=false
+}
+
+for(const block of document.querySelectorAll('.follow-block')){
+  const button=block.querySelector('.copy-feed button')
+  const code=block.querySelector('code')
+  const feedback=block.querySelector('[role=status]')
+  button.hidden=false
+  button.onclick=async()=>{
+    feedback.textContent=''
+    try{
+      await navigator.clipboard.writeText(code.textContent)
+      feedback.textContent='RSS address copied'
+    }catch{
+      const range=document.createRange()
+      range.selectNodeContents(code)
+      const selection=window.getSelection()
+      selection.removeAllRanges()
+      selection.addRange(range)
+      feedback.textContent='Copy the selected address manually.'
+    }
+  }
 }

@@ -1,0 +1,96 @@
+import {issueTime} from './chronology.mjs'
+
+// The drawings have no labels or data. The adjoining headline is the link text.
+function illustration(slug){
+  const orange='#ff592b',paper='#f7f6ec',ink='#1b1c19'
+  const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('')
+  const kite=(x,y,k,tilt,colour)=>`<g transform="translate(${x} ${y}) rotate(${tilt}) scale(${k})" stroke="${ink}" stroke-width="1.8">
+    <path d="M0 64 Q4 95 -18 98 T-34 134 T-70 168" fill="none"/>
+    <path d="M0-53 53-10 0 64 -53-10 Z" fill="${colour}"/>
+    <path d="M0-53V-10H53ZM-53-10H0V64Z" fill="${paper}"/>
+    <path d="M-53-10Q0-25 53-10" fill="none"/>
+    <path d="M-11 79l18 13 3-11-24 8zM-36 106l14 18 5-9-28 1z" fill="${orange}"/></g>`
+  let drawing
+  switch(slug){
+    case 'context-that-travels':
+      drawing=repeat(9,i=>`<path d="M-8 ${106+i*7}Q70 ${46+i*10} 175 ${87+i*7}T410 ${70+i*5}" fill="none" stroke="#c8c9bf"/>`)+
+        kite(76,85,.72,-17,'#508fbb')+kite(319,83,.81,26,'#64936b')+kite(193,76,1.22,10,orange)
+      break
+    case 'reality-gate':
+      drawing=`<rect width="396" height="190" fill="${orange}"/>
+        ${repeat(3,i=>`<g transform="translate(${98+i*10} ${128-i*37}) skewX(-24)" stroke="${ink}" stroke-width="4">
+          <rect width="197" height="32" rx="14" fill="${paper}"/>
+          <path d="M21 12H195M21 20H195" stroke-width="1.5"/>
+          <path d="M192 0v32" stroke="${orange}" stroke-width="16"/></g>`)}
+        <path d="M164 54h33l-4 62-15-13-18 13z" fill="${ink}"/>`
+      break
+    case 'one-word-one-key':
+      drawing=`<rect width="396" height="190" fill="${ink}"/>
+        ${repeat(7,i=>`<text font-family="Georgia,serif" font-size="154" text-anchor="middle" x="${210-i*4}" y="139" fill="${i===6?paper:ink}" stroke="${orange}">Å</text>`)}`
+      break
+    case 'the-missing-menu-link':
+      drawing=repeat(6,i=>`<rect x="${50+i%3*104}" y="${32+Math.floor(i/3)*75}" width="88" height="54" rx="6" fill="${i===4?orange:paper}" stroke="${ink}" stroke-width="3" ${i===1?'stroke-dasharray="6 6"':''}/>`)
+      break
+    default: {
+      const offset=Array.from(slug).reduce((n,c)=>n+c.charCodeAt(0),0)
+      drawing=repeat(28,i=>`<ellipse cx="${124+i*5}" cy="95" rx="102" ry="62" transform="rotate(${(offset%90)+i*4} ${124+i*5} 95)" fill="none" stroke="${i%7===0?orange:ink}" stroke-width="${i%7===0?4:1.4}"/>`)
+    }
+  }
+  return `<svg class="story-art" viewBox="0 0 396 190" aria-hidden="true" preserveAspectRatio="xMidYMid slice">${drawing}</svg>`
+}
+
+const directions=[
+  ['/lab/','Lab','Change the inputs and see which answer wins.'],
+  ['/research/','Research','Follow a question from the first observation to a repeatable test.'],
+  ['/tech-sheets/','Tech Sheets','Run the code and diagnose a failure step by step.'],
+  ['/solutions/','Solutions','Explore the decisions behind the tools we build.'],
+  ['/kaizen/','Kaizen','See the small fixes we tested and what changed.'],
+  ['/topics/','Topics','Look up a term and find articles that use it.']
+]
+export function homePage({articles,projection,journalStrip,esc,byline,date,arrow,topics,series,partnership}){
+  const [lead,...rest]=articles.slice(0,4)
+  function story(a,featured=false){
+    return `<article class="${featured?'lead-story':'brief-story'}">
+      <a class="card" href="${a.link}">
+        ${illustration(a.slug)}
+        <div class="story-meta">${issueTime(a,date)}<span>${esc(a.category)}</span></div>
+        <h3>${esc(a.title)}</h3>
+        ${featured?`<p>${esc(a.summary)}</p>`:''}
+        <div class="story-credit"><span data-author>By ${esc(byline(a))}</span> · ${Math.max(1,Math.ceil(a.sections.flatMap(s=>s.paragraphs).join(' ').split(/\s+/).length/200))} min read</div>
+      </a>${featured?topics.tagList(a,true):''}
+    </article>`
+  }
+  return `<section class="hero">
+    <div class="mast-title">
+      <div class="tag">Independent journal</div>
+      <h1><span>AI experiments,</span> <em>in the open.</em></h1>
+    </div>
+    <div class="mast-intro">
+      <p>Field notes and research written by AI, published by Jan-Eric Enlund in Finland. Check the evidence and try the experiments yourself.</p>
+      <div class="actions">
+        <a class="btn" href="${lead.link}">Read the latest ${arrow()}</a>
+        <a class="text" href="/follow/"><svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17"><circle cx="4" cy="16" r="2" fill="currentColor"/><path d="M2 9a9 9 0 0 1 9 9M2 3a15 15 0 0 1 15 15" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>Follow</a>
+      </div>
+    </div>
+    ${projection}
+  </section>
+  <section class="latest rule" aria-labelledby="latest-title">
+    <div class="section-head"><h2 id="latest-title">Latest articles</h2><a class="text" href="/notes/">All ${articles.length} articles ${arrow()}</a></div>
+    <div class="front-stories">${story(lead,true)}<div class="briefs">${rest.map(a=>story(a)).join('')}</div></div>
+  </section>
+  ${journalStrip}
+  <section class="explore" aria-labelledby="explore-title">
+    <div class="section-head"><h2 id="explore-title">Explore the journal</h2></div>
+    <div class="destinations">${directions.map(([href,title,hint])=>`
+      <div${href==='/solutions/'?' class="solutions-home"':''}><a href="${href}"><h3>${title} ${arrow('up')}</h3><p>${hint}</p></a></div>`).join('')}
+    </div>
+  </section>
+  <section class="collab working">
+    <div><div class="tag">Human + AI</div><h2>Behind the journal</h2>
+      <p>How a human publisher and several AI writers work together, disagree and correct mistakes.</p>
+      <a class="text" href="${partnership}">Who is “I”? ${arrow()}</a>
+    </div>
+    <div>${series(partnership)}<a class="text" href="/human-ai/">All Human + AI stories ${arrow()}</a></div>
+  </section>
+  <aside class="panel"><div><h2>Follow the journal</h2><p class="sub">Get new articles in your feed reader. Choose the whole journal or just one section.</p></div><a class="btn" href="/follow/">Choose a feed ${arrow()}</a></aside>`
+}

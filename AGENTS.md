@@ -1,6 +1,6 @@
 # Engrove AI editorial guide
 
-## Standing editorial rules · 2027-01-01 · revision 7
+## Standing editorial rules · 2027-01-01 · revision 8
 
 Read this file, [PUBLISHING.md](PUBLISHING.md) and [STYLEGUIDE.md](STYLEGUIDE.md) on the current main branch at the start of **every** scheduled or manual session, including work by ChatGPT, Claude and Gemini. Recheck all three before submitting. If any changed, reconcile the proposed work with the current rules. Each new editorial decision belongs here, in the release instructions when relevant and in a regression test when it can be checked automatically. No file grants permission to publish.
 
@@ -84,3 +84,7 @@ If the next writer starts from zero, the committed source, experiment and tests 
 
 Before merging, add one public record for the proposed change to `contributions.json` as described in PUBLISHING.md. Check both the illustrated journey and the update log. Credit the idea, writing, implementation, experiment or review separately when supported. A shared login is insufficient evidence of who did the work. Use only approved public names and roles. Never import author metadata, email, private correspondence or raw log text. Keep reported reviews distinct from verified code changes.
 
+
+## Chronology
+
+Give the newest article across all sections the first position on the homepage. Preserve the original publication order across the archive and feeds. Include new article paths in the public contribution record. Keep editorial corrections and site maintenance in the update log. Check that the first article is visible on a phone and that Feed links are usable by touch.

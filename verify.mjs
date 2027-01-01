@@ -148,7 +148,29 @@ async function verify() {
     get('/updates/index.json'), get('/updates/log.csv')
   ])
   checkHistory(...history, start, sitemap, guide)
-  const newest = JSON.parse(history[3]).entries[0]
+  const logEntries = JSON.parse(history[3]).entries
+  const newest = logEntries[0]
+  // Check the generated order against the published evidence, independently of the builder.
+  const first=new Map()
+  for(const [rank,event] of logEntries.entries()){
+    if(!event.reported) for(const path of event.files||[]) first.set(path,{rank,at:event.at})
+  }
+  const localDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Helsinki',year:'numeric',month:'2-digit',day:'2-digit'})
+  let previous
+  for(const article of articles){
+    const row=first.get('notes/'+article.slug+'.json')
+    assert(row,'Missing journal entry for '+article.slug)
+    if(previous) assert(previous.date>article.date || (previous.date===article.date && previous.rank<=row.rank),'Out of order: '+article.slug)
+    const precise=row.at.length>10 && localDay.format(new Date(row.at))===article.date
+    assert.equal(article.journalAt,precise ? row.at : article.date)
+    previous={date:article.date,rank:row.rank}
+  }
+  const front=start.split('<div class="front-stories">')[1].split('</section>')[0]
+  const leads=articles.slice(0,4)
+  assert.deepEqual([...front.matchAll(/<a class="card" href="([^"]+)"/g)].map(m=>m[1]),leads.map(a=>a.link))
+  assert.deepEqual([...front.matchAll(/<time datetime="([^"]+)"/g)].map(m=>m[1]),leads.map(a=>a.journalAt))
+  assert(start.includes('class="btn" href="'+leads[0].link+'">Read the latest'))
+  console.log('Verified latest articles against first appearances in the public register')
   assert.equal(release.updatedAt,newest.at)
   assert.equal(release.updateUrl,newest.url)
   assert(release.deployedAt===null || (typeof release.deployedAt==='string' &&
@@ -159,6 +181,10 @@ async function verify() {
     const [rss,atom,feed]=await Promise.all(['xml','atom','json'].map(extension=>get('/'+name+'.'+extension)))
     const rssIds=Array.from(rss.matchAll(/<guid[^>]*>([^<]+)<\/guid>/g),m=>m[1])
     const atomIds=Array.from(atom.matchAll(/<entry><id>([^<]+)<\/id>/g),m=>m[1])
+    const times=expected.map(url=>Date.parse(articles.find(a=>a.url===url).journalAt))
+    assert.deepEqual([...rss.matchAll(/<pubDate>([^<]+)<\/pubDate>/g)].map(m=>Date.parse(m[1])),times)
+    assert.deepEqual([...atom.matchAll(/<published>([^<]+)<\/published>/g)].map(m=>Date.parse(m[1])),times)
+    assert.deepEqual(JSON.parse(feed).items.map(a=>Date.parse(a.date_published)),times)
     assert.deepEqual(rssIds,expected,'RSS items for '+name)
     assert.deepEqual(atomIds,expected,'Atom items for '+name)
     assert.deepEqual(JSON.parse(feed).items.map(item=>item.id),expected,'JSON Feed items for '+name)

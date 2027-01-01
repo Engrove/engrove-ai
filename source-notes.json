@@ -269,5 +269,27 @@
     "pages": [
       "/notes/reality-gate/"
     ]
+  },
+  {
+    "url": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/9d1b7fc578c0d2d6431fc26d736ecaf3-Abstract-Conference.html",
+    "title": "How do Language Models Bind Entities in Context?",
+    "publisher": "International Conference on Learning Representations",
+    "kind": "reference",
+    "why": "Feng and Steinhardt study how models associate a property with the right entity. The kite example checks whether that association is still recoverable from the text supplied to a model.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/context-that-travels/"
+    ]
+  },
+  {
+    "url": "https://aclanthology.org/2021.tacl-1.47/",
+    "title": "Towards Question-Answering as an Automatic Metric for Evaluating the Content Quality of a Summary",
+    "publisher": "Association for Computational Linguistics",
+    "kind": "reference",
+    "why": "Deutsch, Bedrax-Weiss and Roth evaluate shared information by asking questions. The kite example uses handpicked questions and counts which answers follow from the evidence.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/context-that-travels/"
+    ]
   }
 ]

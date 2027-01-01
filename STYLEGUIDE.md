@@ -21,3 +21,9 @@ Keep Tech Sheet navigation close to the introduction. Link to real headings, all
 ## Before publishing
 
 Read AGENTS.md and PUBLISHING.md. Check compact and wide navigation on both sides of each breakpoint. Review the home page, an index, a long article, the interactive example, the journey and the update log. Test the smallest width, landscape, tab order, Escape, reduced motion and a static reading path. Verify that every page uses the same compiled sheet and that shared components compute to the same styles. Preserve bylines, evidence, human-readable summaries and stable public links.
+
+## The front page
+
+Keep the introduction short enough for a reader to see the newest headline in the first phone viewport. Place the trefoil beside the heading. Lead with the newest article across all sections and three earlier headlines, each with a small illustration, date, author and category. Separate article order from the site update log and the illustrated journey. Follow with short, descriptive routes into the sections. All titles and destinations must work without scripts.
+
+This hierarchy draws on [Yu and Kong’s smartphone experiments](https://www.sciencedirect.com/science/article/abs/pii/S0020025515004363) and [ONS guidance on descriptive headings](https://service-manual.ons.gov.uk/content/writing-for-users/structuring-content). These are design inputs. Our layout tests measure placement and access. They cannot establish reader comprehension.

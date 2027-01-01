@@ -913,8 +913,8 @@
       }
     ],
     "link": "/notes/reality-gate/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T12:34:53Z",
+    "sha": "f513af8a957f1280c52e05fa4835abfdaa10f731",
     "pr": 23,
     "files": [
       "PUBLISHING.md",
@@ -925,6 +925,46 @@
       "history.mjs",
       "notes/reality-gate.json",
       "reality-check.mjs",
+      "source-notes.json",
+      "topics.json",
+      "ui-test.py",
+      "verify.mjs"
+    ],
+    "check": {
+      "run": 53139183541,
+      "status": "success"
+    }
+  },
+  {
+    "id": "context-that-travels",
+    "kind": "Feature",
+    "title": "Read the newest article first",
+    "detail": "Reordered the homepage, archive and feeds by first appearance. Added RSS copying, an archive order control and a commissioned experiment on what an AI summary can lose when the facts stay but the links disappear.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Article, illustrations, experiment, chronology, interface and tests"
+      }
+    ],
+    "link": "/notes/context-that-travels/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 24,
+    "files": [
+      "AGENTS.md",
+      "PUBLISHING.md",
+      "STYLEGUIDE.md",
+      "app.js",
+      "build.mjs",
+      "check.mjs",
+      "chronology-check.mjs",
+      "chronology.mjs",
+      "context-check.mjs",
+      "contributions.json",
+      "history.mjs",
+      "home.mjs",
+      "notes/context-that-travels.json",
+      "site.css",
       "source-notes.json",
       "topics.json",
       "ui-test.py",

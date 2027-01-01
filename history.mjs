@@ -19,7 +19,7 @@ const scenes=[
 const sha=s=>typeof s==='string'&&/^[a-f0-9]{40}$/.test(s)
 const number=n=>Number.isSafeInteger(n)&&n>0
 const fields=(o,keys)=>assert(Object.keys(o).every(k=>keys.split(' ').includes(k)),'Unexpected field in contribution')
-function ledger(commit,text){
+export function ledger(commit,text){
   const events=JSON.parse(fs.readFileSync('contributions.json','utf8'))
   const ids=new Set(),prs=new Map(),seen=new Set()
   for(const e of events){
@@ -65,8 +65,8 @@ const stamp=e=>`<time datetime="${e.at}">${(e.at.length===10?day:clock).format(n
 const pad=n=>String(n).padStart(2,'0')
 const csv=value=>{let s=String(value??'');if(/^[\s]*[-+=@]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
 
-export function createHistory({commit,repo,origin,esc,text,json,arrow,page,write,head}){
-  const entries=ledger(commit,text).reverse()
+export function createHistory({commit,repo,origin,esc,events,json,arrow,page,write,head}){
+  const entries=events.slice().reverse()
   const byId=new Map(entries.map(e=>[e.id,e]))
   assert(new Set(scenes.map(s=>s.id)).size===scenes.length)
   const chapters=scenes.map(s=>{
