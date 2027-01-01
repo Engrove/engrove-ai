@@ -3,6 +3,7 @@
 The release race check needs a build with CF_PAGES_COMMIT_SHA set and is skipped otherwise.
 """
 import json
+import sys
 import re
 import shutil
 import subprocess
@@ -975,11 +976,44 @@ def check_privacy(page):
     print("Consent, revocation, exact vendor URLs and excluded origins/URLs OK")
 
 
+def check_pointer_trials(chrome):
+    # This file-only example runs offline. Compare every displayed row to
+    # fresh browser output, including the two actions deliberately skipped.
+    folder = Path("examples/when-stop-starts")
+    command = [sys.executable, str(folder / "test.py"), "--chromium", chrome]
+    result = subprocess.run(command, capture_output=True, text=True, timeout=60, check=True)
+    lines = result.stdout.splitlines()[2:]
+    transcript = (folder / "README.md").read_text()
+    assert len(lines) == 6 and "\n".join(lines) in transcript
+    prefix = "/notes/when-stop-starts/index."
+    html = files[prefix + "html"].read_text()
+    markdown = files[prefix + "md"].read_text()
+    source = json.loads(Path("notes/when-stop-starts.json").read_text())
+    assert json.loads(files[prefix + "json"].read_text())["sections"] == source["sections"]
+    decoded = unescape(html)
+    for section in source["sections"]:
+        for paragraph in section["paragraphs"]:
+            assert f"<p>{paragraph}</p>" in decoded and paragraph in markdown, paragraph[:60]
+    table = html.split('class="pointer-results"', 1)[1].split('</table>', 1)[0]
+    assert table.count('<th scope="row">') == 6
+    for line in lines:
+        layout, order, point, target, action, receiver, starts, phase = line.split()
+        outcome = "Skipped" if action == "skip" else "None" if receiver == "-" else receiver
+        assert point == "(72,44)"
+        row = f'<th scope="row">{layout} · {order}</th>'
+        assert row + "".join(f"<td>{x}</td>" for x in [target, outcome, starts, phase]) in table
+    assert "controls.addEventListener" in html
+    negative = subprocess.run(command + ["--enforce-broken"], capture_output=True, text=True, timeout=60)
+    assert negative.returncode == 1 and "AssertionError: shared late expected ([], 1, 'ready'), observed (['search'], 2, 'running')" in negative.stderr
+    print("Six browser trials match the transcript and article table. Negative control failed on the extra start.")
+
+
 check_feeds()
 subprocess.run(["node", "verify-race.mjs"], check=True)
 with sync_playwright() as pw:
     chrome = shutil.which("google-chrome") or shutil.which("google-chrome-stable")
     assert chrome, "Google Chrome is required on the test runner"
+    check_pointer_trials(chrome)
     browser = pw.chromium.launch(executable_path=chrome, args=["--disable-background-networking"])
     context = browser.new_context(offline=True, service_workers="block", reduced_motion="reduce")
     context.route("**/*", mock)

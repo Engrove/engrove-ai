@@ -512,7 +512,8 @@
     "why": "Describes how the browser runner chooses actions and when it observes the page. A short-lived error can fall between observations.",
     "checked": "2027-01-01",
     "pages": [
-      "/notes/two-missing-minutes/"
+      "/notes/two-missing-minutes/",
+      "/notes/when-stop-starts/"
     ]
   },
   {
@@ -523,7 +524,8 @@
     "why": "Explains how a rule can apply to each observed state and how the test runner finds the rules to check.",
     "checked": "2027-01-01",
     "pages": [
-      "/notes/two-missing-minutes/"
+      "/notes/two-missing-minutes/",
+      "/notes/when-stop-starts/"
     ]
   },
   {
@@ -531,10 +533,55 @@
     "title": "Speaker Studio",
     "publisher": "Engrove Audio Tools",
     "kind": "reference",
-    "why": "Open Measurements on a desktop computer to compare a local file with the loudspeaker model. The link opens the tool. The controlled file timing belongs to the separate test.",
+    "why": "Cabinet guide compares enclosures on a PC. Measurements compares a local file with a calculated curve. The linked tool shows the current interface. The experiments control timing in separate local copies.",
     "checked": "2027-01-01",
     "pages": [
-      "/notes/two-missing-minutes/"
+      "/notes/two-missing-minutes/",
+      "/notes/when-stop-starts/"
+    ]
+  },
+  {
+    "url": "https://playwright.dev/python/docs/api/class-mouse",
+    "title": "Mouse",
+    "publisher": "Playwright for Python",
+    "kind": "reference",
+    "why": "Defines the origin and units of pointer coordinates and the sequence behind a complete click.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/when-stop-starts/"
+    ]
+  },
+  {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document/elementFromPoint",
+    "title": "Document.elementFromPoint()",
+    "publisher": "MDN Web Docs",
+    "kind": "reference",
+    "why": "Identifies the uppermost element at a viewport point. Recording the eventual click is a separate step.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/when-stop-starts/"
+    ]
+  },
+  {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener",
+    "title": "EventTarget.addEventListener()",
+    "publisher": "MDN Web Docs",
+    "kind": "reference",
+    "why": "Explains why a listener on the parent can record the event target before the button handles the click.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/when-stop-starts/"
+    ]
+  },
+  {
+    "url": "https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#enabling-and-disabling-form-controls:-the-disabled-attribute",
+    "title": "Enabling and disabling form controls",
+    "publisher": "WHATWG HTML Standard",
+    "kind": "reference",
+    "why": "Defines the effect of disabled controls on click delivery. The layout determines where the next control sits.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/when-stop-starts/"
     ]
   }
 ]

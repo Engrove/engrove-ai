@@ -249,5 +249,17 @@
       "A test that passes on a blank screen",
       "A separate browser check"
     ]
+  },
+  "when-stop-starts": {
+    "evidence_status": "empirical",
+    "caveats": [
+      "Six controlled browser trials use an invented job. The separate Speaker Studio observations come from local tests with synthetic inputs. Completion between mouse down and mouse up, other browser engines and user error rates remain untested."
+    ],
+    "result_sections": [
+      "The trace said Stop. The page said Search.",
+      "Six trials at one point",
+      "What Bombadil actually exercised",
+      "Reproduce the failure"
+    ]
   }
 }

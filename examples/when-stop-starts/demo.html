@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When Stop starts another search</title>
+<style>
+  body { margin: 24px; max-width: 36em; font: 16px/1.5 system-ui, sans-serif }
+  .controls { display: flex; gap: 12px }
+  button { width: 96px; height: 40px; font: inherit }
+  button:focus-visible { outline: 3px solid #b7470a; outline-offset: 3px }
+  /* Removing the disabled button lets its neighbour take its place. */
+  .shared button:disabled { display: none }
+  output { display: block; margin-top: 1em; font-family: monospace }
+</style>
+<div class="controls">
+  <button id="stop" disabled>Stop</button>
+  <button id="search">Search</button>
+</div>
+<output></output>
+<h1>When Stop starts another search</h1>
+<p>Click Search. Aim at Stop, press <kbd>F</kbd> to finish the job, then click
+without moving. Check which button received the click. Reload to reset.</p>
+<p>Run with <a href="?layout=shared">one shared position</a> or
+<a href="?layout=fixed">two fixed positions</a>.</p>
+<script>
+  const controls = document.querySelector('.controls')
+  const stopButton = document.querySelector('#stop')
+  const searchButton = document.querySelector('#search')
+  const layout = new URLSearchParams(location.search).get('layout') === 'fixed' ? 'fixed' : 'shared'
+  controls.classList.add(layout)
+
+  let phase = 'idle'
+  let starts = 0
+  const clicks = []
+  function show(next) {
+    phase = next
+    stopButton.disabled = phase !== 'running'
+    searchButton.disabled = phase === 'running'
+    document.querySelector('output').textContent =
+      layout + ' / ' + phase + ' / starts ' + starts + ' / clicks ' + (clicks.join(', ') || 'none')
+  }
+
+  // Record the receiving button independently of what its handler does.
+  controls.addEventListener('click', event => {
+    if (event.target instanceof HTMLButtonElement) clicks.push(event.target.id)
+  }, true)
+  searchButton.onclick = () => {
+    starts++
+    show('running')
+  }
+  stopButton.onclick = () => show('stopped')
+  document.addEventListener('keydown', event => {
+    if (event.key.toLowerCase() === 'f' && phase === 'running') show('ready')
+  })
+  window.snapshot = () => ({ phase, starts, clicks: clicks.slice() })
+  show('idle')
+</script>
+</html>

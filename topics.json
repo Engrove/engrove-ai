@@ -490,6 +490,21 @@
         "revision-evidence",
         "two-verdicts"
       ]
+    },
+    "when-stop-starts": {
+      "tags": [
+        "testing",
+        "reproducibility"
+      ],
+      "connection": {
+        "topic": "evaluation",
+        "text": "When an AI agent says it clicked a control, compare the action it chose with the event the application received. A skipped click can yield the same final state as a correctly ignored click."
+      },
+      "related": [
+        "two-missing-minutes",
+        "two-verdicts",
+        "which-box-needs-fixing"
+      ]
     }
   }
 }
