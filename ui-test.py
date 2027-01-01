@@ -932,6 +932,48 @@ def check_privacy(page):
     clarity = panel.locator('[name="clarity"]')
     trigger = page.locator("[data-choices]").first
     reject = panel.locator("[value=reject]")
+    accept = panel.get_by_role("button", name="Accept all", exact=True)
+    page.goto(SITE + "/notes/starting-over/")
+    check_tags(page)
+    for width in (320, 390, 1280):
+        page.set_viewport_size({"width": width, "height": 640})
+        trigger.click()
+        assert not ga.is_checked() and not clarity.is_checked()
+        assert accept.is_enabled() and reject.is_enabled()
+        a, b = accept.bounding_box(), reject.bounding_box()
+        assert a["y"] == b["y"] and a["height"] == b["height"]
+        assert abs(a["width"] - b["width"]) <= 1
+        assert panel.evaluate("el => el.scrollWidth <= el.clientWidth")
+        ga.check()
+        if width == 390:
+            panel.locator('[value=close]').click()
+        else:
+            page.keyboard.press("Escape")
+        assert page.evaluate("k => localStorage.getItem(k)", KEY) is None
+        check_tags(page)
+    page.set_viewport_size({"width": 390, "height": 844})
+    trigger.click()
+    accept.click()
+    check_tags(page, [GA, CLARITY])
+    page.reload()
+    check_tags(page, [GA, CLARITY])
+    trigger.click()
+    assert ga.is_checked() and clarity.is_checked()
+    clarity.uncheck()
+    with page.expect_event("load"):
+        panel.locator("[type=submit]").click()
+    check_tags(page, [GA])
+    trigger.click()
+    assert ga.is_checked() and not clarity.is_checked()
+    with page.expect_event("load"):
+        reject.click()
+    check_tags(page)
+    page.evaluate("k => localStorage.setItem(k, JSON.stringify({ga:true,clarity:true,until:1}))", KEY)
+    page.reload()
+    check_tags(page)
+    trigger.click()
+    assert not ga.is_checked() and not clarity.is_checked()
+    page.keyboard.press("Escape")
     for g, c in product((False, True), repeat=2):
         page.goto(SITE + "/privacy/")
         check_tags(page)
@@ -971,7 +1013,7 @@ def check_privacy(page):
     }))""", KEY)
     page.reload()
     trigger.click()
-    assert ga.is_disabled() and clarity.is_disabled()
+    assert ga.is_disabled() and clarity.is_disabled() and accept.is_disabled()
     check_tags(page)
     print("Consent, revocation, exact vendor URLs and excluded origins/URLs OK")
 
@@ -1009,6 +1051,7 @@ def check_pointer_trials(chrome):
 
 
 check_feeds()
+subprocess.run([sys.executable, "tests/bombadil.py"], check=True, timeout=180)
 subprocess.run(["node", "verify-race.mjs"], check=True)
 with sync_playwright() as pw:
     chrome = shutil.which("google-chrome") or shutil.which("google-chrome-stable")
