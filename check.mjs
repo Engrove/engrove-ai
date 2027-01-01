@@ -14,4 +14,10 @@ assert.equal(row(0,'E3').score, 3)
 console.log('All six synthetic cases passed for both methods.')
 
 import './revision-check.mjs'
+
+// Exercise the published evaluator and the Git example on every verification run.
+import {execFileSync} from 'node:child_process'
+for(const file of ['test.mjs','snapshot-test.mjs']){
+  execFileSync(process.execPath,['examples/lea/'+file],{stdio:'inherit'})
+}
 import './replay-check.mjs'

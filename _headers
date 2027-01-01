@@ -22,3 +22,8 @@
   Content-Type: application/feed+json; charset=utf-8
 /engineering.json
   Content-Type: application/feed+json; charset=utf-8
+
+/tech-sheets/*/index.md
+  Content-Type: text/markdown; charset=utf-8
+/tech-sheets/*/plan.jsonl
+  Content-Type: application/x-ndjson; charset=utf-8

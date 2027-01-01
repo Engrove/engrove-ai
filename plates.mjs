@@ -154,8 +154,26 @@ function rings() {
   return contours
 }
 
+function fork(){
+  return grid()+many(42,i=>{
+    const f=i/41
+    const a=20+f*104
+    const wave=38*sin(f*tau)
+    const y=190+wave
+    return path('M14 '+n(y)+'C118 '+n(172-wave*2)+' 157 '+n(y)+' 240 190S336 '+n(190-a)+' 465 '+n(156-a),flame,1.05,.86)+
+      path('M240 190C297 190 342 '+n(190+a)+' 465 '+n(224+a),paper,.95,.8)
+  })+dot(240,190,9,ink,paper,2)
+}
+
+function handoff(){
+  return grid()+many(3,i=>{
+    const x=88+i*152,y=i===1?150:230
+    return many(17,j=>path('M'+xy(x,y-19-j*4.4)+'l'+xy(62-j*1.6,41-j*.7)+'l'+xy(-62+j*1.6,41-j*.7)+'l'+xy(-62+j*1.6,-41+j*.7)+'Z',i===0?flame:paper,1,.84))
+  })+path('M150 211L210 179M270 179L330 211',flame,2.1)+dot(88,230,5,flame,paper)+dot(392,230,5,ink,paper)
+}
+
 export function plate(id) {
-  const scenes={'first-page':braid,twelve:pulses,'three-checks':channels,'sixty-four':matrix,'second-reader':match,sources:network,'making-visible':rings}
+  const scenes={'first-page':braid,twelve:pulses,'three-checks':channels,'sixty-four':matrix,'second-reader':match,sources:network,'making-visible':rings,'last-look':fork,'lea-sheet':handoff}
   const draw=Object.hasOwn(scenes,id)?scenes[id]:rings
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 380" aria-hidden="true" class="engraving" fill="none" stroke-linecap="round" stroke-linejoin="round">'+draw()+'</svg>'
 }
