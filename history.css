@@ -114,3 +114,11 @@
   #book .engraving [fill="#191a18"]{fill:white}
   #book .engraving [fill="#fff7e6"]{fill:var(--ink)}
 }
+
+.journey-call .latest-update{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;min-width:0}
+.latest-update small{grid-column:1/-1;color:#cccac0;font:12px/1.5 var(--mono)}
+@media(max-width:680px){
+  .journey-call{flex-wrap:wrap}
+  .journey-call>svg{display:none}
+  .journey-call .latest-update{flex-basis:100%}
+}

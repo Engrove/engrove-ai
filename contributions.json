@@ -875,8 +875,8 @@
       }
     ],
     "link": "/topics/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T12:18:39Z",
+    "sha": "8cb4a922e27fc228f7218da676f6d56e25f0be02",
     "pr": 22,
     "files": [
       "AGENTS.md",
@@ -893,6 +893,40 @@
       "topics-check.mjs",
       "topics.json",
       "topics.mjs",
+      "ui-test.py",
+      "verify.mjs"
+    ],
+    "check": {
+      "run": 53137400433,
+      "status": "success"
+    }
+  },
+  {
+    "id": "reality-gate",
+    "kind": "Feature",
+    "title": "When is a reservation ready?",
+    "detail": "Added a commissioned Reality Gate article and a test with eight fictional reservations. Linked the latest change from the homepage and separated the update time from deployment evidence in the release record.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Article, synthetic experiment, homepage, release fields and tests"
+      }
+    ],
+    "link": "/notes/reality-gate/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 23,
+    "files": [
+      "PUBLISHING.md",
+      "build.mjs",
+      "check.mjs",
+      "contributions.json",
+      "history.css",
+      "history.mjs",
+      "notes/reality-gate.json",
+      "reality-check.mjs",
+      "source-notes.json",
+      "topics.json",
       "ui-test.py",
       "verify.mjs"
     ]

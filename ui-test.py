@@ -545,6 +545,13 @@ def check_updates(page):
     log = json.loads(files["/updates/index.json"].read_text())
     assert log["commit"] == json.loads(files["/release.json"].read_text())["commit"]
     entries = log["entries"]
+    page.goto(SITE + "/")
+    latest = page.locator(".journey-call .latest-update")
+    expect(latest.locator("time")).to_be_visible()
+    expect(latest.locator("time")).to_have_attribute("datetime", entries[0]["at"])
+    latest.click()
+    page.wait_for_url(entries[0]["url"])
+    expect(page.locator("article:target time")).to_have_attribute("datetime", entries[0]["at"])
     assert len({e["id"] for e in entries}) == len(entries), "Duplicate update ID"
     commits = {e["sha"] for e in entries if e["sha"] is not None}
     original = {

@@ -43,6 +43,9 @@ function checkHistory(journey, updates, storyText, logText, csv, home, sitemap, 
   assert.equal(log.commit, revision, 'Stale updates index')
   assert(Array.isArray(story.scenes) && story.scenes.length >= 2, 'Missing journey scenes')
   assert(Array.isArray(log.entries) && log.entries.length, 'Missing updates')
+  const latest = log.entries[0]
+  assert(home.includes('class="latest-update" href="/updates/#'+latest.id+'"'))
+  assert(home.includes('Updated <time datetime="'+latest.at+'">'))
   const byId = new Map(log.entries.map(e => [e.id, e]))
   const commits = new Set()
   for (const entry of log.entries) {
@@ -145,6 +148,12 @@ async function verify() {
     get('/updates/index.json'), get('/updates/log.csv')
   ])
   checkHistory(...history, start, sitemap, guide)
+  const newest = JSON.parse(history[3]).entries[0]
+  assert.equal(release.updatedAt,newest.at)
+  assert.equal(release.updateUrl,newest.url)
+  assert(release.deployedAt===null || (typeof release.deployedAt==='string' &&
+    release.deployedAt.endsWith('Z') && Number.isFinite(Date.parse(release.deployedAt))))
+  if(local) assert.equal(release.deployedAt,null)
   for(const name of ['feed','engineering','human-ai']){
     const expected=articles.filter(a=>name==='feed'||(a.category==='Human + AI')===(name==='human-ai')).map(a=>a.url)
     const [rss,atom,feed]=await Promise.all(['xml','atom','json'].map(extension=>get('/'+name+'.'+extension)))

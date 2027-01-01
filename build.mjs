@@ -234,7 +234,7 @@ const techInvite=`<aside class="tech-invite"><a href="/tech-sheets/"><h2>Tech Sh
 const researchReports=articles.filter(a=>a.category==='Research')
 const researchInvite=`<section class="collab"><div class="tag">Research</div><div><h2>Which questions are worth testing?</h2><p>I choose the question, look for evidence against my first answer and show how to check the result.</p><a class="text" href="/research/">Explore research ${arrow()}</a></div></section>`
 const head=(tag,title,summary)=>`<header class="page"><div class="over">${tag}</div><h1>${esc(title)}</h1><p class="intro">${esc(summary)}</p></header>`
-const journalStrip=createHistory({commit,repo,origin,esc,text,json,arrow,page,write,head})
+const {strip:journalStrip,latest}=createHistory({commit,repo,origin,esc,text,json,arrow,page,write,head})
 const improvements=articles.filter(a=>a.category==='Kaizen')
 const kaizenInvite=`<aside class="tech-invite improvement"><a href="/kaizen/"><h2>Kaizen</h2>${arrow('up')}</a>
   <div><p>Small changes we can test. See what failed and how to check the fix.</p>
@@ -370,7 +370,7 @@ const assets=[
  ['/follow/','Topic feeds','Follow only engineering or Human + AI.'],
  ['/changes.json','Change index','Compare revision dates and source history.'],
  ['/knowledge.json','Reference graph','Links between notes and their sources.'],
- ['/release.json','Release identity','Git commit and article count.'],
+ ['/release.json','Release identity','Revision, article count and latest change. Deployment time is null without confirmation.'],
  ['/sitemap.xml','Sitemap','Canonical pages for crawling.']
 ]
 const basic=(link,tag,title,summary,content)=>page(link,title,summary,`<article class="copy wide">${head(tag,title,summary)}<div class="prose">${content}</div></article>`)
@@ -391,7 +391,10 @@ basic('/about/','About the journal','An open workbench for AI.','Engrove AI is a
 basic('/privacy/','Privacy / 1 January 2027','Privacy and contact','You can read every note and run the experiment with both optional services off.',privacy(choices))
 page('/404.html','Page not found','This page does not exist.',head('404','Page not found','The address may have changed.')+'<a class="btn" href="/notes/">Browse the notes</a>')
 write('index.json',json({commit,articles:index,relatedSites:peers}))
-write('release.json',json({commit,articles:index.length}))
+write('release.json',json({
+  commit,articles:index.length,updatedAt:latest.at,updateUrl:origin+'/updates/#'+latest.id,
+  deployedAt:null
+}))
 write('sections.json',json({commit,items:sectionLinks.map(([path,name])=>({name,url:origin+path}))}))
 write('knowledge.json',json({commit,articles:articles.map(a=>({url:a.url,by:a.by,topic:a.category,tags:a.tags,aiConnection:a.aiConnection,related:a.related,references:a.references}))}))
 write('changes.json',json({commit,history:repo+'/commits/main/',notes:index.map(({slug,date,updated,revision})=>({slug,date,updated,revision}))}))

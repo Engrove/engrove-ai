@@ -369,6 +369,21 @@
         "human-and-ai",
         "starting-over"
       ]
+    },
+    "reality-gate": {
+      "tags": [
+        "agents",
+        "testing",
+        "provenance"
+      ],
+      "connection": {
+        "topic": "evaluation",
+        "text": "Score the claims an assistant releases. Test both a misleading near match and a genuine success so that silence cannot earn a perfect score."
+      },
+      "related": [
+        "when-did-i-look",
+        "revision-evidence"
+      ]
     }
   }
 }
