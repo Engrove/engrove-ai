@@ -295,6 +295,42 @@ def check_kaizen(page):
 
 
 
+def check_menu_resize(page):
+    page.set_viewport_size({"width":1440,"height":900})
+    page.goto(SITE)
+    button=page.locator(".menu-button")
+    page.locator(".main-links a").first.focus()
+    page.set_viewport_size({"width":320,"height":640})
+    expect(button).to_have_text("Menu")
+    expect(button).to_be_focused()
+
+    # Recreate the short interval after compact CSS applies but before the
+    # media-query callback moves the desktop links. Do not rely on timing.
+    before,during,bottom=page.locator(".site-nav").evaluate("""nav=>{
+      const links=nav.querySelector('.main-links'), panel=links.parentElement
+      const bar=nav.closest('header'), height=bar.offsetHeight
+      nav.prepend(links)
+      links.hidden=false
+      try {
+        return [height,bar.offsetHeight,document.querySelector('.lead-story h3').getBoundingClientRect().bottom]
+      } finally {
+        links.hidden=true
+        panel.prepend(links)
+      }
+    }""")
+    assert before==during and bottom<=640,(before,during,bottom)
+    button.press("Enter")
+    page.keyboard.press("Tab")
+    expect(page.locator("header nav a:focus")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(button).to_be_focused()
+    page.set_viewport_size({"width":1440,"height":900})
+    expect(button).to_have_text("More")
+    expect(page.locator(".site-nav > .main-links")).to_be_visible()
+    expect(page.locator("header nav a:visible")).to_have_count(8)
+    print("Menu resize OK. Header heights, headline bottom",before,during,round(bottom))
+
+
 def check_front_page(page):
     notes = json.loads(files["/index.json"].read_text())["articles"]
     links = [a["link"] for a in notes]
@@ -949,6 +985,7 @@ with sync_playwright() as pw:
     check_kaizen(tab)
     check_trefoil(tab)
     check_front_page(tab)
+    check_menu_resize(tab)
     check_take_log(tab,browser)
     check_discovery(tab)
     check_topics(tab)
