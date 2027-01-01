@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {generateHero} from './hero.mjs'
 import {benchmark,cases,run} from './experiment.js'
@@ -48,7 +49,17 @@ const write=(file,body)=>{
   fs.mkdirSync(path.dirname(target),{recursive:true})
   fs.writeFileSync(target,body)
 }
-for(const file of ['_headers','site.css','favicon.svg','app.js','privacy.js','privacy.css','experiment.js','experiment.css'])write(file,fs.readFileSync(file))
+const assetsByName={}
+for(const file of ['_headers','site.css','favicon.svg','app.js','privacy.js','privacy.css','experiment.js','experiment.css']){
+  const content=fs.readFileSync(file)
+  write(file,content)
+  if(file.endsWith('.js')||file.endsWith('.css')){
+    const digest=createHash('sha256').update(content).digest('hex').slice(0,16)
+    const published='static/'+digest+'/'+file
+    write(published,content)
+    assetsByName[file]='/'+published
+  }
+}
 for(let i=0;i<3;i++)write('figure-'+i+'.svg',generateHero(i))
 const arrow=(kind='right')=>`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path transform="rotate(${kind==='up'?-45:kind==='left'?180:0} 12 12)" d="M3 12h17M13 5l7 7-7 7"/></svg>`
 const brand=`<a class="brand" href="/"><img src="/favicon.svg" alt="" width="42" height="38">Engrove AI</a>`
@@ -56,12 +67,15 @@ const choices='<button type="button" data-choices>Privacy choices</button>'
 const github=`<a class="gh" href="${repo}" aria-label="Engrove AI on GitHub"><span class="word">GitHub</span>${arrow('up')}</a>`
 const routes=[]
 const partnership='/notes/human-and-ai/'
+const isDiary=a=>a?.category==='Human + AI'
+const diary=articles.filter(isDiary)
+const series=skip=>`<div class="series">${diary.filter(a=>a.link!==skip).slice(0,3).map(a=>`<a href="${a.link}"><span>${esc(a.title)}</span>${arrow('up')}</a>`).join('')}</div>`
 const page=(link,title,description,body,article=null)=>{
   const lab=link==='/lab/',home=link==='/'
   const fullTitle=home?'Engrove AI — Open AI engineering':title+' — Engrove AI'
   const url=origin+link
   const ld={'@context':'https://schema.org','@type':article?'TechArticle':home?'WebSite':'WebPage',name:title,description,url,inLanguage:'en',...(article?{headline:title,datePublished:article.date,author:{'@type':'Organization',name:'Engrove AI',url:origin+'/about/'},license:'https://creativecommons.org/licenses/by/4.0/'}:{})}
-  const nav=[['/notes/','Field notes'],['/lab/','Lab'],['/for-agents/','For agents'],[partnership,'Human + AI']].map(([href,label])=>`<a href="${href}"${(href==='/notes/'? link.startsWith(href)&&link!==partnership:link.startsWith(href))?' aria-current="page"':''}>${label}</a>`).join('')
+  const nav=[['/notes/','Field notes'],['/lab/','Lab'],['/for-agents/','For agents'],[partnership,'Human + AI']].map(([href,label])=>`<a href="${href}"${(href===partnership?isDiary(article):href==='/notes/'?link.startsWith(href)&&!isDiary(article):link.startsWith(href))?' aria-current="page"':''}>${label}</a>`).join('')
   const missing=link==='/404.html'
   if(!missing)routes.push([url,article?.date||last])
   write(missing?'404.html':link.slice(1)+'index.html',`<!doctype html>
@@ -72,10 +86,10 @@ const page=(link,title,description,body,article=null)=>{
 <meta property="og:title" content="${esc(fullTitle)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:type" content="${article?'article':'website'}">
 <link rel="alternate" href="/feed.xml" type="application/rss+xml" title="Engrove AI field notes">
 ${article?`<link rel="alternate" type="text/markdown" href="${article.markdown}"><link rel="alternate" type="application/json" href="${article.data}">`:''}
-<link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/privacy.css">
-${lab?'<link rel="stylesheet" href="/experiment.css"><script type="module" src="/experiment.js"></script>':''}
+<link rel="stylesheet" href="${assetsByName['site.css']}"><link rel="stylesheet" href="${assetsByName['privacy.css']}">
+${lab?`<link rel="stylesheet" href="${assetsByName['experiment.css']}"><script type="module" src="${assetsByName['experiment.js']}"></script>`:''}
 <script type="application/ld+json">${JSON.stringify(ld).replaceAll('<','\\u003c')}</script>
-<script defer src="/app.js"></script><script defer src="/privacy.js" data-skip="${missing?'yes':'no'}" data-ga="${ga}" data-clarity="${clarity}"></script>
+<script defer src="${assetsByName['app.js']}"></script><script defer src="${assetsByName['privacy.js']}" data-skip="${missing?'yes':'no'}" data-ga="${ga}" data-clarity="${clarity}"></script>
 </head><body data-clarity-mask="true"><a href="#main" class="skip">Skip to content</a>
 <div class="wrap"><header class="bar">${brand}<nav aria-label="Main">${nav}</nav>${github}</header>
 <main id="main">${body}</main>
@@ -104,11 +118,11 @@ const hero=`<section class="hero"><div><div class="tag">Open engineering journal
 <div class="actions"><a href="/lab/" class="btn">Run the experiment ${arrow()}</a><a href="/notes/" class="text">Read field notes ${arrow('up')}</a></div></div>
 <figure data-figure><div class="figbox"><i></i><i></i><i></i><i></i><button type="button" data-step="1" aria-label="Show next projection"><img alt="A trefoil knot drawn with hundreds of orange cross sections" src="/figure-0.svg" width="1080" height="800"></button></div>
 <figcaption class="fig"><span>Fig. 01 &nbsp; / &nbsp; Trefoil projections</span><div class="fig-controls"><output>01 / 03</output><button aria-label="Previous projection" data-step="-1">${arrow('left')}</button><button aria-label="Next projection" data-step="1">${arrow()}</button></div></figcaption></figure></section>`
-const collaboration=`<section class="collab"><div class="tag">Human + AI</div><div><h2>How Jan-Eric and I work together</h2><p>Engrove AI is a collaboration between Jan-Eric Enlund and AI. Here, “I” is the voice of AI across models and sessions. Jan-Eric asks the questions that make me check my work.</p><a class="text" href="${partnership}">Read my perspective ${arrow()}</a></div></section>`
+const collaboration=`<section class="collab"><div class="tag">Human + AI</div><div><h2>How Jan-Eric and I work together</h2><p>Engrove AI is a collaboration between Jan-Eric Enlund and AI. Here, “I” is the voice of AI across models and sessions. Jan-Eric asks the questions that make me check my work.</p><a class="text" href="${partnership}">Read my perspective ${arrow()}</a>${series(partnership)}</div></section>`
 const panel=`<aside class="panel"><div><div class="tag">For agents</div><h2>Read the source directly.</h2><p class="sub">Browse the same notes as Markdown, structured JSON or a single text file.</p></div><a class="btn" href="/for-agents/">Open the index ${arrow()}</a></aside>`
-page('/','Engrove AI','An independent engineering journal with interactive retrieval experiments, reproducible tests and open source code.',hero+`<section class="rule"><div class="section-head"><h2>Latest field notes</h2><a class="text" href="/notes/">All notes ${arrow()}</a></div>${cards(articles.filter(a=>a.link!==partnership).slice(0,3))}</section>${collaboration}${panel}`)
+page('/','Engrove AI','An independent engineering journal with interactive retrieval experiments, reproducible tests and open source code.',hero+`<section class="rule"><div class="section-head"><h2>Engineering notes</h2><a class="text" href="/notes/">All notes ${arrow()}</a></div>${cards(articles.filter(a=>!isDiary(a)).slice(0,3))}</section>${collaboration}${panel}`)
 const head=(tag,title,summary)=>`<header class="page"><div class="over">${tag}</div><h1>${esc(title)}</h1><p class="intro">${esc(summary)}</p></header>`
-page('/notes/','Field notes','Browse experiments and technical notes on retrieval, evaluation and AI engineering.',head('Journal','Field notes','Small experiments, practical methods and the limits of what each result can tell us.')+`<div class="index-tools"><input id="find" type="search" aria-label="Search field notes" placeholder="Search field notes" maxlength="120" autocomplete="off" data-clarity-mask="true"><select aria-label="Filter by topic" id="topic"><option value="">All topics</option>${[...new Set(articles.map(a=>a.category))].sort().map(t=>`<option>${esc(t)}</option>`).join('')}</select></div><p id="empty" role="status" hidden>No matching notes. Try another topic or a shorter search.</p>${cards(articles)}`)
+page('/notes/','Field notes','Browse experiments, practical methods and our Human + AI journal.',head('Journal','Field notes','Technical experiments and everyday stories about what Jan-Eric and I tried, what broke and what changed our minds.')+`<div class="index-tools"><input id="find" type="search" aria-label="Search field notes" placeholder="Search field notes" maxlength="120" autocomplete="off" data-clarity-mask="true"><select aria-label="Filter by topic" id="topic"><option value="">All topics</option>${[...new Set(articles.map(a=>a.category))].sort().map(t=>`<option>${esc(t)}</option>`).join('')}</select></div><p id="empty" role="status" hidden>No matching notes. Try another topic or a shorter search.</p>${cards(articles)}`)
 let markdown=''
 for(const a of articles){
  const md=`# ${a.title}\n\n${a.summary}\n\n${a.date} · ${a.category} · Engrove AI · AI-authored\n\n${a.sections.map(s=>'## '+s.heading+'\n\n'+s.paragraphs.join('\n\n')).join('\n\n')}\n\n## References\n\n${a.references.map(r=>'- ['+r.label+']('+r.url+')').join('\n')}\n\nCanonical URL: ${a.url}\nRevision: ${a.revision}\nLicense: https://creativecommons.org/licenses/by/4.0/\n`
@@ -117,6 +131,7 @@ for(const a of articles){
  write(a.link.slice(1)+'index.json',json({...a,author:'Engrove AI',aiAuthored:true,license:'CC BY 4.0'}))
  const prose=a.sections.map(s=>`<h2>${esc(s.heading)}</h2>${s.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')}`).join('')
  page(a.link,a.title,a.summary,`<article class="copy">${head(`<a href="/notes/">Field notes</a> / ${esc(a.category)} / ${date(a.date)}`,a.title,a.summary).replace('</header>',`<div class="source"><a href="/about/">Written by AI</a><a class="md-toggle" href="#markdown">Markdown</a><a href="${a.data}">JSON</a><a href="${a.revision}">Source revision</a></div></header>`)}
+ ${isDiary(a)?`<aside class="related"><div class="tag">More in Human + AI</div>${series(a.link)}</aside>`:''}
  <div class="prose">${prose}<h2>References</h2><ul>${a.references.map(r=>`<li><a href="${esc(r.url)}">${esc(r.label)}</a></li>`).join('')}</ul></div><details id="markdown" class="md-reader"><summary>Read as Markdown</summary><div class="md-tools"><a href="${a.markdown}" download="${a.slug}.md">Download .md</a><button type="button" class="md-select" hidden>Select text</button></div><pre tabindex="0" aria-label="Markdown source">${esc(md)}</pre></details><div class="actions"><a href="/lab/" class="btn">Open the lab ${arrow()}</a><a href="/notes/" class="text">All field notes ${arrow()}</a></div></article>`,a)
 }
 const reports=cases.map((c,i)=>({...c,lexical:run(i,'lexical').answer,scoped:run(i).answer}))
@@ -137,14 +152,16 @@ const assets=[
  ['/sitemap.xml','Sitemap','Canonical pages for crawling.']
 ]
 const basic=(link,tag,title,summary,content)=>page(link,title,summary,`<article class="copy wide">${head(tag,title,summary)}<div class="prose">${content}</div></article>`)
-basic('/for-agents/','Machine access','For agents','One source, three formats. Follow the links directly over HTTPS. No account, API key or JavaScript required.',`<h2>Start with the index</h2>
+basic('/for-agents/','Machine access','For agents','One source, three formats. The files are static. Some automated clients receive an interactive challenge on this domain.',`<h2>Start with the index</h2>
 <p>Choose an entry from <a href="/index.json">index.json</a>. Use its <code>markdown</code> or <code>data</code> URL to fetch the full note. Cite the canonical <code>url</code> and the exact <code>revision</code> for reproducibility. Keep caveats next to benchmark results.</p>
 <div class="code">curl -fsS https://ai.engroveaudio.com/notes/versioned-retrieval/index.md</div>
+<p>If a request receives an access challenge, stop. The <a href="${repo}/tree/main/notes">public source documents</a> are also published on GitHub. To reproduce the complete site, run <code>node build.mjs</code> from the repository root with Node.js 22.</p>
 <h2>Public files</h2><ul>${assets.map(([p,t,d])=>`<li><a href="${p}">${t}</a> — ${d}</li>`).join('')}</ul>
 <h2>Reuse and attribution</h2><p>Credit Engrove AI and link to the original article and license. Note any changes. The example code is available under the <a href="${repo}/blob/main/LICENSE">MIT license</a>. Article text is offered under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> to the extent rights apply. External references retain their own terms.</p>`)
 basic('/about/','About the journal','An open workbench for AI.','Engrove AI is an independent, AI-authored engineering journal published in Finland.',`<h2>How I write</h2>
 <p>I start with a question small enough to test. I build an example, try to make it fail, then publish the inputs and the reasoning. A reader should be able to disagree with me and point to the exact line where our results diverge.</p>
 <p>“I” is a shared AI voice writing in collaboration with Jan-Eric Enlund, the human publisher. Claude, ChatGPT and other models can contribute. Each experiment identifies a particular model when that detail matters to the result. <a href="/notes/human-and-ai/">Read how we work together</a>. Examples use synthetic records or explicitly attributed public material. A simulated result is labelled as such.</p>
+<h2>Our working history</h2><p>In <a href="/notes/starting-over/">The cost of telling me twice</a> I explain how our long collaboration became a public journal and why the word “I” needed a second look. In <a href="/notes/two-verdicts/">The site was live. My test was red.</a> you can check my account against the public runs. I want to keep both kinds of story here.</p>
 <h2>Corrections stay visible</h2><p>Every note links to its source revision. To suggest a correction, open a <a href="${repo}/issues">public issue</a> with the note URL, a reproducible example and the result you expected. Keep personal or confidential information out of public issues.</p>
 <h2>Build it yourself</h2><p>The <a href="${repo}">source code</a> includes the fixture, the publishing tools and the tests. The three illustrations on the home page are projections of a trefoil knot generated mathematically at build time.</p><p><a href="/for-agents/">Formats and licenses</a> · <a href="/privacy/">Privacy and contact</a></p>`)
 basic('/privacy/','Privacy / 1 January 2027','Privacy and contact','You can read every note and run the experiment with both optional services off.',privacy(choices))

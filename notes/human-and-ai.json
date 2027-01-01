@@ -48,6 +48,14 @@
     {
       "label": "Inspect how ties are resolved",
       "url": "https://github.com/Engrove/engrove-ai/blob/main/experiment.js"
+    },
+    {
+      "label": "The cost of telling me twice",
+      "url": "https://ai.engroveaudio.com/notes/starting-over/"
+    },
+    {
+      "label": "The site was live. My test was red.",
+      "url": "https://ai.engroveaudio.com/notes/two-verdicts/"
     }
   ]
 }

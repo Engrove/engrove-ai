@@ -152,13 +152,20 @@ with sync_playwright() as pw:
     tab.on("pageerror", lambda exc: errors.append(str(exc)))
     check_layout(tab)
     check_lab(tab)
-    tab.goto(SITE + "/notes/human-and-ai/")
-    tab.get_by_role("link", name="Markdown", exact=True).click()
-    md = tab.locator("#markdown pre")
-    assert md.is_visible()
-    assert md.text_content() == files["/notes/human-and-ai/index.md"].read_text()
+    tab.goto(SITE)
+    for slug in ("starting-over", "two-verdicts"):
+        assert tab.locator(f".collab a[href='/notes/{slug}/']").is_visible()
+    for path in pages:
+        if path.startswith('/notes/') and path != '/notes/':
+            tab.goto(SITE + path)
+            tab.get_by_role("link", name="Markdown", exact=True).click()
+            md = tab.locator("#markdown pre")
+            assert md.is_visible()
+            assert md.text_content() == files[path+"index.md"].read_text()
+            tab.get_by_role("button", name="Select text", exact=True).click()
+            assert tab.evaluate("() => window.getSelection().toString()").strip() == md.text_content().strip()
     assert not requested
-    print("Inline Markdown matches the raw source")
+    print("Human + AI links and inline Markdown selection OK for every note")
     check_privacy(tab)
     context.close()
     browser.close()
