@@ -525,7 +525,13 @@ def check_topics(page):
     assert "/notes/versioned-retrieval/" in matches()
     assert "/notes/same-mean-different-wait/" not in matches()
     found = page.locator(".card-entry:visible .to-connection")
-    assert found.count() == len(matches()) and all("RAG" in item for item in found.all_text_contents())
+    assert found.count() == len(matches())
+    # RAG may be a direct tag or a secondary topic connection.
+    assert all("RAG" in item for item in page.locator(".card-entry:visible .topic-links").all_text_contents())
+    assert "/notes/when-rank-fusion-flips/" in matches()
+    fusion_row = page.locator(".card-entry:visible").filter(has=page.locator('a.card[href="/notes/when-rank-fusion-flips/"]'))
+    assert fusion_row.locator('.topic-links a[href="/topics/#rag"]').count() == 1
+    assert "Statistics" in fusion_row.locator(".to-connection").inner_text()
     page.locator('.card-entry:visible a.to-connection[href="/notes/versioned-retrieval/#ai-connection"]').click()
     page.wait_for_url(SITE + "/notes/versioned-retrieval/#ai-connection")
     expect(page.locator("#ai-connection")).to_be_in_viewport()
