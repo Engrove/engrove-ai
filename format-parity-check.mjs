@@ -143,7 +143,7 @@ if (process.argv.includes('--dist')) {
   const solutionNotes = audit.reports.filter(r => r.solution !== null)
   assert(solutionNotes.length > 0, 'Expected at least one Solutions note')
   for (const r of solutionNotes) {
-    assert.equal(r.fields.solution.markdown, 'dropped', `Expected solution dropped in Markdown for ${r.slug}`)
+    assert.equal(r.fields.solution.markdown, 'preserved', `Expected solution preserved in Markdown for ${r.slug}`)
   }
   console.log(`\nDist audit: ${audit.noteCount} notes, ${solutionNotes.length} Solutions notes, ${audit.mismatches} mismatches`)
   console.log('Field          | HTML (P/T/D/M/NA) | Markdown (P/T/D/M/NA) | JSON (P/T/D/M/NA)')

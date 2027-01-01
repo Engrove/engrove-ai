@@ -1,3 +1,4 @@
+import {compareFormats} from './format-parity.js'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
@@ -211,12 +212,43 @@ async function verify() {
     ['source', []], ['index', ['source']], ['publish', ['index']]
   ], 'Wrong LEA task plan')
   assert.deepEqual(tasks[0].evidence, {revision:'r1', passed:true})
+  const [allText,changeText,labText]=await Promise.all(['/llms-full.txt','/changes.json','/lab/cases.json'].map(get))
+  const changes=JSON.parse(changeText), lab=JSON.parse(labText)
+  assert.equal(changes.commit,commit)
+  assert.deepEqual(changes.notes,articles.map(({slug,date,updated,revision})=>({slug,date,...(updated?{updated}:{}),revision})))
+  assert.deepEqual(lab.results,{lexical:2,valid:6,total:6})
+  assert(lab.fictional && lab.cases.length===6)
+  assert(guide.includes(site+'/research/index.json') && guide.includes(site+'/human-ai/'))
+  const sections=['/notes/','/research/','/lab/','/solutions/','/tech-sheets/','/human-ai/','/sources/','/for-agents/','/follow/','/journey/','/updates/','/about/','/privacy/']
+  const routes=['/',...sections,...articles.map(a=>a.link)]
+  assert.deepEqual(Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g),m=>m[1]).sort(),routes.map(p=>site+p).sort())
+  function checkPage(html,path){
+    const url=site+path
+    assert.deepEqual(Array.from(html.matchAll(/<link rel="canonical" href="([^"]+)"/g),m=>m[1]),[url],path)
+    assert(html.includes('property="og:url" content="'+url+'"'),path)
+    const ld=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])
+    assert.equal(ld.url,url)
+    const bar=html.match(/<header class="bar">([\s\S]*?)<\/header>/)?.[1]
+    assert(bar && (bar.match(/aria-current=/g)||[]).length===1,'Missing or ambiguous section: '+path)
+    const nav=bar.match(/<nav [^>]+>([\s\S]*?)<\/nav>/)[1]
+    assert.deepEqual(Array.from(nav.matchAll(/<a href="([^"]+)"/g),m=>m[1]).sort(),[...sections].sort(),'Header links: '+path)
+  }
+  for(const path of ['/',...sections]){
+    const html=await check(path,page)
+    checkPage(html,path)
+    if(path==='/human-ai/' || path==='/notes/')for(const item of articles){
+      if(path==='/notes/' || item.category==='Human + AI')requireLink(html,path,item.link)
+    }
+  }
+  const comparisons=[]
   const targets = slug ? [...new Set([slug, 'lea'])] : [...bySlug.keys()]
   for (const id of targets) {
     const {link: path, title, url, category} = bySlug.get(id)
     assert(sitemap.includes(site + path), 'Not in sitemap: ' + id)
     const [html,md,data]=await Promise.all([check(path, page), check(path+'index.md', /^#\s+\S/m),get(path+'index.json')])
+    checkPage(html,path)
     const note=JSON.parse(data)
+    comparisons.push({id,html,md,data,note})
     assert.deepEqual([note.slug, note.title, note.url, note.category], [id, title, url, category])
     assert(md.startsWith('# '+title+'\n') && md.includes('Canonical URL: '+url) && html.includes(id),
       'Inconsistent article '+id)
@@ -240,6 +272,22 @@ async function verify() {
   // A release replaced and then restored between the two reads still goes unnoticed.
   const after = JSON.parse(await get('/release.json'))
   assert.equal(after.commit, release.commit, 'Release changed during the check')
+  for(const {id,html,md,data,note} of comparisons){
+    assert(allText.includes(md),'Full export missing '+id)
+    const source=JSON.parse(await readFile('notes/'+id+'.json','utf8'))
+    const expectedRevision='https://github.com/Engrove/engrove-ai/blob/'+commit+'/notes/'+id+'.json'
+    const {fields}=compareFormats(source,{html,markdown:md,json:data},{expectedRevision})
+    for(const [name,grades] of Object.entries(fields)){
+      for(const [format,grade] of Object.entries(grades)){
+        if(name==='jsonLd' && format!=='html')continue
+        const allowed=['license','aiAuthored'].includes(name)?['transformed','preserved']:['preserved','not_applicable']
+        assert(allowed.includes(grade),id+' '+name+' '+format+' '+grade)
+      }
+    }
+    assert.equal(bySlug.get(id).revision,expectedRevision)
+    assert.deepEqual(note.by,source.by)
+  }
+  console.log('Verified navigation, metadata, machine exports and article fidelity:',sections.length+1+targets.length,'pages')
   console.log(local ? 'Local build verified' : 'Release verified on '+target, sha, targets.join(' '))
 }
 

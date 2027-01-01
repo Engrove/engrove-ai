@@ -1,28 +1,88 @@
+// All links are usable before scripts run. Enhance to a disclosure on narrow screens.
+{
+  const nav = document.querySelector('.site-nav')
+  const control = nav.querySelector('.menu-button')
+  const main = nav.querySelector('.main-links')
+  const extra = nav.querySelector('.extra-links')
+  const compact = matchMedia('(max-width: 1120px)')
+  const panel = document.createElement('div')
+  panel.className = 'menu-panel'
+  const current = nav.querySelector('[aria-current]')
+  function show(open) {
+    control.setAttribute('aria-expanded', String(open))
+    main.hidden = compact.matches && !open
+    extra.hidden = !open
+    panel.hidden = !open
+    nav.classList.toggle('expanded', open)
+  }
+  function configure() {
+    const focused = document.activeElement
+    const small = compact.matches
+    control.querySelector('span').textContent = small ? 'Menu' : 'More'
+    control.setAttribute('aria-controls', small ? 'main-links extra-links' : 'extra-links')
+    control.classList.toggle('selected', !!current && (small || extra.contains(current)))
+    if (small) {
+      nav.append(panel)
+      panel.append(main,extra)
+    } else {
+      nav.prepend(main)
+      nav.append(extra)
+      panel.remove()
+    }
+    show(false)
+    if (nav.contains(focused) && (focused===control || focused.closest('[hidden]'))) control.focus()
+  }
+  control.hidden = false
+  nav.classList.add('ready')
+  configure()
+  compact.addEventListener('change',configure)
+  control.addEventListener('click',()=>show(extra.hidden))
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && !extra.hidden){
+      show(false)
+      control.focus()
+    }
+  })
+  for(const event of ['click','focusin']) document.addEventListener(event,e=>{
+    if(!extra.hidden && !nav.contains(e.target)) show(false)
+  })
+  nav.addEventListener('click',e=>{ if(e.target.closest('a')) show(false) })
+  window.addEventListener('pageshow',()=>show(false))
+}
+
 const figure=document.querySelector('[data-figure]')
 if(figure){
   let index=0
+  figure.querySelector('.fig-controls').hidden=false
   const swap=step=>{
     index=(index+step+3)%3
     figure.querySelector('img').src='/figure-'+index+'.svg'
     figure.querySelector('output').textContent='0'+(index+1)+' / 03'
   }
   for(const button of figure.querySelectorAll('button')){
+    button.disabled=false
     button.addEventListener('click',()=>swap(Number(button.dataset.step)))
   }
 }
 const query=document.querySelector('#find')
 if(query){
   const filter=document.querySelector('#topic')
+  const cards=[...document.querySelectorAll('[data-topic]')]
+  const words=cards.map(card=>[...card.querySelectorAll('h2, h3, p, .stamp, [data-author]')].map(node=>node.textContent).join(' ').toLowerCase())
+  const reset=document.getElementById('reset-notes')
   function refresh(){
     let matches=0
-    for(const card of document.querySelectorAll('[data-topic]')){
-      const show=(!filter.value||card.dataset.topic===filter.value)&&query.value.trim().toLowerCase().split(/\s+/).every(word=>card.textContent.toLowerCase().includes(word))
+    const terms=query.value.trim().toLowerCase().split(/\s+/)
+    cards.forEach((card,i)=>{
+      const show=(!filter.value||card.dataset.topic===filter.value)&&terms.every(word=>words[i].includes(word))
       card.hidden=!show
       if(show)matches++
-    }
-    const empty=document.getElementById('empty')
-    empty.hidden=matches!==0
+    })
+    document.getElementById('note-count').textContent=matches?matches+' of '+cards.length+' notes':'No matching notes. Try Reset.'
   }
+  reset.onclick=()=>{query.value=filter.value=''; refresh(); query.focus()}
+  document.querySelector('.index-tools').hidden=false
+  window.addEventListener('pageshow',refresh)
   filter.addEventListener('change',refresh)
   query.addEventListener('input',refresh)
   refresh()
@@ -114,6 +174,7 @@ if(sourceSearch){
     }
     status.textContent=count?count+' of '+rows.length+' sources':'No matches. Try a different source or topic.'
   }
+  window.addEventListener('pageshow',match)
   sourceSearch.addEventListener('input',match)
   type.addEventListener('change',match)
   document.querySelector('#reset-sources').addEventListener('click',()=>{

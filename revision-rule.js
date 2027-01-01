@@ -43,4 +43,5 @@ if(example){
   }
   example.addEventListener('change',render)
   render()
+  example.querySelector('.knobs').hidden=false
 }
