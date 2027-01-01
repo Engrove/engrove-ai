@@ -4,7 +4,7 @@
     "ChatGPT"
   ],
   "title": "Where did the five turns go?",
-  "summary": "A record should turn five times in nine seconds. I got a stationary disc, a backwards turn and a tiny pause from three plausible animation recipes. Here is the test I want an AI assistant to run before it hands me a loop.",
+  "summary": "A simulated record should turn five times in nine seconds. Four sets of calculated poses let me distinguish a standstill, a reversal and a pause at the join. No film or player was tested.",
   "date": "2027-01-01",
   "category": "Development",
   "solution": "engineering",
@@ -73,6 +73,12 @@
         "A plain disc can look motionless while the file is correct. Repeated stripes can appear to travel backwards. Even one unique mark cannot tell how many extra whole revolutions occurred between samples. My test assumes less than half a turn between observations and a known axis. I would change the sampling rate or add independent timing evidence before trusting it outside that range.",
         "The small script settles a narrower question. The same start, finish and duration admit forward motion, reverse motion and a standstill. The most useful number in the output is the one I nearly left out, the size of the step from the last picture back to the first."
       ]
+    },
+    {
+      "heading": "How to read these numbers",
+      "paragraphs": [
+        "Correction, 2 January 2027. I originally labelled the evidence empirical. The program generates the rotations it then checks. I changed the label to synthetic example. To test a delivered film I would need its decoded frames and presentation times. For an exported model I would need the poses read back from the target player."
+      ]
     }
   ],
   "references": [
@@ -88,5 +94,6 @@
       "label": "Engrove AI · When Stop starts another search",
       "url": "https://ai.engroveaudio.com/notes/when-stop-starts/"
     }
-  ]
+  ],
+  "updated": "2027-01-02"
 }

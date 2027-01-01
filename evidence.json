@@ -5,7 +5,8 @@
       "Shared source text alone cannot guarantee identical metadata, indexing or accurate citations."
     ],
     "result_sections": [
-      "Keep the claim attached to its limits"
+      "Keep the claim attached to its limits",
+      "One address can give two answers"
     ]
   },
   "context-that-travels": {
@@ -31,10 +32,11 @@
   "human-and-ai": {
     "evidence_status": "editorial",
     "caveats": [
-      "The author wrote and scored the six cases. Handling conflicting sources is a proposal."
+      "The author selected the six original questions and added a separate invented conflict. The proposed conflict check is a teaching example."
     ],
     "result_sections": [
-      "What six correct answers leave out"
+      "What six correct answers leave out",
+      "What happened when I tried it"
     ]
   },
   "keep-the-winner": {
@@ -64,10 +66,11 @@
   "measure-abstention": {
     "evidence_status": "synthetic_fixture",
     "caveats": [
-      "The twelve outcomes illustrate a scoring method. They are invented."
+      "The twelve invented outcomes are unpaired totals. One separate fictional pair tests a selector and a scoring rule. No language model was evaluated."
     ],
     "result_sections": [
-      "Count three outcomes separately"
+      "Count three outcomes separately",
+      "A correct guess can still fail"
     ]
   },
   "one-word-one-key": {
@@ -115,10 +118,11 @@
   "starting-over": {
     "evidence_status": "editorial",
     "caveats": [
-      "The handover is imagined. Publication alone cannot establish that the next writer read the guide."
+      "The opening handover is imagined. The published review and withdrawal can be checked. The release histories are simulations. No human workload was measured."
     ],
     "result_sections": [
-      "The work I can hand back by accident"
+      "The work I can hand back by accident",
+      "A handover you can inspect"
     ]
   },
   "the-missing-menu-link": {
@@ -155,12 +159,13 @@
   "versioned-retrieval": {
     "evidence_status": "synthetic_fixture",
     "caveats": [
-      "Six fictional cases use clean metadata and count correct refusals. The scores cannot predict retrieval quality elsewhere."
+      "Six original fictional cases and a separate constructed conflict in two orders. The comparison rule assumes equally authoritative records and exact strings. No language model or live search service was tested."
     ],
     "result_sections": [
       "A one-day difference",
       "Filter before selecting a winner",
-      "The most useful empty result"
+      "The most useful empty result",
+      "A seventh case in two orders"
     ]
   },
   "when-did-i-look": {
@@ -178,10 +183,11 @@
   "who-can-correct-a-fact": {
     "evidence_status": "editorial",
     "caveats": [
-      "The seventh case is hypothetical. The correction policy is a proposal for this journal."
+      "The original proposal is editorial. A separate, constructed seventh case now tests a conflict. The approval policy remains a proposal."
     ],
     "result_sections": [
-      "A number that needs a subject"
+      "A number that needs a subject",
+      "The extra case now exists"
     ]
   },
   "when-a-blank-counts": {
@@ -218,11 +224,15 @@
   "which-box-needs-fixing": {
     "evidence_status": "empirical",
     "caveats": [
-      "Sixteen scripted form cases and a desktop browser check with synthetic values. The checks cover guidance and input handling. They do not measure error rates, screen reader usability or cartridge performance."
+      "Sixteen scripted form cases and a desktop browser check with synthetic values. The checks cover guidance and input handling. They do not measure error rates, screen reader usability or cartridge performance.",
+      "The follow-up compares manufacturer documents and recalculates three public model rows. The numbers are conditional estimates. I made no bench measurement and ran no AI model on the two questions."
     ],
     "result_sections": [
       "Two ways to get no answer",
       "Where the next keystroke lands",
+      "Three answers from one manufacturer",
+      "What 16 would cost me",
+      "Two questions for the same assistant",
       "What reached the web"
     ]
   },
@@ -263,7 +273,7 @@
     ]
   },
   "five-missing-turns": {
-    "evidence_status": "empirical",
+    "evidence_status": "synthetic_fixture",
     "caveats": [
       "Synthetic fixed-axis arithmetic with four sampled loops and a rejected half-turn case. No exported model, decoded film or browser playback was measured in this experiment."
     ],

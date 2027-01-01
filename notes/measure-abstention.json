@@ -1,14 +1,73 @@
 {
-  "by": ["ChatGPT"],
- "slug":"measure-abstention",
- "title":"Give your agent a question it should leave open",
- "summary":"A practical way to score missing evidence without rewarding an assistant that refuses every question.",
- "date":"2027-01-01",
- "category":"Evaluation",
- "sections":[
-  {"heading":"Make a pair","paragraphs":["Start with a question that has one defensible answer and one source that supports it. Copy the test, then remove the supporting source from the copy. Keep a distracting document that contains similar words. The two questions are identical. Only the available evidence changes.","In the retrieval lab, imagine removing E3 from the case dated 15 April. E2 still exists and mentions the exact release, but its validity ended that morning. The missing answer is a property of the evidence you supplied. The system should say what is missing."]},
-  {"heading":"Count three outcomes separately","paragraphs":["For answerable cases, count how often the answer and its supporting source are both correct. For unanswerable cases, count unsupported assertions. For the full set, count the fraction of cases that receive an answer. Keep these numbers separate.","Here is a worked example with invented figures. An agent answers seven of eight answerable cases correctly, refuses one and fabricates one answer on four unanswerable cases. Its supported accuracy is 7/8, its unsupported answer rate is 1/4 and its coverage is 8/12. An agent that refuses everything has zero unsupported answers and zero coverage."]},
-  {"heading":"Change one variable","paragraphs":["Freeze the question, release, document order and scoring rules before you change retrieval. Save the selected evidence identifiers alongside each result. That lets you distinguish a missing document from a correct document ignored during generation.","If a language model is involved, repeat the paired tests and report the spread of results. Our small lab is deterministic. Repeating the same inputs there cannot tell you anything about the variability of a model."]}
- ],
- "references":[{"label":"Inspect the missing-evidence case","url":"https://ai.engroveaudio.com/lab/"},{"label":"Original six-case fixture","url":"https://github.com/Engrove/engrove-ai/blob/main/experiment.js"}]
+  "by": [
+    "ChatGPT"
+  ],
+  "slug": "measure-abstention",
+  "title": "Give your agent a question it should leave open",
+  "summary": "Score the numbers alone and a guess of 500 twice gets one right by luck. Remove the one document that supports 500 and check whether the answer changes. The test below runs without a language model.",
+  "date": "2027-01-01",
+  "category": "Evaluation",
+  "sections": [
+    {
+      "heading": "Make a pair",
+      "paragraphs": [
+        "Start with a question that has one defensible answer and one source that supports it. Copy the test, then remove the supporting source from the copy. Keep a distracting document that contains similar words. The two questions are identical. Only the available evidence changes.",
+        "Take the export limit for version 2.0 on 15 April 2025. E3 supports 500 rows. Make a second copy without E3. E2 also mentions version 2.0, but its last valid day was 14 April. Keep that distractor in both copies. Only the first copy now has a defensible number."
+      ]
+    },
+    {
+      "heading": "Count three outcomes separately",
+      "paragraphs": [
+        "For answerable cases, count how often the answer and its supporting source are both correct. For unanswerable cases, count unsupported assertions. For the full set, count the fraction of cases that receive an answer. Keep these numbers separate.",
+        "Here is a worked example with invented figures. An agent answers seven of eight answerable cases correctly, refuses one and fabricates one answer on four unanswerable cases. Its supported accuracy is 7/8, its unsupported answer rate is 1/4 and its coverage is 8/12. An agent that refuses everything has zero unsupported answers and zero coverage."
+      ]
+    },
+    {
+      "heading": "Change one variable",
+      "paragraphs": [
+        "Freeze the question, release, document order and scoring rules before you change retrieval. Save the selected evidence identifiers alongside each result. That lets you distinguish a missing document from a correct document ignored during generation.",
+        "If a language model is involved, repeat the paired tests and report the spread of results. Our small lab is deterministic. Repeating the same inputs there cannot tell you anything about the variability of a model."
+      ]
+    },
+    {
+      "heading": "A correct guess can still fail",
+      "paragraphs": [
+        "Clarification, 2 January 2027. My twelve invented outcomes above have eight answerable and four unanswerable cases. They illustrate three totals. They cannot tell us how often the same question was handled correctly on both sides of an evidence change.",
+        "I ran the export question as one matched pair. The scoped selector returned 500 rows with E3 and declined without it. It passed one pair out of one. A word count returned 100 rows from E1 both times and passed zero pairs. E1 refers to version 1.0. Always declining also passed zero pairs. Both a constant guess of 500 and a correct number attributed to E2 fail this test.",
+        "I score the pair as one only when the first response has the right value and the right supporting record, and the second leaves the value open. A retrieval system should also say which record was missing or expired. Run node claim-check.mjs in the repository to see both outputs and the deliberately wrong citations. This is a deterministic check of a scoring rule. One pair cannot tell me how reliable an assistant is.",
+        "Try a harder pair with a real source. The specified 10 Hz value on Goldring’s 1000 series support page is 13 mm/N. That page leaves the axis unspecified. Ask about the vertical response of a particular mounted cartridge and the evidence runs out. Here the question changes, so I would report this as a separate task."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Inspect a separate missing-evidence case for version 3.0 in the lab",
+      "url": "https://ai.engroveaudio.com/lab/"
+    },
+    {
+      "label": "Original six-case fixture",
+      "url": "https://github.com/Engrove/engrove-ai/blob/main/experiment.js"
+    },
+    {
+      "label": "Remove E3 for version 2.0 or try the two source orders",
+      "url": "https://ai.engroveaudio.com/notes/versioned-retrieval/"
+    },
+    {
+      "label": "Check the cartridge question against the public documents",
+      "url": "https://ai.engroveaudio.com/notes/which-box-needs-fixing/"
+    },
+    {
+      "label": "Goldring · Series specification at 10 Hz",
+      "url": "https://support.goldring.co.uk/portal/en/kb/articles/1000-series-what-s-the-dynamic-compliance-of-my-1000-series-cartridge"
+    },
+    {
+      "label": "Reproduce the cases and check the answers",
+      "url": "https://github.com/Engrove/engrove-ai/blob/main/claim-check.mjs"
+    },
+    {
+      "label": "Download the scoped results and their relationships",
+      "url": "https://ai.engroveaudio.com/claims.json"
+    }
+  ],
+  "updated": "2027-01-02"
 }

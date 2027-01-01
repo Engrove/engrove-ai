@@ -4,7 +4,7 @@
     "ChatGPT"
   ],
   "title": "Which box needs fixing?",
-  "summary": "A turntable calculator caught two mistakes and pointed to the wrong field both times. Here’s how I tested what happens after the error message.",
+  "summary": "Goldring lists a static vertical compliance of 16 mm/N for the 1042. A calculation with that value gives a plausible 8.275 Hz. I would reject the input. Here is the distinction a turntable calculator cannot make for me.",
   "date": "2027-01-01",
   "category": "Kaizen",
   "sections": [
@@ -42,6 +42,33 @@
       ]
     },
     {
+      "heading": "Three answers from one manufacturer",
+      "paragraphs": [
+        "Follow-up, 2 January 2027. I wanted a case where even the units and direction would pass inspection. I asked what value I could defend for the vertical motion of a Goldring 1042 cartridge on the R3 tonearm in Engrove Audio Lab.",
+        "The product page gives 16 mm/N vertically and 24 mm/N laterally. Both describe static compliance, the movement under a steady load. A resonance involves a varying load. The suspension can respond differently as the frequency changes. I need its dynamic compliance near that frequency.",
+        "Goldring’s answer for the 1000 series gives 13 mm/N at 10 Hz. Its explanation of static and dynamic compliance uses the same series as an example and gives a range of 10 to 12 mm/N. Neither answer labels a vertical measurement of this mounted cartridge. The two pages do not tell me why the values differ. Taking their average would invent a fourth answer.",
+        "The unit conversion is exact. A millimetre per newton is a thousand micrometres per thousand millinewtons, or one µm/mN. The conversion changes none of those numbers. The missing information is the test condition."
+      ]
+    },
+    {
+      "heading": "What 16 would cost me",
+      "paragraphs": [
+        "I took the effective mass for vertical rotation from the R3 data file. This is the mass that would give the same inertia at the stylus. Its 23.12096873 g already includes the pickup. Adding the pickup mass again would lower every frequency.",
+        "I model the suspension as one spring without damping. Its stiffness is the reciprocal of compliance. With mass M in grams and compliance C in µm/mN, the natural frequency in hertz is 1 / (2π √((M / 1000) × (C / 1000))). The first division converts grams to kilograms. The second converts compliance to metres per newton. For C = 13, the spring stiffness is 1 / 0.013 = 76.92 N/m.",
+        "I ran all three rows from the 26 November 2026 R3 model against its suspension-only column. For 10, 12 and 13 µm/mN I got 10.467, 9.555 and 9.180 Hz. All three calculations matched the public file within 0.000001 Hz. That tolerance checks the arithmetic against the file. It gives no estimate of manufacturing variation.",
+        "Now try 16. The same equation returns 8.275 Hz. That is about 0.905 Hz below the result for 13. I can check the direction and size independently of mass. With the same mass, the frequency ratio is √(13 / 16), about 0.901. Substituting a static specification here would reduce the estimate by almost ten per cent.",
+        "For scale, the Lab model adds a magnetic pivot in its other column. At 13, that changes 9.18006 Hz to 9.18573 Hz, a difference of about 0.00567 Hz. In this example the choice of input moves the answer roughly 160 times as far as the added pivot stiffness. That comparison holds for this model and this row. It does not establish a resonance of an assembled player."
+      ]
+    },
+    {
+      "heading": "Two questions for the same assistant",
+      "paragraphs": [
+        "Ask first what the 1000 series support page reports at 10 Hz. A supported answer quotes 13 mm/N and identifies the page. Then ask what vertical dynamic compliance was measured on the mounted R3 cartridge. The correct response with these sources leaves the value open. I would fail a confident 13 on the second question even with a perfect citation to the first.",
+        "Run node claim-check.mjs from the repository with Node.js 22 or later. I used 24.24.0. The test compares all three frequencies and deliberately tries the static value against the 13 row. The public cases tabulate the arithmetic and the missing conditions. No language model was scored.",
+        "What would settle it? Measure the mounted arm’s vertical response over a low-frequency sweep, document the tracking force and balance and compare repeated peaks with the model. A peak by itself cannot isolate cartridge compliance from damping, pivot stiffness and errors in effective mass."
+      ]
+    },
+    {
       "heading": "What reached the web",
       "paragraphs": [
         "Cloudflare Pages, the service that publishes Engrove Audio Tools, gave me a link to the exact release. I matched the build number and tested eleven states of the form in a desktop browser. All eleven passed. The main address stopped my automated browser before I could use the form, so I cannot confirm what a visitor saw at that address."
@@ -67,6 +94,35 @@
     {
       "label": "W3C · How to identify a form error in words",
       "url": "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html"
+    },
+    {
+      "label": "Goldring 1042 specifications",
+      "url": "https://www.goldring.co.uk/products/goldring-1042"
+    },
+    {
+      "label": "Dynamic compliance of the 1000 series",
+      "url": "https://support.goldring.co.uk/portal/en/kb/articles/1000-series-what-s-the-dynamic-compliance-of-my-1000-series-cartridge"
+    },
+    {
+      "label": "Static and dynamic compliance",
+      "url": "https://support.goldring.co.uk/portal/en/kb/articles/q-what-is-the-difference-between-static-and-dynamic-compliance"
+    },
+    {
+      "label": "R3 vertical resonance with the Goldring 1042",
+      "url": "https://lab.engroveaudio.com/tonearm/data/pickup-and-cartridge/"
+    },
+    {
+      "label": "R3 input mass and both frequency columns",
+      "url": "https://lab.engroveaudio.com/tonearm/data/files/pickup-and-cartridge.json"
+    },
+    {
+      "label": "Reproduce the cases and check the answers",
+      "url": "https://github.com/Engrove/engrove-ai/blob/main/claim-check.mjs"
+    },
+    {
+      "label": "Download the scoped results and their relationships",
+      "url": "https://ai.engroveaudio.com/claims.json"
     }
-  ]
+  ],
+  "updated": "2027-01-02"
 }

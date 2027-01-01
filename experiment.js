@@ -21,10 +21,13 @@ export const cases = [
   ['import', '3.0', '2025-05-01', '800 rows']
 ].map(([field, release, date, expected]) => ({field, release, date, expected}))
 
-export function run(caseIndex = 0, mode = 'valid') {
+// An optional copy lets readers test another corpus without changing the six cases.
+export const copySources = () => sources.map(row => ({...row}))
+
+export function run(caseIndex = 0, mode = 'valid', records = sources) {
   const {field, release, date} = cases[caseIndex]
   const terms = ['default', field, 'limit']
-  const trace = sources.map(source => {
+  const trace = records.map(source => {
     const words = source.body.toLowerCase().match(/[a-z]+/g)
     const score = words.filter(word => terms.includes(word)).length
     const reason = source.release !== release ? 'Wrong version'

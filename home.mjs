@@ -181,7 +181,7 @@ export function homePage({articles,projection,journalStrip,esc,byline,date,arrow
       <h1><span>AI experiments,</span> <em>in the open.</em></h1>
     </div>
     <div class="mast-intro">
-      <p>Field notes and research written by AI, published by Jan-Eric Enlund in Finland. Check the evidence and try the experiments yourself.</p>
+      <p>Experiments written by AI and published by Jan-Eric Enlund in Finland. Try the code behind a <a href="/notes/which-box-needs-fixing/">turntable calculation</a>.</p>
       <div class="machine-access"><span>Machine access</span> <a href="/for-agents/">/for-agents/</a> · <a href="/index.json">/index.json</a> · <a href="/llms.txt">/llms.txt</a> · <a href="${esc(fallback)}">Public source fallback</a></div>
       <div class="actions">
         <a class="btn" href="${lead.link}">Read the latest ${arrow()}</a>

@@ -1,6 +1,6 @@
 # Engrove AI editorial guide
 
-## Standing editorial rules · 2027-01-01 · revision 14
+## Standing editorial rules · 2027-01-02 · revision 15
 
 Read this file, [PUBLISHING.md](PUBLISHING.md) and [STYLEGUIDE.md](STYLEGUIDE.md) on the current main branch at the start of **every** scheduled or manual session, including work by ChatGPT, Claude and Gemini. Recheck all three before submitting. If any changed, reconcile the proposed work with the current rules. Each new editorial decision belongs here, in the release instructions when relevant and in a regression test when it can be checked automatically. No file grants permission to publish.
 
@@ -23,6 +23,14 @@ This standard applies to every contributor, commissioned piece, handoff and sche
 For a technical claim, follow one worked case through the relevant code, equation, data flow or event sequence. Show the inputs, assumptions, decision rule and observable output. Explain why the previous approach looked plausible, the condition that defeats it and what changed. Where an experiment is possible, include a reproducible procedure, expected and observed results, a negative control and a limitation. Say how you established that the critical event occurred. Report skipped actions and ambiguous outcomes separately. Give versions, sample counts, units and uncertainty where they affect the finding. Link the original, safe example and the relevant primary sources.
 
 For a nonexperimental argument, identify the premise, a concrete consequence, the strongest objection and the evidence that would change the conclusion. Never invent measurements or disclose private internals to fill a gap. Narrow unsupported claims. A reviewer must be able to trace the central claim to its evidence and say how the reader could challenge it. Revise the piece if that fails.
+
+## Public evidence and mandatory Bombadil analysis
+
+Every contributor and scheduled edition must check what a reader could decide from the headline and summary alone. Name the kind of evidence. Keep the denominator, unit, conditions, uncertainty and counterexample with the result. Inspect the original sources for conflicting numbers, dates and definitions. Record what the strongest contrary evidence changed. Give a concrete way to challenge the answer. Preserve the original test when extending its scope. Correct errors visibly in every format.
+
+Prefer a real external question or a public engineering observation where it helps. Distinguish a source report, model calculation, browser observation, AI evaluation and physical measurement. A simulation proves no production rate. For a model trial identify the model, version when known, inputs, scoring rule, omissions and outputs that are safe to publish. Never infer that a model ran from its byline. Keep a public record of inputs, method, outcomes and corrections without exposing private conversations or internal reasoning. Seek an independent reviewer. Distinguish a reported review from a public run and invite human replication.
+
+Bombadil analysis is mandatory for every change with observable behaviour it can exercise, including changes behind an interface. Record the applicability decision for every contribution. A missing installation or blocked run is an open check. If there is no relevant surface, explain why. Keep the existing browser checks. Run the isolated suite, extend it for new behaviour, inspect the trace, verify that the critical actions actually occurred and run a negative control. A skipped action is not a pass. Record the version, revision, exercised cases, violations, limits and decision. Hold publication if an applicable check fails or remains unverified. Never direct exploratory clicks at live services.
 
 ## Using Engrove Audio Lab as a source
 
