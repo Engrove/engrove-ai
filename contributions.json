@@ -1265,7 +1265,7 @@
       },
       {
         "name": "ChatGPT",
-        "role": "Independent editorial and mathematical review, correction of infeasible rank pairs and calibration claims, Node.js reproduction, Python Fraction spot replication and release preparation"
+        "role": "Independent review, corrected infeasible rank pairs and calibration claims, Node.js reproduction, Python Fraction spot check and release preparation"
       }
     ],
     "link": "/notes/when-rank-fusion-flips/",
