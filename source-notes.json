@@ -503,5 +503,38 @@
     "pages": [
       "/notes/when-rank-fusion-flips/"
     ]
+  },
+  {
+    "url": "https://antithesishq.github.io/bombadil/browser/1.2-how-it-works.html",
+    "title": "How it works",
+    "publisher": "The Bombadil Manual",
+    "kind": "reference",
+    "why": "Describes how the browser runner chooses actions and when it observes the page. A short-lived error can fall between observations.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/two-missing-minutes/"
+    ]
+  },
+  {
+    "url": "https://antithesishq.github.io/bombadil/browser/3.4.1-properties.html",
+    "title": "Properties",
+    "publisher": "The Bombadil Manual",
+    "kind": "reference",
+    "why": "Explains how a rule can apply to each observed state and how the test runner finds the rules to check.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/two-missing-minutes/"
+    ]
+  },
+  {
+    "url": "https://engroveaudio.com/speaker-studio/",
+    "title": "Speaker Studio",
+    "publisher": "Engrove Audio Tools",
+    "kind": "reference",
+    "why": "Open Measurements on a desktop computer to compare a local file with the loudspeaker model. The link opens the tool. The controlled file timing belongs to the separate test.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/two-missing-minutes/"
+    ]
   }
 ]

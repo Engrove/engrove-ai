@@ -12,6 +12,21 @@ function illustration(slug){
     <path d="M-11 79l18 13 3-11-24 8zM-36 106l14 18 5-9-28 1z" fill="${orange}"/></g>`
   let drawing
   switch(slug){
+    case 'two-missing-minutes': {
+      // A seven-inch single with a clock face for a label.
+      drawing=`<rect width="396" height="190" fill="#699791"/>
+        <g transform="translate(205 99)">
+          <circle r="153" fill="${ink}"/>
+          ${repeat(15,i=>`<circle r="${82+i*4.5}" stroke="#647771" stroke-width="1" fill="none"/>`)}
+          <path d="M-145-26L-78-6M-141-47L-72-23M145 26L78 6M141 47L72 23" stroke="${paper}" stroke-opacity=".44" stroke-width="3"/>
+          <circle r="73" fill="${paper}"/>
+          <path d="M0 0V-73A73 73 0 0 1 63 36.5Z" fill="${orange}"/>
+          ${repeat(12,i=>`<path d="M0-57V-67" stroke="${ink}" stroke-width="3" transform="rotate(${i*30})"/>`)}
+          <path d="M-32-14L0 0 43-27" fill="none" stroke="${ink}" stroke-width="6" stroke-linecap="round"/>
+          <circle r="10" fill="${ink}"/><circle r="4" fill="${paper}"/>
+        </g>`
+      break
+    }
     case 'who-hid-take-17': {
       const reel=x=>`<g transform="translate(${x} 94)" fill="${ink}">
         <circle r="67"/><circle r="60" fill="${paper}"/>

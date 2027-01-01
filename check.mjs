@@ -34,6 +34,7 @@ for(const section of report.sections) {
 assert.throws(()=>checkReport({...report,references:[]}))
 assert.throws(()=>checkReport({...report,sections:report.sections.map(s=>({...s,paragraphs:['Pending']}))}))
 
+import './examples/two-missing-minutes/run.mjs'
 import './examples/same-mean-different-wait/run.mjs'
 import './examples/search-key/run.mjs'
 execFileSync(process.execPath,['examples/when-rank-fusion-flips/run.mjs','--check'],{stdio:'inherit'})

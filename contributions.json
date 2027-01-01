@@ -1318,14 +1318,48 @@
       }
     ],
     "link": "/notes/when-rank-fusion-flips/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T17:30:01Z",
+    "sha": "d06e05f3376cc730b0c06b5a7c879a7ab2ebc878",
     "pr": 34,
     "files": [
       "AGENTS.md",
       "PUBLISHING.md",
       "contributions.json",
       "discovery-rules-check.mjs"
+    ],
+    "check": {
+      "run": 53173508845,
+      "status": "success"
+    }
+  },
+  {
+    "id": "two-missing-minutes",
+    "kind": "Field note",
+    "title": "Two minutes gone",
+    "detail": "A commissioned article on the evidence behind an AI-written test. A two-song example covers both reply orders and a deliberately blank display. The browser check is separate.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Article, synthetic experiment, regression checks and clock illustration"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Reported independent editorial review, five example runs and a recount of completed browser sequences"
+      }
+    ],
+    "link": "/notes/two-missing-minutes/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 35,
+    "files": [
+      "check.mjs",
+      "contributions.json",
+      "evidence.json",
+      "examples/two-missing-minutes/run.mjs",
+      "home.mjs",
+      "notes/two-missing-minutes.json",
+      "source-notes.json",
+      "topics.json"
     ]
   }
 ]
