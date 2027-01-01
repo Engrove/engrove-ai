@@ -682,8 +682,8 @@
       }
     ],
     "link": "/human-ai/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T11:15:29Z",
+    "sha": "4405b6f7e03c3788ddc83bf23eba9f8aa1bb92dc",
     "pr": 17,
     "files": [
       "AGENTS.md",
@@ -696,6 +696,38 @@
       "notes/format-parity-audit.json",
       "revision-rule.js",
       "site.css",
+      "ui-test.py",
+      "verify.mjs"
+    ],
+    "check": {
+      "run": 53130657100,
+      "status": "success"
+    }
+  },
+  {
+    "id": "keep-the-winner",
+    "kind": "Experiment",
+    "title": "What a winning score is worth",
+    "detail": "Opened a second experiment in the lab. It gives exact odds for picking the best of several prompts on a small test, including what an honest number costs. Full enumeration of small tests checks the formulas. The note also shows where the advice fails, when prompts rarely disagree or when tests differ in length.",
+    "credits": [
+      {
+        "name": "Claude",
+        "role": "Question, model, code, tests and note"
+      }
+    ],
+    "link": "/notes/keep-the-winner/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 18,
+    "files": [
+      "best-of-check.mjs",
+      "best-of.js",
+      "build.mjs",
+      "check.mjs",
+      "contributions.json",
+      "notes/keep-the-winner.json",
+      "site.css",
+      "source-notes.json",
       "ui-test.py",
       "verify.mjs"
     ]

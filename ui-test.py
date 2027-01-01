@@ -574,6 +574,23 @@ def check_lab(page):
                 "correct" if answer == answers[i] else "incorrect"), (mode, i)
     assert not requested, requested
     print("Both retrieval methods OK for all six cases")
+    check_selection(page)
+
+
+def check_selection(page):
+    cases = json.loads(files["/lab/selection.json"].read_text())["cases"]
+    demo = page.locator("#best-of-demo")
+    shipped = files["/lab/index.html"].read_text().split('id="best-of-demo"')[1].split("</section>")[0]
+    assert all(" disabled" in tag for tag in re.findall(r"<select[^>]*>", shipped)), "Controls must wait for the script"
+    first = re.findall(r"<strong data-\w+>([^<]+)<", shipped)
+    assert demo.locator("strong").all_text_contents() == first, "Static values differ from the script"
+    for case in cases:
+        for name in ("prompts", "questions", "contested"):
+            demo.locator(f"#best-{name}").select_option(str(case[name]))
+        shown = [float(text.rstrip("%")) for text in demo.locator("strong").all_text_contents()]
+        for value, key, step in zip(shown, ("reported", "fresh", "findsWithAll", "findsWithHalf"), (.1, .1, 1, 1)):
+            assert abs(value - 100 * case[key]) <= step / 2 + 1e-6, (case, key, value)
+    print(f"Best-of-many odds on the lab page match all {len(cases)} published settings")
 
 
 def check_tags(page, expected=()):

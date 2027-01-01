@@ -178,6 +178,8 @@ async function verify() {
   const replayed=JSON.parse(await get('/solutions/histories.json'))
   assert(replayed.synthetic && replayed.total>0 && replayed.rules.length>0)
   for(const r of replayed.rules)assert((r.wrong===0)===(r.wrongExample===null),'Missing counterexample for '+r.id)
+  const selection = JSON.parse(await get('/lab/selection.json'))
+  assert(selection.synthetic && selection.cases.length > 0 && selection.cases.every(c => c.prompts === 1 || c.reported > c.fresh))
   const sheetsPath = '/tech-sheets/'
   const leaPath = sheetsPath + 'lea/'
   assert.equal(bySlug.get('lea')?.category, 'Tech Sheets', 'Missing LEA tech sheet')

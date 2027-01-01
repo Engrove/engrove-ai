@@ -22,6 +22,7 @@ for(const file of ['test.mjs','snapshot-test.mjs']){
 }
 import './replay-check.mjs'
 import './format-parity-check.mjs'
+import './best-of-check.mjs'
 
 import {headings,checkReport} from './research.mjs'
 const report = {category:'Research', sections:headings.map(heading=>({heading, paragraphs:['Exploratory']})), references:[{url:'https://example.org/'}]}
