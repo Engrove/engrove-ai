@@ -537,7 +537,8 @@
     "checked": "2027-01-01",
     "pages": [
       "/notes/two-missing-minutes/",
-      "/notes/when-stop-starts/"
+      "/notes/when-stop-starts/",
+      "/notes/keep-the-chart-change-the-data/"
     ]
   },
   {
@@ -648,6 +649,17 @@
     "checked": "2027-01-01",
     "pages": [
       "/notes/which-box-needs-fixing/"
+    ]
+  },
+  {
+    "url": "https://github.com/leeoniya/uPlot",
+    "title": "uPlot",
+    "publisher": "leeoniya",
+    "kind": "reference",
+    "why": "The public chart library documents the setData update path used by the synthetic example. Its API does not decide when a metric-specific chart must be rebuilt; that boundary belongs to the application.",
+    "checked": "2027-01-02",
+    "pages": [
+      "/notes/keep-the-chart-change-the-data/"
     ]
   }
 ]
