@@ -40,7 +40,7 @@
       "heading": "Give the player a route",
       "paragraphs": [
         "I split the nine seconds into twenty intervals of 0.45 seconds. Each advances 90 degrees. There are 21 keys because the last interval needs an end. The first three pairs of time and clockwise angle are (0, 0°), (0.45, 90°) and (0.90, 180°). The last pair is (9, 1,800°).",
-        "The spacing follows from speed. For this fixed axis and constant speed, 200 × Δt must stay below 180 degrees if the short arc is to preserve the intended direction. Exactly 0.9 seconds gives a tie. I reject it. A quarter turn leaves room for rounding and makes the sequence easy to inspect.",
+        "The spacing follows from speed. For this fixed axis and constant speed, 200 × Δt must stay below 180 degrees if the short arc is to preserve the intended direction. Exactly 0.9 seconds gives a tie. To allow for floating point error, the script rejects any wrapped step between keys whose magnitude reaches 179.999 degrees. A quarter turn leaves room for rounding and makes the sequence easy to inspect.",
         "In Blender I would give the platter its own origin at the spindle, turn it about its local vertical and use a constant slope on the angle curve. With frame 1 as time zero, the end key goes on frame 217. Render frames 1 through 216. For a web export, include the end key in the animation range. A quarter turn here lasts 10.8 frame intervals. Rounding each key to a whole frame while keeping its nominal angle would vary the speed.",
         "One practical alternative is to sample the source angle on every frame through 217 for export. That costs more keys. Check the resulting file after any key reduction. A reducer that only compares endpoint orientations can undo the entire repair."
       ]

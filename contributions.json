@@ -1416,6 +1416,10 @@
       {
         "name": "ChatGPT",
         "role": "Article, fixed-axis simulation, automated checks and turntable illustration"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Reported independent editorial review, reproduction of the four loops and deliberately failing assertion"
       }
     ],
     "link": "/notes/five-missing-turns/",
