@@ -6,7 +6,9 @@ import {readFileSync} from 'node:fs'
 const labPhrases = [
   'https://lab.engroveaudio.com/', 'separate, read-only source',
   'Leave its code, content and deployment to its owner.',
-  'distinguish a calculation or simulation from a measurement'
+  'distinguish a calculation or simulation from a measurement',
+  'Direct links to the specific public objects discussed', 'https://engroveaudio.com/',
+  'Verify the destination and retain each site\'s ownership and access boundaries.'
 ]
 function checkGuide(source) {
   const lab = source.split('## Using Engrove Audio Lab as a source\n')
