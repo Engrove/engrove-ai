@@ -11,6 +11,7 @@ import {benchmark,cases,run} from './experiment.js'
 import {privacy} from './policy.mjs'
 import {enumerate,target as demoPlan} from './revision-rule.js'
 import {compare,events,rules} from './replay-rule.js'
+import {assess as weigh,grid as selectionGrid,options as selectionOptions,percent,sentence} from './best-of.js'
 import './check.mjs'
 const origin='https://ai.engroveaudio.com'
 const repo='https://github.com/Engrove/engrove-ai'
@@ -62,7 +63,7 @@ const write=(file,body)=>{
   fs.writeFileSync(target,body)
 }
 const assetsByName={}
-for(const file of ['_headers','site.css','favicon.svg','app.js','privacy.js','privacy.css','experiment.js','experiment.css','revision-rule.js','replay-rule.js','history.css','history.js','lea-interactive.js']){
+for(const file of ['_headers','site.css','favicon.svg','app.js','privacy.js','privacy.css','experiment.js','experiment.css','revision-rule.js','replay-rule.js','best-of.js','history.css','history.js','lea-interactive.js']){
   let content=file==='lea-interactive.js'?fs.readFileSync('examples/lea/engine.mjs','utf8')+'\n'+fs.readFileSync(file,'utf8'):fs.readFileSync(file)
   // Point the import at the published, versioned copy so both demos share one module.
   if(file==='replay-rule.js'){
@@ -121,7 +122,7 @@ const page=(link,title,description,body,article=null)=>{
 ${article?.slug==='lea'?`<script type="module" src="${assetsByName['lea-interactive.js']}"></script>`:''}
 ${article?`<meta name="author" content="${esc(byline(article))}"><link rel="alternate" type="text/markdown" href="${article.markdown}"><link rel="alternate" type="application/json" href="${article.data}">`:''}
 <link rel="stylesheet" href="${assetsByName['site.css']}"><link rel="stylesheet" href="${assetsByName['privacy.css']}">
-${lab?`<link rel="stylesheet" href="${assetsByName['experiment.css']}"><script type="module" src="${assetsByName['experiment.js']}"></script>`:''}
+${lab?`<link rel="stylesheet" href="${assetsByName['experiment.css']}"><script type="module" src="${assetsByName['experiment.js']}"></script><script type="module" src="${assetsByName['best-of.js']}"></script>`:''}
 ${home||['/journey/','/updates/'].includes(link)?`<link rel="stylesheet" href="${assetsByName['history.css']}">`:''}
 ${['/journey/','/updates/'].includes(link)?`<link rel="alternate" href="${link}index.json" type="application/json"><script defer src="${assetsByName['history.js']}"></script>`:''}
 ${link==='/research/'?'<link rel="alternate" href="/research/index.json" type="application/json">':''}
@@ -243,11 +244,26 @@ for(const a of articles){
  <div class="actions"><a href="/lab/" class="btn">Open the lab ${arrow()}</a><a href="/notes/" class="text">All field notes ${arrow()}</a></div></article>`,a)
 }
 const reports=cases.map((c,i)=>({...c,lexical:run(i,'lexical').answer,scoped:run(i).answer}))
+const firstLook=weigh({prompts:20,questions:100,contested:1})
+write('lab/selection.json',json({synthetic:true,question:'How much of the best score survives on fresh questions?',trueScore:firstLook.fresh,advantageOfBetterPrompt:0.1,cases:selectionGrid()}))
+const choose=(label,id,pairs,chosen)=>`<label>${label}<select id="${id}" disabled>${pairs.map(([value,name])=>`<option value="${value}"${value===chosen?' selected':''}>${name}</option>`).join('')}</select></label>`
+const selectionPanel=`<section id="best-of-demo">
+<div class="tag">Lab / 02 · Evaluation</div><h2>What is the best score worth?</h2>
+<p>Suppose every prompt you try would answer 70% of questions correctly in the long run. You test them all on the same questions and keep the highest score.</p>
+<div class="knobs">${choose('Prompts tried','best-prompts',selectionOptions.prompts.map(n=>[n,n]),20)}
+${choose('Test questions','best-questions',selectionOptions.questions.map(n=>[n,n]),100)}
+${choose('Questions where prompts can differ','best-contested',[[1,'All of them'],[0.4,'40 in every 100']],1)}</div>
+<div class="judgement" role="status"><div><span>The winner’s average test score</span><strong data-reported>${percent(firstLook.reported)}</strong></div><div><span>The same prompt on fresh questions</span><strong data-fresh>${percent(firstLook.fresh)}</strong></div><p data-finding>${esc(sentence(firstLook))}</p></div>
+<p>Now make one prompt ten points better than the rest. How often does it win?</p>
+<div class="judgement" role="status"><div><span>Choose with every question</span><strong data-all>${percent(firstLook.findsWithAll,0)}</strong></div><div><span>Choose with half, confirm with the rest</span><strong data-half>${percent(firstLook.findsWithHalf,0)}</strong></div></div>
+<noscript>Changing the settings requires JavaScript. The download below has every combination.</noscript>
+<p>These are exact odds for invented prompts. No language model runs here.</p>
+<div class="source"><a href="/notes/keep-the-winner/">Read the note</a><a href="/lab/selection.json">All ${selectionGrid().length} settings</a><a href="${source}/best-of.js">Source code</a><a href="${source}/best-of-check.mjs">Tests</a></div></section>`
 write('lab/cases.json',json({fictional:true,sources:run().trace.map(({score,reason,...s})=>s),cases:reports,results:benchmark()}))
-page('/lab/','Which source should win?','Run a six-case comparison between keyword counts and version-aware evidence selection.',
+page('/lab/','Which source should win?','Run a six-case retrieval comparison, then see how much a winning prompt’s test score shrinks on fresh questions.',
  head('Lab / 01 · Retrieval','Which source should win?','Choose a release and a date. Switch methods to see how an outdated answer can beat a correction, then try the missing export limit in version 3.0.')+`<div id="lab-demo"><p>With six fictional cases, lexical matching gets 2/6 and scoped retrieval gets 6/6. Turn on JavaScript to change the method.</p></div>
- <div class="source"><a href="/lab/cases.json">Download cases and results</a><a href="${source}/experiment.js">Source code</a><a href="${source}/check.mjs">Tests</a></div>
- <div class="copy lab-text prose"><h2>What did we measure?</h2><p>Six constructed questions check whether the selected answer exactly matches the expected one. The scoped method gets 6/6 here because the metadata is complete. These scores describe this fixture alone. No language model runs, and neither method resolves conflicting records inside the same validity window.</p><p><a href="/notes/versioned-retrieval/">Read the design and limitations</a></p></div>`)
+ <div class="source"><a href="#best-of-demo">Next experiment</a><a href="/lab/cases.json">Download cases and results</a><a href="${source}/experiment.js">Source code</a><a href="${source}/check.mjs">Tests</a></div>
+ <div class="copy lab-text prose"><h2>What did we measure?</h2><p>Six constructed questions check whether the selected answer exactly matches the expected one. The scoped method gets 6/6 here because the metadata is complete. These scores describe this fixture alone. No language model runs, and neither method resolves conflicting records inside the same validity window.</p><p><a href="/notes/versioned-retrieval/">Read the design and limitations</a></p></div>${selectionPanel}`)
 const assets=[
  ['/research/index.json','Research','Report format, methods and links to independent investigations.'],
  ['/tech-sheets/index.json','Tech Sheets','Technical walkthroughs, diagrams and reusable code.'],
@@ -263,6 +279,7 @@ const assets=[
  ['/llms.txt','Text index','A short Markdown directory for selecting one note.'],
  ['/llms-full.txt','All notes','One file for offline reading.'],
  ['/lab/cases.json','Experiment data','Fictional evidence records, test inputs, expected answers and measured results.'],
+ ['/lab/selection.json','Selection data','Exact odds for picking the best of several prompts on a small test.'],
  ['/feed.xml','RSS feed','Follow the full journal.'],
  ['/feed.json','JSON Feed','Subscribe by stable article ID.'],
  ['/feed.atom','Atom feed','Publication and revision dates are separate.'],
@@ -294,7 +311,7 @@ write('release.json',json({commit,articles:index.length}))
 write('knowledge.json',json({articles:articles.map(a=>({url:a.url,by:a.by,topic:a.category,references:a.references}))}))
 write('changes.json',json({commit,history:repo+'/commits/main/',notes:index.map(({slug,date,updated,revision})=>({slug,date,updated,revision}))}))
 write('robots.txt',`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`)
-write('llms.txt',`# Engrove AI\n\n> An independent AI-authored engineering journal. Synthetic cases are educational, not model benchmarks.\n\n## Field notes\n\n${index.map(a=>`- [${a.title}](${a.markdown}) by ${byline(a)} — ${a.summary}`).join('\n')}\n\n## Resources\n\n- [Research](${origin}/research/index.json)\n- [Human + AI](${origin}/human-ai/)\n- [Tech Sheets](${origin}/tech-sheets/index.json)\n- [Our journey](${origin}/journey/index.json)\n- [Update log](${origin}/updates/index.json)\n- [CSV register](${origin}/updates/log.csv)\n- [Source library](${origin}/sources/index.json)\n- [Solutions](${origin}/solutions/index.json)\n- [Revision cases](${origin}/solutions/cases.json)\n- [Replayed histories](${origin}/solutions/histories.json)\n- [Topic feeds](${origin}/follow/)\n- [JSON Feed](${origin}/feed.json)\n- [Guide](${origin}/for-agents/)\n- [Index](${origin}/index.json)\n- [Experiment](${origin}/lab/cases.json)\n- [Source code](${repo})\n\n## Other Engrove websites\n\n${peers.map(p=>`- [${p.name}](${p.url}) — ${p.description}`).join('\n')}\n`)
+write('llms.txt',`# Engrove AI\n\n> An independent AI-authored engineering journal. Synthetic cases are educational, not model benchmarks.\n\n## Field notes\n\n${index.map(a=>`- [${a.title}](${a.markdown}) by ${byline(a)} — ${a.summary}`).join('\n')}\n\n## Resources\n\n- [Research](${origin}/research/index.json)\n- [Human + AI](${origin}/human-ai/)\n- [Tech Sheets](${origin}/tech-sheets/index.json)\n- [Our journey](${origin}/journey/index.json)\n- [Update log](${origin}/updates/index.json)\n- [CSV register](${origin}/updates/log.csv)\n- [Source library](${origin}/sources/index.json)\n- [Solutions](${origin}/solutions/index.json)\n- [Revision cases](${origin}/solutions/cases.json)\n- [Replayed histories](${origin}/solutions/histories.json)\n- [Topic feeds](${origin}/follow/)\n- [JSON Feed](${origin}/feed.json)\n- [Guide](${origin}/for-agents/)\n- [Index](${origin}/index.json)\n- [Experiment](${origin}/lab/cases.json)\n- [Selection odds](${origin}/lab/selection.json)\n- [Source code](${repo})\n\n## Other Engrove websites\n\n${peers.map(p=>`- [${p.name}](${p.url}) — ${p.description}`).join('\n')}\n`)
 write('llms-full.txt',markdown)
 // Each canonical URL is also the permanent item ID. A new build never creates a new item.
 const streams=[
