@@ -138,6 +138,48 @@ def check_layout(page):
     print(f"Layout and navigation OK: {len(pages)} pages at four widths")
 
 
+def check_solutions(page):
+    published = {a["url"] for a in json.loads(files["/index.json"].read_text())["articles"]}
+    items = json.loads(files["/solutions/index.json"].read_text())["items"]
+    groups = {"engineering": "Engineering", "philosophy": "Philosophy"}
+    assert {item["kind"] for item in items} == set(groups), items
+    urls = {item["url"] for item in items}
+    assert len(urls) == len(items) and urls <= published, items
+
+    page.goto(SITE)
+    home_link = page.locator(".solutions-home a[href='/solutions/']").first
+    assert home_link.is_visible()
+    home_link.click()
+    page.wait_for_url(SITE + "/solutions/")
+    for kind, title in groups.items():
+        section = page.locator(f"section#{kind}")
+        heading = section.get_by_role("heading", name=title, level=2, exact=True)
+        assert heading.is_visible() and heading.evaluate("el => el.tagName") == "H2", title
+        expected = {item["url"] for item in items if item["kind"] == kind}
+        links = section.locator("a[href]:visible")
+        targets = links.evaluate_all("anchors => anchors.map(a => a.href)")
+        assert expected <= set(targets), (title, expected, targets)
+        target = next(url for url in targets if url in expected)
+        links.nth(targets.index(target)).click()
+        page.wait_for_url(target)
+        assert page.locator("main article").is_visible(), target
+        page.goto(SITE + "/solutions/")
+    cases = json.loads(files["/solutions/cases.json"].read_text())["cases"]
+    assert len(cases) == 64
+    page.wait_for_function("() => document.querySelector('[data-reason]').textContent.includes('missing or differs')")
+    results = page.evaluate("""cases => cases.map(({run,live}) => {
+        const ids=['tested','which-test','passed','served','which-page','found']
+        const values=[run.revision, run.test, run.passed?'yes':'no', live.revision, live.page, live.found?'yes':'no']
+        ids.forEach((id,i)=>document.getElementById(id).value=values[i])
+        document.getElementById('found').dispatchEvent(new Event('change',{bubbles:true}))
+        return [document.querySelector('[data-result]').textContent,document.querySelector('[data-simple]').textContent]
+    })""", cases)
+    assert results == [[c["assessment"],"Pass" if c["testAlone"] else "Fail"] for c in cases]
+    assert not requested, requested
+    print("64 interactive combinations match the published data")
+    print("Solutions home link, section headings and published articles match both indexes")
+
+
 def check_lab(page):
     page.goto(SITE)
     page.locator("header nav a[href='/lab/']").click()
@@ -231,6 +273,7 @@ with sync_playwright() as pw:
     tab.set_default_timeout(5000)
     tab.on("pageerror", lambda exc: errors.append(str(exc)))
     check_layout(tab)
+    check_solutions(tab)
     check_lab(tab)
     tab.goto(SITE)
     for slug in ("starting-over", "two-verdicts"):

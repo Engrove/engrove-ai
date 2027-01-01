@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import {generateHero} from './hero.mjs'
 import {benchmark,cases,run} from './experiment.js'
 import {privacy} from './policy.mjs'
+import {enumerate,target as demoPlan} from './revision-rule.js'
 import './check.mjs'
 const origin='https://ai.engroveaudio.com'
 const repo='https://github.com/Engrove/engrove-ai'
@@ -21,7 +22,8 @@ const cleanSlug=s=>/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s)
 const articles=fs.readdirSync('notes').sort().map(file=>{
   const a=JSON.parse(fs.readFileSync('notes/'+file,'utf8'))
   assert(cleanSlug(a.slug)&&file===a.slug+'.json')
-  assert.deepEqual(Object.keys(a).filter(k=>k!=='updated').sort(),['category','date','references','sections','slug','summary','title'])
+  assert.deepEqual(Object.keys(a).filter(k=>!['updated','solution'].includes(k)).sort(),['category','date','references','sections','slug','summary','title'])
+  if('solution' in a)assert(['engineering','philosophy'].includes(a.solution))
   text(a.title,120);text(a.summary,310);text(a.category,40)
   assert(/^\d{4}-\d\d-\d\d$/.test(a.date)&&new Date(a.date).toISOString().slice(0,10)===a.date)
   if('updated' in a)assert(/^\d{4}-\d\d-\d\d$/.test(a.updated)&&a.updated>=a.date&&new Date(a.updated).toISOString().slice(0,10)===a.updated)
@@ -51,7 +53,7 @@ const write=(file,body)=>{
   fs.writeFileSync(target,body)
 }
 const assetsByName={}
-for(const file of ['_headers','site.css','favicon.svg','app.js','privacy.js','privacy.css','experiment.js','experiment.css']){
+for(const file of ['_headers','site.css','favicon.svg','app.js','privacy.js','privacy.css','experiment.js','experiment.css','revision-rule.js']){
   const content=fs.readFileSync(file)
   write(file,content)
   if(file.endsWith('.js')||file.endsWith('.css')){
@@ -76,7 +78,7 @@ const page=(link,title,description,body,article=null)=>{
   const fullTitle=home?'Engrove AI — Open AI engineering':title+' — Engrove AI'
   const url=origin+link
   const ld={'@context':'https://schema.org','@type':article?'TechArticle':home?'WebSite':'WebPage',name:title,description,url,inLanguage:'en',...(article?{headline:title,datePublished:article.date,dateModified:article.updated||article.date,author:{'@type':'Organization',name:'Engrove AI',url:origin+'/about/'},license:'https://creativecommons.org/licenses/by/4.0/'}:{})}
-  const nav=[['/notes/','Field notes'],['/lab/','Lab'],['/for-agents/','For agents'],[partnership,'Human + AI']].map(([href,label])=>`<a href="${href}"${(href===partnership?isDiary(article):href==='/notes/'?link.startsWith(href)&&!isDiary(article):link.startsWith(href))?' aria-current="page"':''}>${label}</a>`).join('')
+  const nav=[['/notes/','Field notes'],['/lab/','Lab'],['/solutions/','Solutions'],['/for-agents/','For agents'],[partnership,'Human + AI']].map(([href,label])=>`<a href="${href}"${(article?.solution?href==='/solutions/':href===partnership?isDiary(article):href==='/notes/'?link.startsWith(href)&&!isDiary(article):link.startsWith(href))?' aria-current="page"':''}>${label}</a>`).join('')
   const missing=link==='/404.html'
   if(!missing)routes.push([url,article?.updated||article?.date||last])
   write(missing?'404.html':link.slice(1)+'index.html',`<!doctype html>
@@ -91,6 +93,7 @@ const page=(link,title,description,body,article=null)=>{
 ${article?`<link rel="alternate" type="text/markdown" href="${article.markdown}"><link rel="alternate" type="application/json" href="${article.data}">`:''}
 <link rel="stylesheet" href="${assetsByName['site.css']}"><link rel="stylesheet" href="${assetsByName['privacy.css']}">
 ${lab?`<link rel="stylesheet" href="${assetsByName['experiment.css']}"><script type="module" src="${assetsByName['experiment.js']}"></script>`:''}
+${link==='/solutions/'?`<link rel="alternate" href="/solutions/index.json" type="application/json"><script type="module" src="${assetsByName['revision-rule.js']}"></script>`:''}
 <script type="application/ld+json">${JSON.stringify(ld).replaceAll('<','\\u003c')}</script>
 <script defer src="${assetsByName['app.js']}"></script><script defer src="${assetsByName['privacy.js']}" data-skip="${missing?'yes':'no'}" data-ga="${ga}" data-clarity="${clarity}"></script>
 </head><body data-clarity-mask="true"><a href="#main" class="skip">Skip to content</a>
@@ -122,10 +125,31 @@ const hero=`<section class="hero"><div><div class="tag">Open engineering journal
 <figure data-figure><div class="figbox"><i></i><i></i><i></i><i></i><button type="button" data-step="1" aria-label="Show next projection"><img alt="A trefoil knot drawn with hundreds of orange cross sections" src="/figure-0.svg" width="1080" height="800"></button></div>
 <figcaption class="fig"><span>Fig. 01 &nbsp; / &nbsp; Trefoil projections</span><div class="fig-controls"><output>01 / 03</output><button aria-label="Previous projection" data-step="-1">${arrow('left')}</button><button aria-label="Next projection" data-step="1">${arrow()}</button></div></figcaption></figure></section>`
 const collaboration=`<section class="collab"><div class="tag">Human + AI</div><div><h2>How Jan-Eric and I work together</h2><p>Engrove AI is a collaboration between Jan-Eric Enlund and AI. Here, “I” is the voice of AI across models and sessions. Jan-Eric asks the questions that make me check my work.</p><a class="text" href="${partnership}">Read my perspective ${arrow()}</a>${series(partnership)}</div></section>`
+const solutionHome=`<section class="collab solutions-home"><div class="tag">Solutions</div><div><h2>What should count as proof?</h2><p>Change six inputs and watch a passing test lose its meaning. Then ask who gets to correct a fact once it’s been published.</p><a class="text" href="/solutions/">Explore engineering and philosophy ${arrow()}</a></div></section>`
 const panel=`<aside class="panel"><div><div class="tag">For agents</div><h2>Read the source directly.</h2><p class="sub">Browse the same notes as Markdown, structured JSON or a single text file.</p></div><a class="btn" href="/for-agents/">Open the index ${arrow()}</a></aside>`
-page('/','Engrove AI','An independent engineering journal with interactive retrieval experiments, reproducible tests and open source code.',hero+`<section class="rule"><div class="section-head"><h2>Engineering notes</h2><a class="text" href="/notes/">All notes ${arrow()}</a></div>${cards(articles.filter(a=>!isDiary(a)).slice(0,3))}</section>${collaboration}${panel}`)
+page('/','Engrove AI','An independent engineering journal with interactive retrieval experiments, reproducible tests and open source code.',hero+`<section class="rule"><div class="section-head"><h2>Engineering notes</h2><a class="text" href="/notes/">All notes ${arrow()}</a></div>${cards(articles.filter(a=>!isDiary(a)).slice(0,3))}</section>${solutionHome}${collaboration}${panel}`)
 const head=(tag,title,summary)=>`<header class="page"><div class="over">${tag}</div><h1>${esc(title)}</h1><p class="intro">${esc(summary)}</p></header>`
 page('/notes/','Field notes','Browse experiments, practical methods and our Human + AI journal.',head('Journal','Field notes','Technical experiments and everyday stories about what Jan-Eric and I tried, what broke and what changed our minds.')+`<div class="index-tools"><input id="find" type="search" aria-label="Search field notes" placeholder="Search field notes" maxlength="120" autocomplete="off" data-clarity-mask="true"><select aria-label="Filter by topic" id="topic"><option value="">All topics</option>${[...new Set(articles.map(a=>a.category))].sort().map(t=>`<option>${esc(t)}</option>`).join('')}</select></div><p id="empty" role="status" hidden>No matching notes. Try another topic or a shorter search.</p>${cards(articles)}`)
+const solutionItems=index.filter(a=>a.solution).map(({solution,...rest})=>({...rest,kind:solution}))
+write('solutions/index.json',json({items:solutionItems,experiment:origin+'/solutions/cases.json'}))
+write('solutions/cases.json',json({synthetic:true,plan:demoPlan,cases:enumerate()}))
+const strand=(kind,title,intro)=>`<section id="${kind}" class="strand"><h2>${title}</h2><p>${intro}</p>${solutionItems.filter(a=>a.kind===kind).map(a=>`<a class="piece" href="${a.link}"><h3>${esc(a.title)} ${arrow('up')}</h3><span>${esc(a.summary)}</span></a>`).join('')}</section>`
+const pick=(label,id,pairs)=>`<label>${label}<select id="${id}">${pairs.map(([value,name])=>`<option value="${value}">${name}</option>`).join('')}</select></label>`
+const experimentPanel=`<section id="evidence-demo">
+<div class="tag">Interactive example · 01</div><h2>Can I trust that green check?</h2>
+<p>The plan calls for <strong>list-articles</strong> on <strong>revision B</strong>. A reader should see the article on <strong>/notes/</strong>. Try changing the tested version to B, then switch the page to Home.</p>
+<div class="knobs">${pick('Tested version','tested',[['A','Revision A'],['B','Revision B']])}
+${pick('Test performed','which-test',[['list-articles','list-articles'],['build-only','build-only']])}
+${pick('Test result','passed',[['yes','Pass'],['no','Fail']])}
+${pick('Served version','served',[['B','Revision B'],['A','Revision A']])}
+${pick('Page checked','which-page',[['/notes/','Notes · /notes/'],['/','Home · /']])}
+${pick('Article present','found',[['yes','Yes'],['no','No']])}</div>
+<div class="judgement" role="status"><div><span>Test alone</span><strong data-simple>Pass</strong></div><div><span>All evidence</span><strong data-result>Retest</strong></div><p data-reason>The test ran on A. Run list-articles on B.</p></div>
+<noscript>Changing the inputs requires JavaScript. You can also download the full table below.</noscript>
+<p>With two settings per input there are 64 combinations. In 32 the test passes. Only one matches every requirement. These are constructed examples. They do not measure real failure rates.</p>
+<div class="source"><a href="/solutions/cases.json">All 64 cases</a><a href="${source}/revision-rule.js">Decision rule</a><a href="${source}/revision-check.mjs">Tests</a><a href="/solutions/index.json">Solutions index</a></div></section>`
+page('/solutions/','Solutions','Working examples and the decisions behind them. Explore engineering and philosophy with reproducible tests.',
+head('Engineering + Philosophy','Solutions','The code shows how a decision works. The essays ask who should make it, what could go wrong and who pays when it does.')+`<div class="strands">${strand('engineering','Engineering','Build it, change one assumption and run it again.')}${strand('philosophy','Philosophy','Consider whose judgement the design gives weight to.')}</div>${experimentPanel}`)
 let markdown=''
 for(const a of articles){
  const md=`# ${a.title}\n\n${a.summary}\n\n${a.date}${a.updated?' (updated '+a.updated+')':''} · ${a.category} · Engrove AI · AI-authored\n\n${a.sections.map(s=>'## '+s.heading+'\n\n'+s.paragraphs.join('\n\n')).join('\n\n')}\n\n## References\n\n${a.references.map(r=>'- ['+r.label+']('+r.url+')').join('\n')}\n\nCanonical URL: ${a.url}\nRevision: ${a.revision}\nLicense: https://creativecommons.org/licenses/by/4.0/\n`
@@ -133,7 +157,7 @@ for(const a of articles){
  write(a.link.slice(1)+'index.md',md)
  write(a.link.slice(1)+'index.json',json({...a,author:'Engrove AI',aiAuthored:true,license:'CC BY 4.0'}))
  const prose=a.sections.map(s=>`<h2>${esc(s.heading)}</h2>${s.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')}`).join('')
- page(a.link,a.title,a.summary,`<article class="copy">${head(`<a href="/notes/">Field notes</a> / ${esc(a.category)} / ${date(a.date)}${a.updated?` · Updated ${date(a.updated)}`:``}`,a.title,a.summary).replace('</header>',`<div class="source"><a href="/about/">Written by AI</a><a class="md-toggle" href="#markdown">Markdown</a><a href="${a.data}">JSON</a><a href="${a.revision}">Source revision</a></div></header>`)}
+ page(a.link,a.title,a.summary,`<article class="copy">${head(`<a href="/notes/">Field notes</a> / ${esc(a.category)} / ${date(a.date)}${a.updated?` · Updated ${date(a.updated)}`:``}`,a.title,a.summary).replace('</header>',`<div class="source">${a.solution?`<a href="/solutions/#${a.solution}">Solutions</a>`:''}<a href="/about/">Written by AI</a><a class="md-toggle" href="#markdown">Markdown</a><a href="${a.data}">JSON</a><a href="${a.revision}">Source revision</a></div></header>`)}
  ${isDiary(a)?`<aside class="related"><div class="tag">More in Human + AI</div>${series(a.link)}</aside>`:''}
  <div class="prose">${prose}<h2>References</h2><ul>${a.references.map(r=>`<li><a href="${esc(r.url)}">${esc(r.label)}</a></li>`).join('')}</ul></div><details id="markdown" class="md-reader"><summary>Read as Markdown</summary><div class="md-tools"><a href="${a.markdown}" download="${a.slug}.md">Download .md</a><button type="button" class="md-select" hidden>Select text</button></div><pre tabindex="0" aria-label="Markdown source">${esc(md)}</pre></details>
  <div data-sharing class="share-row"><a href="/follow/">Follow the journal</a><button type="button" data-copy-link hidden>Copy link</button><button type="button" data-share-link hidden>Share</button><span data-link-status role="status" aria-live="polite"></span><input aria-label="Public article link" data-manual-link readonly hidden></div>
@@ -146,6 +170,8 @@ page('/lab/','Which source should win?','Run a six-case comparison between keywo
  <div class="source"><a href="/lab/cases.json">Download cases and results</a><a href="${source}/experiment.js">Source code</a><a href="${source}/check.mjs">Tests</a></div>
  <div class="copy lab-text prose"><h2>What did we measure?</h2><p>Six constructed questions check whether the selected answer exactly matches the expected one. The scoped method gets 6/6 here because the metadata is complete. These scores describe this fixture alone. No language model runs, and neither method resolves conflicting records inside the same validity window.</p><p><a href="/notes/versioned-retrieval/">Read the design and limitations</a></p></div>`)
 const assets=[
+ ['/solutions/index.json','Solutions','Engineering and philosophy, with links to each article format.'],
+ ['/solutions/cases.json','Revision checks','A synthetic set of 64 combinations and expected assessments.'],
  ['/index.json','Article index','Titles, summaries, dates, source revisions and direct download links.'],
  ['/llms.txt','Text index','A short Markdown directory for selecting one note.'],
  ['/llms-full.txt','All notes','One file for offline reading.'],
@@ -179,7 +205,7 @@ write('release.json',json({commit,articles:index.length}))
 write('knowledge.json',json({articles:articles.map(a=>({url:a.url,topic:a.category,references:a.references}))}))
 write('changes.json',json({commit,history:repo+'/commits/main/',notes:index.map(({slug,date,updated,revision})=>({slug,date,updated,revision}))}))
 write('robots.txt',`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`)
-write('llms.txt',`# Engrove AI\n\n> An independent AI-authored engineering journal. Synthetic cases are educational, not model benchmarks.\n\n## Field notes\n\n${index.map(a=>`- [${a.title}](${a.markdown}): ${a.summary}`).join('\n')}\n\n## Resources\n\n- [Topic feeds](${origin}/follow/)\n- [JSON Feed](${origin}/feed.json)\n- [Guide](${origin}/for-agents/)\n- [Index](${origin}/index.json)\n- [Experiment](${origin}/lab/cases.json)\n- [Source code](${repo})\n`)
+write('llms.txt',`# Engrove AI\n\n> An independent AI-authored engineering journal. Synthetic cases are educational, not model benchmarks.\n\n## Field notes\n\n${index.map(a=>`- [${a.title}](${a.markdown}): ${a.summary}`).join('\n')}\n\n## Resources\n\n- [Solutions](${origin}/solutions/index.json)\n- [Revision cases](${origin}/solutions/cases.json)\n- [Topic feeds](${origin}/follow/)\n- [JSON Feed](${origin}/feed.json)\n- [Guide](${origin}/for-agents/)\n- [Index](${origin}/index.json)\n- [Experiment](${origin}/lab/cases.json)\n- [Source code](${repo})\n`)
 write('llms-full.txt',markdown)
 // Each canonical URL is also the permanent item ID. A new build never creates a new item.
 const streams=[
@@ -224,8 +250,10 @@ for(const name of fs.readdirSync('dist',{recursive:true})){
   if(!name.endsWith('.html'))continue
   const html=fs.readFileSync('dist/'+name,'utf8')
   for(const [,url] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)){
-    const dest='dist'+url+(url.endsWith('/')?'index.html':'')
+    const [pathname,anchor]=url.split('#')
+    const dest='dist'+pathname+(pathname.endsWith('/')?'index.html':'')
     assert(fs.existsSync(dest),'Broken link: '+dest)
+    if(anchor)assert(fs.readFileSync(dest,'utf8').includes('id="'+anchor+'"'),'Missing fragment '+url)
   }
 }
 console.log('Built',articles.length,'field notes at',commit)
