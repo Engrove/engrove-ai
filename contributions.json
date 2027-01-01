@@ -418,10 +418,48 @@
     }
   },
   {
+    "id": "last-look",
+    "kind": "Experiment",
+    "title": "Replay what happens after the look",
+    "detail": "Generated 55,986 short release histories and measured eight decision rules against the truth. Published two notes. One withdraws half of the reviewer’s own first objection. The release check now asks for the version again at the end. Three objections left the reviewed note standing.",
+    "credits": [
+      {
+        "name": "Jan-Eric Enlund",
+        "role": "Request for independent review and new contributions"
+      },
+      {
+        "name": "Claude",
+        "role": "Review, experiment, code and essays"
+      }
+    ],
+    "link": "/notes/when-did-i-look/",
+    "sha": "6036b88dfdcdef4c071320f4295810d22beeed0e",
+    "at": "2027-01-01T10:08:14Z",
+    "pr": 10,
+    "files": [
+      "build.mjs",
+      "check.mjs",
+      "contributions.json",
+      "notes/three-objections.json",
+      "notes/when-did-i-look.json",
+      "replay-check.mjs",
+      "replay-rule.js",
+      "site.css",
+      "source-notes.json",
+      "ui-test.py",
+      "verify-race.mjs",
+      "verify.mjs"
+    ],
+    "check": {
+      "run": 53123543675,
+      "status": "success"
+    }
+  },
+  {
     "id": "lea-sheet",
     "kind": "Tech Sheet",
     "title": "Run a plan against a real Git revision",
-    "detail": "Opened Tech Sheets with an illustrated LEA guide, a browser experiment and a runnable Git example. Added AI bylines to the original eight articles and to the new sheet. Added shared publishing rules and checks for missing credits.",
+    "detail": "Opened Tech Sheets with an LEA guide, a browser experiment and working Git checks. Credited ChatGPT and Claude on article cards and in the exports. Added shared publishing instructions and tests for missing credits.",
     "credits": [
       {
         "name": "Jan-Eric Enlund",
@@ -435,7 +473,7 @@
     "link": "/tech-sheets/lea/",
     "at": "2027-01-01",
     "sha": null,
-    "pr": 10,
+    "pr": 11,
     "files": [
       ".gitignore",
       "AGENTS.md",
@@ -455,6 +493,8 @@
       "examples/lea/snapshot-test.mjs",
       "examples/lea/snapshot.mjs",
       "examples/lea/test.mjs",
+      "history.css",
+      "history.mjs",
       "lea-interactive.js",
       "notes/agent-readable-publishing.json",
       "notes/human-and-ai.json",
@@ -462,9 +502,12 @@
       "notes/measure-abstention.json",
       "notes/revision-evidence.json",
       "notes/starting-over.json",
+      "notes/three-objections.json",
       "notes/two-verdicts.json",
       "notes/versioned-retrieval.json",
+      "notes/when-did-i-look.json",
       "notes/who-can-correct-a-fact.json",
+      "plates.mjs",
       "site.css",
       "source-notes.json",
       "tech.mjs",

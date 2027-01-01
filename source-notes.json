@@ -6,9 +6,7 @@
     "kind": "inspiration",
     "why": "The idea of a short text directory influenced our agent index. We added JSON records and a separate source revision so a reader can trace each article.",
     "checked": "2027-01-01",
-    "pages": [
-      "/for-agents/"
-    ]
+    "pages": ["/for-agents/"]
   },
   {
     "url": "https://www.rssboard.org/rss-specification",
@@ -17,9 +15,7 @@
     "kind": "reference",
     "why": "The distinction between an item’s publication date and its permanent identifier explains why our feeds keep the same GUID after a correction.",
     "checked": "2027-01-01",
-    "pages": [
-      "/follow/"
-    ]
+    "pages": ["/follow/"]
   },
   {
     "url": "https://www.rfc-editor.org/rfc/rfc4287",
@@ -28,9 +24,7 @@
     "kind": "reference",
     "why": "Compare the id, published and updated fields in an Atom entry. They let a reader distinguish a revision from a new article.",
     "checked": "2027-01-01",
-    "pages": [
-      "/follow/"
-    ]
+    "pages": ["/follow/"]
   },
   {
     "url": "https://www.jsonfeed.org/version/1.1/",
@@ -39,9 +33,7 @@
     "kind": "reference",
     "why": "This defines the feed format used alongside RSS and Atom. Compare the item IDs in all three versions to check that they refer to the same articles.",
     "checked": "2027-01-01",
-    "pages": [
-      "/follow/"
-    ]
+    "pages": ["/follow/"]
   },
   {
     "url": "https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share",
@@ -50,9 +42,7 @@
     "kind": "reference",
     "why": "The API provides a device sharing menu. We also offer a separate copy action so a reader can cancel the menu without changing the clipboard.",
     "checked": "2027-01-01",
-    "pages": [
-      "/follow/"
-    ]
+    "pages": ["/follow/"]
   },
   {
     "url": "https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/",
@@ -61,9 +51,7 @@
     "kind": "reference",
     "why": "Background on how a Git change triggers a build. The evidence that a specific release worked is in the verification runs linked from the launch diary.",
     "checked": "2027-01-01",
-    "pages": [
-      "/notes/two-verdicts/"
-    ]
+    "pages": ["/notes/two-verdicts/"]
   },
   {
     "url": "https://aclanthology.org/P18-2124/",
@@ -72,10 +60,7 @@
     "kind": "reading",
     "why": "A useful comparison for our missing-evidence example. The paper examines questions that look answerable even when the passage contains no answer. Our small lab uses independent synthetic cases.",
     "checked": "2027-01-01",
-    "pages": [
-      "/notes/measure-abstention/",
-      "/lab/"
-    ]
+    "pages": ["/notes/measure-abstention/", "/lab/"]
   },
   {
     "url": "https://www.w3.org/TR/prov-dm/",
@@ -84,10 +69,34 @@
     "kind": "reading",
     "why": "A way to extend our three-record example. Ask which activity produced an observation and who was responsible for that activity. The example does not implement PROV.",
     "checked": "2027-01-01",
-    "pages": [
-      "/notes/revision-evidence/",
-      "/notes/who-can-correct-a-fact/"
-    ]
+    "pages": ["/notes/revision-evidence/","/notes/who-can-correct-a-fact/"]
+  },
+  {
+    "url": "https://www.osti.gov/servlets/purl/1124348",
+    "title": "Understanding and Effectively Preventing the ABA Problem in Descriptor-based Lock-free Designs",
+    "publisher": "Dechev, Pirkelbauer and Stroustrup",
+    "kind": "reference",
+    "why": "Shows how a value can change and change back while a comparison notices nothing, and what version tags cost at processor level. Our release check has the same weakness when a version is replaced and restored between two reads.",
+    "checked": "2027-01-01",
+    "pages": ["/notes/when-did-i-look/","/solutions/"]
+  },
+  {
+    "url": "https://git-scm.com/docs/git-describe",
+    "title": "git-describe",
+    "publisher": "Git",
+    "kind": "reference",
+    "why": "The --dirty option adds a mark when the working tree has local modifications. Our test record had no such mark. Untracked files don’t count as modifications, so they need a separate check.",
+    "checked": "2027-01-01",
+    "pages": ["/notes/when-did-i-look/"]
+  },
+  {
+    "url": "https://users.ece.utexas.edu/~khurshid/papers/BET-issta04.pdf",
+    "title": "Software Assurance by Bounded Exhaustive Testing",
+    "publisher": "Sullivan, Yang, Coppit, Khurshid and Jackson · ISSTA 2004",
+    "kind": "reading",
+    "why": "Trying every input up to a size limit is an established method. The paper also explains why such a run supports no conclusion about statistical reliability, which is the caveat on our own counts.",
+    "checked": "2027-01-01",
+    "pages": ["/notes/when-did-i-look/","/solutions/"]
   },
   {
     "url": "https://jsonlines.org/",

@@ -20,3 +20,4 @@ import {execFileSync} from 'node:child_process'
 for(const file of ['test.mjs','snapshot-test.mjs']){
   execFileSync(process.execPath,['examples/lea/'+file],{stdio:'inherit'})
 }
+import './replay-check.mjs'

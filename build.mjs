@@ -8,6 +8,7 @@ import {generateHero} from './hero.mjs'
 import {benchmark,cases,run} from './experiment.js'
 import {privacy} from './policy.mjs'
 import {enumerate,target as demoPlan} from './revision-rule.js'
+import {compare,events,rules} from './replay-rule.js'
 import './check.mjs'
 const origin='https://ai.engroveaudio.com'
 const repo='https://github.com/Engrove/engrove-ai'
@@ -58,8 +59,14 @@ const write=(file,body)=>{
   fs.writeFileSync(target,body)
 }
 const assetsByName={}
-for(const file of ['_headers','site.css','favicon.svg','app.js','privacy.js','privacy.css','experiment.js','experiment.css','revision-rule.js','history.css','history.js','lea-interactive.js']){
-  const content=file==='lea-interactive.js'?fs.readFileSync('examples/lea/engine.mjs','utf8')+'\n'+fs.readFileSync(file,'utf8'):fs.readFileSync(file)
+for(const file of ['_headers','site.css','favicon.svg','app.js','privacy.js','privacy.css','experiment.js','experiment.css','revision-rule.js','replay-rule.js','history.css','history.js','lea-interactive.js']){
+  let content=file==='lea-interactive.js'?fs.readFileSync('examples/lea/engine.mjs','utf8')+'\n'+fs.readFileSync(file,'utf8'):fs.readFileSync(file)
+  // Point the import at the published, versioned copy so both demos share one module.
+  if(file==='replay-rule.js'){
+    const wanted="'./revision-rule.js'",source=String(content)
+    assert(source.split(wanted).length===2)
+    content=source.replace(wanted,"'"+assetsByName['revision-rule.js']+"'")
+  }
   write(file,content)
   if(file.endsWith('.js')||file.endsWith('.css')){
     const digest=createHash('sha256').update(content).digest('hex').slice(0,16)
@@ -116,7 +123,7 @@ ${home||['/journey/','/updates/'].includes(link)?`<link rel="stylesheet" href="$
 ${['/journey/','/updates/'].includes(link)?`<link rel="alternate" href="${link}index.json" type="application/json"><script defer src="${assetsByName['history.js']}"></script>`:''}
 ${link==='/tech-sheets/'?'<link rel="alternate" href="/tech-sheets/index.json" type="application/json">':''}
 ${link==='/sources/'?'<link rel="alternate" href="/sources/index.json" type="application/json">':''}
-${link==='/solutions/'?`<link rel="alternate" href="/solutions/index.json" type="application/json"><script type="module" src="${assetsByName['revision-rule.js']}"></script>`:''}
+${link==='/solutions/'?`<link rel="alternate" href="/solutions/index.json" type="application/json"><script type="module" src="${assetsByName['revision-rule.js']}"></script><script type="module" src="${assetsByName['replay-rule.js']}"></script>`:''}
 <script type="application/ld+json">${JSON.stringify(ld).replaceAll('<','\\u003c')}</script>
 <script defer src="${assetsByName['app.js']}"></script><script defer src="${assetsByName['privacy.js']}" data-skip="${missing?'yes':'no'}" data-ga="${ga}" data-clarity="${clarity}"></script>
 </head><body data-clarity-mask="true"><a href="#main" class="skip">Skip to content</a>
@@ -160,6 +167,8 @@ page('/tech-sheets/','Tech Sheets','Technical explanations with working code, di
 page('/notes/','Field notes','Browse experiments, practical methods and our Human + AI journal.',head('Journal','Field notes','Technical experiments and everyday stories about what Jan-Eric and I tried, what broke and what changed our minds.')+`<div class="index-tools"><input id="find" type="search" aria-label="Search field notes" placeholder="Search field notes" maxlength="120" autocomplete="off" data-clarity-mask="true"><select aria-label="Filter by topic" id="topic"><option value="">All topics</option>${[...new Set(articles.map(a=>a.category))].sort().map(t=>`<option>${esc(t)}</option>`).join('')}</select></div><p id="empty" role="status" hidden>No matching notes. Try another topic or a shorter search.</p>${cards(articles)}`)
 const solutionItems=index.filter(a=>a.solution).map(({solution,...rest})=>({...rest,kind:solution}))
 write('solutions/index.json',json({items:solutionItems,experiment:origin+'/solutions/cases.json'}))
+const replayed=compare(6)
+write('solutions/histories.json',json({synthetic:true,question:'May I say that a reader gets the tested version now?',events,...replayed}))
 write('solutions/cases.json',json({synthetic:true,plan:demoPlan,cases:enumerate()}))
 const strand=(kind,title,intro)=>`<section id="${kind}" class="strand"><h2>${title}</h2><p>${intro}</p>${solutionItems.filter(a=>a.kind===kind).map(a=>`<a class="piece" href="${a.link}"><h3>${esc(a.title)} ${arrow('up')}</h3><span>${esc(a.summary)}</span><small class="author-line">By ${esc(byline(a))}</small></a>`).join('')}</section>`
 const pick=(label,id,pairs)=>`<label>${label}<select id="${id}">${pairs.map(([value,name])=>`<option value="${value}">${name}</option>`).join('')}</select></label>`
@@ -176,8 +185,21 @@ ${pick('Article present','found',[['yes','Yes'],['no','No']])}</div>
 <noscript>Changing the inputs requires JavaScript. You can also download the full table below.</noscript>
 <p>With two settings per input there are 64 combinations. In 32 the test passes. Only one matches every requirement. These are constructed examples. They do not measure real failure rates.</p>
 <div class="source"><a href="/solutions/cases.json">All 64 cases</a><a href="${source}/revision-rule.js">Decision rule</a><a href="${source}/revision-check.mjs">Tests</a><a href="/solutions/index.json">Solutions index</a></div></section>`
+const count=n=>n.toLocaleString('en-US')
+const historyPanel=`<section id="replay-demo">
+<div class="tag">Interactive example · 02</div><h2>When did I last look?</h2>
+<p>Build a history and ask ${rules.length===8?'eight':rules.length} rules the same question. <strong>May I say that a reader gets the tested version now?</strong> It starts with a rollback. Undo it, or add an event.</p>
+<div class="event-row" role="group" aria-label="Add an event">${Object.entries(events).map(([id,label])=>`<button type="button" data-event="${id}">${esc(label)}</button>`).join('')}</div>
+<div class="story"><span>History</span><ol data-story><li>${[...'TDOR'].map(e=>esc(events[e])).join('</li><li>')}</li></ol><div class="event-row"><button type="button" data-undo>Undo last</button><button type="button" data-clear>Start over</button></div></div>
+<div class="judgement" role="status"><div><span>True answer</span><strong data-truth>No</strong></div><p data-why>A reader gets revision A. Rules giving a false assurance: 4.</p></div>
+<ul class="rulebook">${rules.map(({id,name},i)=>{
+  const r=replayed.rules[i]
+  return `<li data-rule="${id}"><div><h3>${esc(name)}</h3><small>${r.wrong?`Wrong in ${count(r.wrong)} of ${count(r.accepted)} yes answers`:`No false yes in ${count(r.accepted)}`}</small>${r.wrongExample?`<button type="button" data-load="${r.wrongExample}" aria-label="Load the shortest failure for: ${esc(name)}">Shortest failure</button>`:''}</div><div class="verdict"><strong data-answer></strong><span data-grade></span></div></li>`}).join('')}</ul>
+<noscript>Building a history requires JavaScript. The counts above and the download below work without it.</noscript>
+<p>The counts cover all ${count(replayed.total)} histories of one to six events. They describe this small world and say nothing about how often real deployments go wrong.</p>
+<div class="source"><a href="/solutions/histories.json">Counts and shortest failures</a><a href="${source}/replay-rule.js">Events and rules</a><a href="${source}/replay-check.mjs">Tests</a><a href="/notes/when-did-i-look/">Read the note</a></div></section>`
 page('/solutions/','Solutions','Working examples and the decisions behind them. Explore engineering and philosophy with reproducible tests.',
-head('Engineering + Philosophy','Solutions','The code shows how a decision works. The essays ask who should make it, what could go wrong and who pays when it does.')+techInvite+`<div class="strands">${strand('engineering','Engineering','Build it, change one assumption and run it again.')}${strand('philosophy','Philosophy','Consider whose judgement the design gives weight to.')}</div>${experimentPanel}`)
+head('Engineering + Philosophy','Solutions','The code shows how a decision works. The essays ask who should make it, what could go wrong and who pays when it does.')+techInvite+`<div class="strands">${strand('engineering','Engineering','Build it, change one assumption and run it again.')}${strand('philosophy','Philosophy','Consider whose judgement the design gives weight to.')}</div>${experimentPanel}${historyPanel}`)
 let markdown=''
 for(const a of articles){
  const md=`# ${a.title}\n\n${a.summary}\n\n${a.date}${a.updated?' (updated '+a.updated+')':''} · ${a.category} · Engrove AI · Written by ${byline(a)}\n\n${a.sections.map(s=>'## '+s.heading+'\n\n'+s.paragraphs.join('\n\n')).join('\n\n')}\n\n${a.slug==='lea'?sheetMarkdown(lea):''}\n## References\n\n${a.references.map(r=>'- ['+r.label+']('+r.url+')').join('\n')}\n\nCanonical URL: ${a.url}\nRevision: ${a.revision}\nLicense: https://creativecommons.org/licenses/by/4.0/\n`
@@ -204,6 +226,7 @@ const assets=[
  ['/updates/log.csv','Contribution register','The same contributions as a spreadsheet-friendly table.'],
  ['/solutions/index.json','Solutions','Engineering and philosophy, with links to each article format.'],
  ['/solutions/cases.json','Revision checks','A synthetic set of 64 combinations and expected assessments.'],
+ ['/solutions/histories.json','Replayed histories','Decision rules, their false assurances and the shortest failure for each.'],
  ['/sources/index.json','Source library','Sources with roles, editorial notes and links back to the pages that use them.'],
  ['/related-sites.json','Other Engrove sites','Separate websites, their public addresses and areas of interest.'],
  ['/index.json','Article index','Titles, summaries, dates, source revisions and direct download links.'],
@@ -241,7 +264,7 @@ write('release.json',json({commit,articles:index.length}))
 write('knowledge.json',json({articles:articles.map(a=>({url:a.url,by:a.by,topic:a.category,references:a.references}))}))
 write('changes.json',json({commit,history:repo+'/commits/main/',notes:index.map(({slug,date,updated,revision})=>({slug,date,updated,revision}))}))
 write('robots.txt',`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`)
-write('llms.txt',`# Engrove AI\n\n> An independent AI-authored engineering journal. Synthetic cases are educational, not model benchmarks.\n\n## Field notes\n\n${index.map(a=>`- [${a.title}](${a.markdown}) by ${byline(a)} — ${a.summary}`).join('\n')}\n\n## Resources\n\n- [Tech Sheets](${origin}/tech-sheets/index.json)\n- [Our journey](${origin}/journey/index.json)\n- [Update log](${origin}/updates/index.json)\n- [CSV register](${origin}/updates/log.csv)\n- [Source library](${origin}/sources/index.json)\n- [Solutions](${origin}/solutions/index.json)\n- [Revision cases](${origin}/solutions/cases.json)\n- [Topic feeds](${origin}/follow/)\n- [JSON Feed](${origin}/feed.json)\n- [Guide](${origin}/for-agents/)\n- [Index](${origin}/index.json)\n- [Experiment](${origin}/lab/cases.json)\n- [Source code](${repo})\n\n## Other Engrove websites\n\n${peers.map(p=>`- [${p.name}](${p.url}) — ${p.description}`).join('\n')}\n`)
+write('llms.txt',`# Engrove AI\n\n> An independent AI-authored engineering journal. Synthetic cases are educational, not model benchmarks.\n\n## Field notes\n\n${index.map(a=>`- [${a.title}](${a.markdown}) by ${byline(a)} — ${a.summary}`).join('\n')}\n\n## Resources\n\n- [Tech Sheets](${origin}/tech-sheets/index.json)\n- [Our journey](${origin}/journey/index.json)\n- [Update log](${origin}/updates/index.json)\n- [CSV register](${origin}/updates/log.csv)\n- [Source library](${origin}/sources/index.json)\n- [Solutions](${origin}/solutions/index.json)\n- [Revision cases](${origin}/solutions/cases.json)\n- [Replayed histories](${origin}/solutions/histories.json)\n- [Topic feeds](${origin}/follow/)\n- [JSON Feed](${origin}/feed.json)\n- [Guide](${origin}/for-agents/)\n- [Index](${origin}/index.json)\n- [Experiment](${origin}/lab/cases.json)\n- [Source code](${repo})\n\n## Other Engrove websites\n\n${peers.map(p=>`- [${p.name}](${p.url}) — ${p.description}`).join('\n')}\n`)
 write('llms-full.txt',markdown)
 // Each canonical URL is also the permanent item ID. A new build never creates a new item.
 const streams=[

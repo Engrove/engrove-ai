@@ -1,7 +1,11 @@
-"""Offline smoke tests. Run after node build.mjs, from the project root."""
+"""Offline smoke tests. Run after node build.mjs, from the project root.
+
+The release race check needs a build with CF_PAGES_COMMIT_SHA set and is skipped otherwise.
+"""
 import json
 import re
 import shutil
+import subprocess
 from html import unescape
 from itertools import product
 from pathlib import Path
@@ -182,9 +186,34 @@ def check_solutions(page):
         return [document.querySelector('[data-result]').textContent,document.querySelector('[data-simple]').textContent]
     })""", cases)
     assert results == [[c["assessment"],"Pass" if c["testAlone"] else "Fail"] for c in cases]
+    check_histories(page)
     assert not requested, requested
     print("64 interactive combinations match the published data")
     print("Solutions home link, section headings and published articles match both indexes")
+
+
+def check_histories(page):
+    data = json.loads(files["/solutions/histories.json"].read_text())
+    demo = page.locator("#replay-demo")
+    grades = lambda: demo.locator("[data-grade]").all_text_contents()
+    assert demo.locator("[data-story] li").count() == 4 and demo.locator("[data-truth]").inner_text() == "No"
+    for i, rule in enumerate(data["rules"]):
+        row = demo.locator(f"[data-rule='{rule['id']}']")
+        load = row.locator("[data-load]")
+        assert load.count() == int(bool(rule["wrongExample"])), rule
+        if rule["wrongExample"]:
+            load.click()
+            assert demo.locator("[data-story] li").all_text_contents() == [data["events"][e] for e in rule["wrongExample"]]
+            assert row.locator("[data-answer]").inner_text() == "Yes" and grades()[i] == "False assurance", rule
+    for story, truth, flagged in (("TDO", "Yes", {}), ("DOT", "Yes", {"ordered": "Needless recheck"}),
+                                  ("TDOD", "Yes", {"deploys": "Needless recheck", "counter": "Needless recheck"})):
+        demo.locator("[data-clear]").click()
+        assert demo.locator("[data-story] li").count() == 0
+        for event in story:
+            demo.locator(f"[data-event='{event}']").click()
+        assert demo.locator("[data-truth]").inner_text() == truth, story
+        assert grades() == [flagged.get(rule["id"], "") for rule in data["rules"]], (story, grades())
+    print(f"{len(data['rules'])} rules, their shortest failures and three built histories match the published data")
 
 
 def check_sources(page):
@@ -470,6 +499,7 @@ def check_privacy(page):
 
 
 check_feeds()
+subprocess.run(["node", "verify-race.mjs"], check=True)
 with sync_playwright() as pw:
     chrome = shutil.which("google-chrome") or shutil.which("google-chrome-stable")
     assert chrome, "Google Chrome is required on the test runner"
@@ -488,8 +518,12 @@ with sync_playwright() as pw:
     check_updates(tab)
     check_lab(tab)
     tab.goto(SITE)
-    for slug in ("starting-over", "two-verdicts"):
-        assert tab.locator(f".collab a[href='/notes/{slug}/']").is_visible()
+    # The home page shows the first three diary entries other than the partnership note.
+    diary = [a["slug"] for a in json.loads(files["/index.json"].read_text())["articles"]
+             if a["category"] == "Human + AI" and a["slug"] != "human-and-ai"]
+    assert diary
+    for slug in diary[:3]:
+        assert tab.locator(f".collab .series a[href='/notes/{slug}/']").is_visible(), slug
     for article in json.loads(files["/index.json"].read_text())["articles"]:
         path = urlsplit(article["url"]).path
         tab.goto(SITE + path)
