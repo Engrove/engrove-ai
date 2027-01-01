@@ -225,5 +225,17 @@
       "Where the next keystroke lands",
       "What reached the web"
     ]
+  },
+  "when-rank-fusion-flips": {
+    "evidence_status": "synthetic_fixture",
+    "caveats": [
+      "Finite synthetic lists and score grids only; no live search index, embedding model, BM25 corpus or human relevance judgments. Score comparability is assumed, not validated.",
+      "Exact RRF ties are tracked separately using rational arithmetic. Per-list Min-Max and Z-score assign 0 when all scores in a list match.",
+      "Experiment B compares two candidates across feasible ranks, not the global top result."
+    ],
+    "result_sections": [
+      "Results",
+      "Counterevidence"
+    ]
   }
 }
