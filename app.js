@@ -33,7 +33,6 @@
     if (nav.contains(focused) && (focused===control || focused.closest('[hidden]'))) control.focus()
   }
   control.hidden = false
-  nav.classList.add('ready')
   configure()
   compact.addEventListener('change',configure)
   control.addEventListener('click',()=>show(extra.hidden))
@@ -48,6 +47,7 @@
   })
   nav.addEventListener('click',e=>{ if(e.target.closest('a')) show(false) })
   window.addEventListener('pageshow',()=>show(false))
+  nav.classList.add('ready')
 }
 
 const query=document.querySelector('#find')

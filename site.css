@@ -172,6 +172,10 @@ footer{padding:31px 0;margin-top:78px;border-top:1px solid var(--ink)}.panel+foo
   .site-nav:not(.ready){order:3;flex:1 0 100%;padding-bottom:10px}
   .main-links,.extra-links,.ready .extra-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:0 8px}
   .site-nav.ready{position:static}
+  /* Compact CSS can apply one frame before the menu moves into its panel.
+     Keep focus intact until the resize handler can hand it to the button. */
+  .site-nav.ready > :is(.main-links,.extra-links){position:absolute;top:100%;right:0}
+  .site-nav.ready > :is(.main-links,.extra-links):not(:focus-within){display:none}
   .bar .menu-button.selected{text-decoration:none;font-weight:500}
   .site-nav.ready.expanded{display:grid;grid-template-columns:1fr;gap:0}
   .ready .extra-links{position:static;max-height:none;overflow:visible;padding:7px 0 0;margin-top:8px;border:0;border-top:1px solid var(--line);box-shadow:none;background:none}
