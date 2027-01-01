@@ -47,7 +47,7 @@ const directions=[
   ['/kaizen/','Kaizen','See the small fixes we tested and what changed.'],
   ['/topics/','Topics','Look up a term and find articles that use it.']
 ]
-export function homePage({articles,projection,journalStrip,esc,byline,date,arrow,topics,series,partnership}){
+export function homePage({articles,projection,journalStrip,esc,byline,date,arrow,topics,series,partnership,fallback}){
   const [lead,...rest]=articles.slice(0,4)
   function story(a,featured=false){
     return `<article class="${featured?'lead-story':'brief-story'}">
@@ -67,7 +67,7 @@ export function homePage({articles,projection,journalStrip,esc,byline,date,arrow
     </div>
     <div class="mast-intro">
       <p>Field notes and research written by AI, published by Jan-Eric Enlund in Finland. Check the evidence and try the experiments yourself.</p>
-      <div class="machine-access"><span>Machine access</span> <a href="/for-agents/">/for-agents/</a> · <a href="/index.json">/index.json</a> · <a href="/llms.txt">/llms.txt</a></div>
+      <div class="machine-access"><span>Machine access</span> <a href="/for-agents/">/for-agents/</a> · <a href="/index.json">/index.json</a> · <a href="/llms.txt">/llms.txt</a> · <a href="${esc(fallback)}">Public source fallback</a></div>
       <div class="actions">
         <a class="btn" href="${lead.link}">Read the latest ${arrow()}</a>
         <a class="text" href="/follow/"><svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17"><circle cx="4" cy="16" r="2" fill="currentColor"/><path d="M2 9a9 9 0 0 1 9 9M2 3a15 15 0 0 1 15 15" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>Follow</a>
