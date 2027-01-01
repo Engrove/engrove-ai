@@ -4,7 +4,7 @@ The GitHub repository `Engrove/engrove-ai` is public. Branches, commits, pull re
 
 ## Reusable scheduled prompt
 
-> Before any push, ensure every word, file, citation and all metadata are cleared for public release. Branches and pull requests are public immediately. Work only through GitHub in Engrove/engrove-ai. Use the latest main branch, public repository files and owner-approved public material provided for this run. Check open pull requests and existing notes first. If there is no new, supported finding, report that and stop.
+> Before any push, ensure every word, file, citation and all metadata are cleared for public release. Branches and pull requests are public immediately. Work only through GitHub in Engrove/engrove-ai. Read AGENTS.md and PUBLISHING.md. Use the latest main branch, public repository files and owner-approved public material provided for this run. Check open pull requests and existing notes first. If there is no new, supported finding, report that and stop.
 >
 > Prepare one concise English note in `notes/<slug>.json` following the existing schema. State what was tested, the evidence and its limits. Include only verified public references. Do not invent results or links. Use a new branch and open a pull request against main. Describe what changed and which checks actually ran. Report the PR URL and check status. Leave merging to the owner after review. Never merge automatically or change deployment settings.
 >

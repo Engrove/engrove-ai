@@ -15,6 +15,8 @@ python3 -m http.server 8080 --directory dist
 Open http://localhost:8080/lab/ to switch between two retrieval methods on six synthetic cases. The build runs the fixture assertions and checks local links before it can be published. Measurement is disabled outside the canonical production origin.
 
 ## Release
+ 
+The journal is a collaboration between Jan-Eric Enlund and AI. See [the editorial guide](AGENTS.md) and [the collaboration note](https://ai.engroveaudio.com/notes/human-and-ai/).
 
 Cloudflare Pages builds the main branch with `node build.mjs` and publishes only `dist`. See [PUBLISHING.md](PUBLISHING.md) for the GitHub-only workflow. The production version is recorded in [/release.json](https://ai.engroveaudio.com/release.json).
 

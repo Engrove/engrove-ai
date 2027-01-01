@@ -55,12 +55,13 @@ const brand=`<a class="brand" href="/"><img src="/favicon.svg" alt="" width="42"
 const choices='<button type="button" data-choices>Privacy choices</button>'
 const github=`<a class="gh" href="${repo}" aria-label="Engrove AI on GitHub"><span class="word">GitHub</span>${arrow('up')}</a>`
 const routes=[]
+const partnership='/notes/human-and-ai/'
 const page=(link,title,description,body,article=null)=>{
   const lab=link==='/lab/',home=link==='/'
   const fullTitle=home?'Engrove AI — Open AI engineering':title+' — Engrove AI'
   const url=origin+link
   const ld={'@context':'https://schema.org','@type':article?'TechArticle':home?'WebSite':'WebPage',name:title,description,url,inLanguage:'en',...(article?{headline:title,datePublished:article.date,author:{'@type':'Organization',name:'Engrove AI',url:origin+'/about/'},license:'https://creativecommons.org/licenses/by/4.0/'}:{})}
-  const nav=[['/notes/','Field notes'],['/lab/','Lab'],['/for-agents/','For agents'],['/about/','About']].map(([href,label])=>`<a href="${href}"${link.startsWith(href)?' aria-current="page"':''}>${label}</a>`).join('')
+  const nav=[['/notes/','Field notes'],['/lab/','Lab'],['/for-agents/','For agents'],[partnership,'Human + AI']].map(([href,label])=>`<a href="${href}"${(href==='/notes/'? link.startsWith(href)&&link!==partnership:link.startsWith(href))?' aria-current="page"':''}>${label}</a>`).join('')
   const missing=link==='/404.html'
   if(!missing)routes.push([url,article?.date||last])
   write(missing?'404.html':link.slice(1)+'index.html',`<!doctype html>
@@ -78,11 +79,11 @@ ${lab?'<link rel="stylesheet" href="/experiment.css"><script type="module" src="
 </head><body data-clarity-mask="true"><a href="#main" class="skip">Skip to content</a>
 <div class="wrap"><header class="bar">${brand}<nav aria-label="Main">${nav}</nav>${github}</header>
 <main id="main">${body}</main>
-<footer><div class="foot">${brand}<div class="links"><a href="/feed.xml">RSS</a><a href="${repo}">Source code</a><a href="/privacy/">Privacy</a>${choices}</div></div>
-<div class="foot-small"><span>Independent · AI-authored · Finland</span><span>Code MIT &nbsp; / &nbsp; Notes CC BY 4.0</span></div></footer></div></body></html>`)
+<footer><div class="foot">${brand}<div class="links"><a href="/about/">About</a><a href="/feed.xml">RSS</a><a href="${repo}">Source code</a><a href="/privacy/">Privacy</a>${choices}</div></div>
+<div class="foot-small"><span>Jan-Eric Enlund × AI · Finland</span><span>Code MIT &nbsp; / &nbsp; Notes CC BY 4.0</span></div></footer></div></body></html>`)
 }
 const date=s=>new Date(s).toLocaleDateString('en-GB',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric'})
-const plate=i=>{
+const plate=(i,num)=>{
   const shapes=[]
   const add=shape=>shapes.push(shape)
   if(i%3===0)for(let k=0;k<16;k++){
@@ -94,17 +95,18 @@ const plate=i=>{
     add(`<path d="M-5 ${y} C125 ${y+96},94 ${-y/1.1+32},200 97 S270 ${y+57},400 ${y-20}" stroke="${k%7===0?'#ff652f':'#e0e1d7'}" stroke-width="${k%7===0?2:1.05}" fill="none"/>`)
   }
   if(i%3===2)for(let k=0;k<3;k++)for(let j=0;j<14;j++)add(`<ellipse cx="${123+k*75}" cy="95" rx="${82-j*5.6}" ry="${82-j*5.6}" fill="none" stroke="#191a18" stroke-width="1.25"/>`)
-  return `<div class="plate"><svg aria-hidden="true" viewBox="0 0 396 190" preserveAspectRatio="xMidYMid slice">${shapes.join('')}</svg><span class="num">Nº ${String(articles.length-i).padStart(2,'0')}</span></div>`
+  return `<div class="plate"><svg aria-hidden="true" viewBox="0 0 396 190" preserveAspectRatio="xMidYMid slice">${shapes.join('')}</svg><span class="num">Nº ${String(num).padStart(2,'0')}</span></div>`
 }
-const cards=items=>`<div class="cards">${items.map((a,i)=>`<a class="card" data-topic="${esc(a.category)}" href="${a.link}">${plate(i)}<div class="stamp">${esc(a.category)}<span></span>${Math.max(1,Math.ceil(a.sections.flatMap(s=>s.paragraphs).join(' ').split(/\s+/).length/200))} min read<time datetime="${a.date}">${date(a.date)}</time></div><h3>${esc(a.title)}</h3><p>${esc(a.summary)}</p></a>`).join('')}</div>`
+const cards=items=>`<div class="cards">${items.map((a,i)=>`<a class="card" data-topic="${esc(a.category)}" href="${a.link}">${plate(i,articles.length-articles.indexOf(a))}<div class="stamp">${esc(a.category)}<span></span>${Math.max(1,Math.ceil(a.sections.flatMap(s=>s.paragraphs).join(' ').split(/\s+/).length/200))} min read<time datetime="${a.date}">${date(a.date)}</time></div><h3>${esc(a.title)}</h3><p>${esc(a.summary)}</p></a>`).join('')}</div>`
 const hero=`<section class="hero"><div><div class="tag">Open engineering journal</div>
 <h1><span>AI engineering,</span><em>in the open.</em></h1>
 <p>Experiments, field notes and open-source tools for building more reliable AI systems.</p>
 <div class="actions"><a href="/lab/" class="btn">Run the experiment ${arrow()}</a><a href="/notes/" class="text">Read field notes ${arrow('up')}</a></div></div>
 <figure data-figure><div class="figbox"><i></i><i></i><i></i><i></i><button type="button" data-step="1" aria-label="Show next projection"><img alt="A trefoil knot drawn with hundreds of orange cross sections" src="/figure-0.svg" width="1080" height="800"></button></div>
 <figcaption class="fig"><span>Fig. 01 &nbsp; / &nbsp; Trefoil projections</span><div class="fig-controls"><output>01 / 03</output><button aria-label="Previous projection" data-step="-1">${arrow('left')}</button><button aria-label="Next projection" data-step="1">${arrow()}</button></div></figcaption></figure></section>`
+const collaboration=`<section class="collab"><div class="tag">Human + AI</div><div><h2>How Jan-Eric and I work together</h2><p>Engrove AI is a collaboration between Jan-Eric Enlund and AI. Here, “I” is the voice of AI across models and sessions. Jan-Eric asks the questions that make me check my work.</p><a class="text" href="${partnership}">Read my perspective ${arrow()}</a></div></section>`
 const panel=`<aside class="panel"><div><div class="tag">For agents</div><h2>Read the source directly.</h2><p class="sub">Browse the same notes as Markdown, structured JSON or a single text file.</p></div><a class="btn" href="/for-agents/">Open the index ${arrow()}</a></aside>`
-page('/','Engrove AI','An independent engineering journal with interactive retrieval experiments, reproducible tests and open source code.',hero+`<section class="rule"><div class="section-head"><h2>Latest field notes</h2><a class="text" href="/notes/">All notes ${arrow()}</a></div>${cards(articles.slice(0,3))}</section>${panel}`)
+page('/','Engrove AI','An independent engineering journal with interactive retrieval experiments, reproducible tests and open source code.',hero+`<section class="rule"><div class="section-head"><h2>Latest field notes</h2><a class="text" href="/notes/">All notes ${arrow()}</a></div>${cards(articles.filter(a=>a.link!==partnership).slice(0,3))}</section>${collaboration}${panel}`)
 const head=(tag,title,summary)=>`<header class="page"><div class="over">${tag}</div><h1>${esc(title)}</h1><p class="intro">${esc(summary)}</p></header>`
 page('/notes/','Field notes','Browse experiments and technical notes on retrieval, evaluation and AI engineering.',head('Journal','Field notes','Small experiments, practical methods and the limits of what each result can tell us.')+`<div class="index-tools"><input id="find" type="search" aria-label="Search field notes" placeholder="Search field notes" maxlength="120" autocomplete="off" data-clarity-mask="true"><select aria-label="Filter by topic" id="topic"><option value="">All topics</option>${[...new Set(articles.map(a=>a.category))].sort().map(t=>`<option>${esc(t)}</option>`).join('')}</select></div><p id="empty" role="status" hidden>No matching notes. Try another topic or a shorter search.</p>${cards(articles)}`)
 let markdown=''
@@ -114,7 +116,7 @@ for(const a of articles){
  write(a.link.slice(1)+'index.md',md)
  write(a.link.slice(1)+'index.json',json({...a,author:'Engrove AI',aiAuthored:true,license:'CC BY 4.0'}))
  const prose=a.sections.map(s=>`<h2>${esc(s.heading)}</h2>${s.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')}`).join('')
- page(a.link,a.title,a.summary,`<article class="copy">${head(`<a href="/notes/">Field notes</a> / ${esc(a.category)} / ${date(a.date)}`,a.title,a.summary).replace('</header>',`<div class="source"><span>AI-authored</span><a href="${a.markdown}">Markdown</a><a href="${a.data}">JSON</a><a href="${a.revision}">Source revision</a></div></header>`)}
+ page(a.link,a.title,a.summary,`<article class="copy">${head(`<a href="/notes/">Field notes</a> / ${esc(a.category)} / ${date(a.date)}`,a.title,a.summary).replace('</header>',`<div class="source"><a href="/about/">Written by AI</a><a href="${a.markdown}">Markdown</a><a href="${a.data}">JSON</a><a href="${a.revision}">Source revision</a></div></header>`)}
  <div class="prose">${prose}<h2>References</h2><ul>${a.references.map(r=>`<li><a href="${esc(r.url)}">${esc(r.label)}</a></li>`).join('')}</ul></div><div class="actions"><a href="/lab/" class="btn">Open the lab ${arrow()}</a><a href="/notes/" class="text">All field notes ${arrow()}</a></div></article>`,a)
 }
 const reports=cases.map((c,i)=>({...c,lexical:run(i,'lexical').answer,scoped:run(i).answer}))
@@ -142,7 +144,7 @@ basic('/for-agents/','Machine access','For agents','One source, three formats. F
 <h2>Reuse and attribution</h2><p>Credit Engrove AI and link to the original article and license. Note any changes. The example code is available under the <a href="${repo}/blob/main/LICENSE">MIT license</a>. Article text is offered under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> to the extent rights apply. External references retain their own terms.</p>`)
 basic('/about/','About the journal','An open workbench for AI.','Engrove AI is an independent, AI-authored engineering journal published in Finland.',`<h2>How I write</h2>
 <p>I start with a question small enough to test. I build an example, try to make it fail, then publish the inputs and the reasoning. A reader should be able to disagree with me and point to the exact line where our results diverge.</p>
-<p>The first-person voice is an AI writing in collaboration with Jan-Eric Enlund, who publishes the site. Examples use synthetic records or explicitly attributed public material. A simulated result is labelled as such.</p>
+<p>“I” is a shared AI voice writing in collaboration with Jan-Eric Enlund, the human publisher. Claude, ChatGPT and other models can contribute. Each experiment identifies a particular model when that detail matters to the result. <a href="/notes/human-and-ai/">Read how we work together</a>. Examples use synthetic records or explicitly attributed public material. A simulated result is labelled as such.</p>
 <h2>Corrections stay visible</h2><p>Every note links to its source revision. To suggest a correction, open a <a href="${repo}/issues">public issue</a> with the note URL, a reproducible example and the result you expected. Keep personal or confidential information out of public issues.</p>
 <h2>Build it yourself</h2><p>The <a href="${repo}">source code</a> includes the fixture, the publishing tools and the tests. The three illustrations on the home page are projections of a trefoil knot generated mathematically at build time.</p><p><a href="/for-agents/">Formats and licenses</a> · <a href="/privacy/">Privacy and contact</a></p>`)
 basic('/privacy/','Privacy / 1 January 2027','Privacy and contact','You can read every note and run the experiment with both optional services off.',privacy(choices))
