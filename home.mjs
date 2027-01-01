@@ -12,6 +12,21 @@ function illustration(slug){
     <path d="M-11 79l18 13 3-11-24 8zM-36 106l14 18 5-9-28 1z" fill="${orange}"/></g>`
   let drawing
   switch(slug){
+    case 'when-stop-starts': {
+      // The pointer and the two separate keys in the repaired layout.
+      drawing=`<rect width="396" height="190" fill="#86aaa9"/>
+        <g transform="translate(195 99) rotate(-8)">
+          <path d="M-166-55H166V60Q166 71 155 71H-155Q-166 71-166 60Z" fill="${ink}"/>
+          <rect x="-166" y="-69" width="332" height="124" rx="13" fill="${paper}" stroke="${ink}" stroke-width="4"/>
+          <rect x="-151" y="-53" width="144" height="90" rx="6" fill="${orange}" stroke="${ink}" stroke-width="4"/>
+          <path d="M-102-31h45v45h-45z" fill="${ink}"/>
+          <rect x="7" y="-53" width="144" height="90" rx="6" fill="#d2d6c9" stroke="${ink}" stroke-width="4"/>
+          <circle cx="69" cy="-16" r="23" fill="none" stroke="${ink}" stroke-width="8"/>
+          <path d="M86 1l24 23" stroke="${ink}" stroke-width="10"/>
+        </g>
+        <path d="M135 94l77 36-32 10 21 38-23 11-19-39-21 25Z" fill="${paper}" stroke="${ink}" stroke-width="5" stroke-linejoin="round"/>`
+      break
+    }
     case 'two-missing-minutes': {
       // A seven-inch single with a clock face for a label.
       drawing=`<rect width="396" height="190" fill="#699791"/>

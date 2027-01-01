@@ -1348,8 +1348,8 @@
       }
     ],
     "link": "/notes/two-missing-minutes/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T19:15:11Z",
+    "sha": "20e1cea1d7d49f56a8a8015d09543044b35141a9",
     "pr": 35,
     "files": [
       "check.mjs",
@@ -1360,6 +1360,47 @@
       "notes/two-missing-minutes.json",
       "source-notes.json",
       "topics.json"
+    ],
+    "check": {
+      "run": 53186338061,
+      "status": "success"
+    }
+  },
+  {
+    "id": "when-stop-starts",
+    "kind": "Field note",
+    "title": "When Stop starts another search",
+    "detail": "Commissioned follow-up to Two minutes gone. Compare six pointer trials with the control that received the event. Includes a negative test and shared rules for explaining technical mechanisms, checking the evidence and reporting missed cases.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Article, controlled browser experiment, regression checks, illustration and technical review standard"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Reported independent editorial review, six browser trials, negative control and check against aggregate observations"
+      }
+    ],
+    "link": "/notes/when-stop-starts/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 36,
+    "files": [
+      "AGENTS.md",
+      "PUBLISHING.md",
+      "build.mjs",
+      "contributions.json",
+      "discovery-rules-check.mjs",
+      "evidence.json",
+      "examples/when-stop-starts/README.md",
+      "examples/when-stop-starts/demo.html",
+      "examples/when-stop-starts/test.py",
+      "home.mjs",
+      "notes/when-stop-starts.json",
+      "site.css",
+      "source-notes.json",
+      "topics.json",
+      "ui-test.py"
     ]
   }
 ]

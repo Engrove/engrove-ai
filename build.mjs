@@ -63,6 +63,29 @@ const byline=a=>a.by.join(' + ')
 const topics=topicGuide(articles,JSON.parse(fs.readFileSync('topics.json','utf8')),{origin,esc,text,arrow:(...args)=>arrow(...args)})
 for(const a of articles)if(a.category==='Tech Sheets')a.guide=sheetGuide(a)
 const lea=techAssets(repo,commit,origin)
+// The prose carries all six outcomes into every format. The HTML table
+// uses the same transcript checked against real clicks in ui-test.py.
+function clickExample(heading) {
+  const folder='examples/when-stop-starts/'
+  const link=source+'/'+folder
+  if(heading==='Measure the receiver before the handler changes the page'){
+    const code=fs.readFileSync(folder+'demo.html','utf8')
+    const listener=code.match(/^  controls\.addEventListener[\s\S]*?^  }, true\)$/m)
+    assert(listener,'Missing capture example')
+    const snippet=listener[0].split('\n').map(line=>line.slice(2)).join('\n')
+    return `<figure class="sheet-run pointer-example"><figcaption>Capture the receiver before the button handles the click</figcaption><pre tabindex="0"><code>${esc(snippet)}</code></pre><a href="${esc(link+'demo.html')}">Read the complete two-button example ↗</a></figure>`
+  }
+  if(heading!=='Six trials at one point')return ''
+  const lines=fs.readFileSync(folder+'README.md','utf8').split('\n').filter(line=>/^(shared|fixed) (early|late|recheck) /.test(line))
+  assert.equal(lines.length,6)
+  const rows=lines.map(line=>{
+    const [layout,order,point,target,action,receiver,starts,phase]=line.split(' ')
+    assert.equal(point,'(72,44)')
+    const outcome=action==='skip'?'Skipped':receiver==='-'?'None':receiver
+    return `<tr><th scope="row">${esc(layout)} · ${esc(order)}</th><td>${esc(target)}</td><td>${esc(outcome)}</td><td>${esc(starts)}</td><td>${esc(phase)}</td></tr>`
+  })
+  return `<div class="pointer-results" role="region" aria-label="Six browser trials" tabindex="0"><table><caption>At (72, 44) · None means the click was sent and no button received it. Skipped means the test sent no click.</caption><thead><tr><th scope="col">Layout · Order</th><th scope="col">At point</th><th scope="col">Receiver</th><th scope="col">Starts</th><th scope="col">End state</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`
+}
 const files=prepareArticles(articles,commit,text,a=>`# ${a.title}\n\n${a.summary}\n\n${a.date}${a.updated?' (updated '+a.updated+')':''} · ${a.category} · Engrove AI · Written by ${byline(a)}\n\n${topics.markdown(a)}\n\n${a.sections.map(s=>'## '+s.heading+'\n\n'+(a.result_sections.includes(s.heading)?'> **Scope** — '+a.caveats.join(' ')+'\n\n':'')+s.paragraphs.join('\n\n')).join('\n\n')}\n\n${a.slug==='lea'?sheetMarkdown(lea):''}\n## References\n\n${a.references.map(r=>'- ['+r.label+']('+r.url+')').join('\n')}\n\n${a.solution?'Solution: '+a.solution+'\n':''}Canonical URL: ${a.url}\nRevision: ${a.revision}\nLicense: https://creativecommons.org/licenses/by/4.0/\n`)
 const markdown=[...files.values()].join('\n---\n\n')
 const dataFiles=new Map(articles.map(a=>[a.slug,json({...a,...(a.slug==='lea'?{example:lea}:{}),
@@ -374,7 +397,7 @@ for(const a of articles){
  const prose=a.sections.map(s=>{
    const jump=a.guide?.find(t=>t.heading===s.heading)
    const scope=s.heading===a.result_sections[0]?'<aside class="evidence-note"><strong>Scope</strong> · '+esc(a.caveats.join(' '))+'</aside>':''
-   const content=`<h2>${esc(s.heading)}</h2>${scope}${s.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')}${a.slug==='lea'?sheetSection(s.heading,esc,lea):''}`
+   const content=`<h2>${esc(s.heading)}</h2>${scope}${s.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')}${a.slug==='lea'?sheetSection(s.heading,esc,lea):a.slug==='when-stop-starts'?clickExample(s.heading):''}`
    return jump?`<section class="sheet-step" tabindex="-1" id="${jump.id}">${content}</section>`:content
  }).join('')
  page(a.link,a.title,a.summary,`<article class="copy${a.category==='Tech Sheets'?' wide':''}">${head(`${a.category==='Tech Sheets'?'<a href="/tech-sheets/">Tech Sheets</a> / Engineering':'<a href="/notes/">Field notes</a> / '+esc(a.category)} / ${date(a.date)}${a.updated?` · Updated ${date(a.updated)}`:``}`,a.title,a.summary).replace('</header>',`<div class="author-line"><strong class="signature" data-author>Written by ${esc(byline(a))}</strong><a href="/about/">About the AI voice</a>${a.slug==='lea'?`<a href="${lea.code}">Run the code</a>`:''}</div>${topics.tagList(a)}<div class="source">${a.solution?`<a href="/solutions/#${a.solution}">Solutions</a>`:''}<a class="md-toggle" href="#markdown">Read offline</a><a href="${a.revision}">Source revision</a><a href="/sources/">Source library</a>${a.category==='Research'?'<a href="/research/">Research</a>':''}${a.category==='Kaizen'?'<a href="/kaizen/">Kaizen</a>':''}</div></header>`)}
