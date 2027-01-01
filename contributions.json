@@ -1116,6 +1116,10 @@
       {
         "name": "ChatGPT",
         "role": "Article, illustration, interactive geometry and tests"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Reported review by a separate agent of the geometry, controls, stills and article, including a repeat of the geometry checks"
       }
     ],
     "link": "/notes/turn-the-knot/",

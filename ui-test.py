@@ -307,6 +307,9 @@ def check_front_page(page):
         page.set_viewport_size({"width":width,"height":height})
         headline = stories.first.locator("h3").bounding_box()
         print("Latest headline", width, round(headline["y"]), round(headline["y"]+headline["height"]))
+        if headline["y"]+headline["height"] > height:
+            for selector in ("header",".hero",".mast-title",".hero figure",".figbox",".fig",".mast-intro",".latest .section-head",".story-meta"):
+                print(selector,page.locator(selector).first.bounding_box())
         assert headline["y"] < height and headline["y"]+headline["height"] <= height, (width,headline)
         row=page.locator(".machine-access")
         assert row.is_visible() and row.bounding_box()["y"] < headline["y"]
@@ -898,8 +901,8 @@ with sync_playwright() as pw:
     check_layout(tab)
     check_navigation(tab, browser)
     check_kaizen(tab)
-    check_front_page(tab)
     check_trefoil(tab)
+    check_front_page(tab)
     check_discovery(tab)
     check_topics(tab)
     check_credits(tab)

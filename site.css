@@ -430,8 +430,10 @@ footer{padding:31px 0;margin-top:78px;border-top:1px solid var(--ink)}.panel+foo
   .agent-files>div,.agent-pages>a{grid-template-columns:minmax(0,1fr)}
 }
 
-/* Keep the still image in the flow, with the live drawing directly over it. */
-.figbox canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* Both drawings occupy the same fixed-ratio frame during a viewport change. */
+.figbox{aspect-ratio:27/20}
+.figbox button,.figbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.figbox canvas{pointer-events:none}
 .figbox img.moving{opacity:0}
 .fig a{text-decoration:underline}
 .fig-controls button[data-play]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
