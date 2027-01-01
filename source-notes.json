@@ -169,5 +169,16 @@
     "why": "Documents off-main-thread custom audio processing, the modern replacement for deprecated ScriptProcessorNode patterns.",
     "checked": "2027-01-01",
     "pages": ["/notes/format-parity-audit/"]
+  },
+  {
+    "url": "https://libraryarchives.metro.net/DPGTL/usdot/1979-control-of-service-reliability-in-transit-networks-final-report-march.pdf#page=31",
+    "title": "Control of Service Reliability in Transit Networks",
+    "publisher": "U.S. Department of Transportation",
+    "kind": "reference",
+    "why": "Equation 2-4 gives the random-arrival mean wait. The discussion of timed arrivals limits how far the synthetic comparison can be applied.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/same-mean-different-wait/"
+    ]
   }
 ]
