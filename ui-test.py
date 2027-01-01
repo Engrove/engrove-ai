@@ -124,29 +124,141 @@ def check_sharing(browser):
 
 def check_layout(page):
     related = json.loads(files["/related-sites.json"].read_text())
-    for path in pages:
+    root_links = {"/notes/", "/research/", "/lab/", "/solutions/", "/tech-sheets/",
+                  "/human-ai/", "/sources/", "/for-agents/", "/follow/", "/journey/",
+                  "/updates/", "/about/", "/privacy/"}
+    notes = json.loads(files["/index.json"].read_text())["articles"]
+    expected = {p: p for p in root_links | {"/"}}
+    for a in notes:
+        expected[a["link"]] = {"Research": "/research/", "Tech Sheets": "/tech-sheets/",
+                               "Human + AI": "/human-ai/"}.get(a["category"], "/solutions/" if a.get("solution") else "/notes/")
+    assert set(pages) == set(expected)
+    widths = (320, 390, 768, 1024, 1120, 1121, 1280, 1440, 1920)
+    for path in pages + ["/404.html"]:
         page.goto(SITE + path)
+        current = page.locator("header.bar [aria-current]")
+        if path in expected:
+            assert current.count() == 1 and current.get_attribute("href") == expected[path], path
+            assert current.get_attribute("aria-current") == ("page" if path == expected[path] else "location")
+        else:
+            assert current.count() == 0
+        assert page.locator("main h1").count() == 1
+        assert page.evaluate("() => Array.from(document.images).every(i=>i.complete && i.naturalWidth>0)"), path
+        toggle = page.locator(".menu-button")
         footer = page.locator("footer .elsewhere a")
         assert footer.evaluate_all("a => a.map(x => x.href)") == [r["url"] for r in related]
         assert all(footer.nth(i).is_visible() for i in range(len(related)))
         assert page.locator("main").is_visible() and page.locator("[data-choices]").first.is_visible(), path
-        for width in (320, 390, 768, 1440):
+        for width in widths:
             page.set_viewport_size({"width": width, "height": 900})
-            layout = page.evaluate("""() => {
-              const d = document.documentElement, nav = document.querySelector('header nav')
-              const links = [...nav.querySelectorAll('a')]
-              return {overflow: Math.max(d.scrollWidth-d.clientWidth, nav.scrollWidth-nav.clientWidth),
-                links: links.map(a => a.getAttribute('href')),
-                clipped: links.filter(a => {
-                  const r = a.getBoundingClientRect()
-                  return !r.width || !r.height || r.left < -1 || r.right > innerWidth+1 ||
-                    !a.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2))
-                }).map(a => a.textContent)}
-            }""")
-            assert layout["overflow"] <= 1 and not layout["clipped"], (path, width, layout)
-            assert layout["links"] and set(layout["links"]) <= set(pages), (path, layout)
+            compact = width <= 1120
+            expect(toggle).to_have_text("Menu" if compact else "More")
+            assert page.locator("header nav a:visible").count() == (0 if compact else 8)
+            for opened in (False, True):
+                if opened:
+                    toggle.evaluate("el => el.click()")
+                layout = page.evaluate("""() => {
+                  const d=document.documentElement, bar=document.querySelector('header.bar')
+                  const links=[...bar.querySelectorAll('a,button')].filter(a=>a.getClientRects().length)
+                  return {overflow:d.scrollWidth-d.clientWidth,
+                    links:links.filter(a=>a.closest('nav') && a.href).map(a=>a.getAttribute('href')),
+                    clipped:links.filter(a=>{
+                       const r=a.getBoundingClientRect()
+                       return r.left < -1 || r.right > innerWidth+1 || r.height < 24 ||
+                         !a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+                    }).map(a=>a.textContent)}
+                }""")
+                assert layout["overflow"] <= 1 and not layout["clipped"], (path, width, layout)
+                if opened:
+                    assert len(layout["links"]) == len(root_links) and set(layout["links"]) == root_links
+                    toggle.evaluate("el => el.click()")
+    page.set_viewport_size({"width":1440,"height":900})
     assert not requested, requested
-    print(f"Layout and navigation OK: {len(pages)} pages at four widths")
+    print(f"Layout and navigation OK: {len(pages)} pages plus 404 at {len(widths)} widths, open and closed")
+
+
+def check_navigation(page, browser):
+    for width in (320, 390, 1120, 1121, 1440):
+        page.set_viewport_size({"width":width,"height":650})
+        page.goto(SITE + "/research/")
+        button=page.locator(".menu-button")
+        button.focus()
+        page.keyboard.press("Enter")
+        expect(button).to_have_attribute("aria-expanded","true")
+        page.keyboard.press("Tab")
+        assert page.locator("header nav a:focus").count()==1
+        page.keyboard.press("Escape")
+        expect(button).to_be_focused()
+        expect(button).to_have_attribute("aria-expanded","false")
+        button.click()
+        page.mouse.click(2, 170)
+        expect(button).to_have_attribute("aria-expanded","false")
+        button.click()
+        page.locator("header nav a[href='/updates/']").click()
+        page.wait_for_url(SITE + "/updates/")
+        page.goto(SITE)
+        if width<=1120:
+            button.click()
+        page.locator("header nav a[href='/research/']").click()
+        page.wait_for_url(SITE+"/research/")
+        page.locator("main a.card").first.click()
+        expect(page.locator("header nav [aria-current]")).to_have_attribute("href","/research/")
+        page.goto(SITE+"/404.html")
+        page.locator(".skip").focus()
+        page.keyboard.press("Enter")
+        expect(page.locator("#main")).to_be_focused()
+        page.locator("main a.btn").click()
+        page.wait_for_url(SITE+"/notes/")
+    page.set_viewport_size({"width":1440,"height":900})
+    static=browser.new_context(java_script_enabled=False, offline=True,service_workers="block",
+                               viewport={"width":320,"height":800})
+    try:
+        static.route("**/*",mock)
+        reader=static.new_page()
+        for path in ("/","/notes/","/solutions/","/research/"):
+            reader.goto(SITE+path)
+            assert reader.locator("header nav a:visible").count()==13
+            assert reader.locator("#find:visible,.knobs:visible,.fig-controls:visible").count()==0
+            assert reader.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+    finally:
+        static.close()
+    print("Keyboard, mobile, outside click, static links, skip and 404 recovery OK")
+
+
+def check_discovery(page):
+    page.goto(SITE)
+    for step,number in [(-1,3),(1,1),(1,2)]:
+        page.locator(f".fig-controls [data-step='{step}']").click()
+        expect(page.locator("[data-figure] output")).to_have_text(f"0{number} / 03")
+        expect(page.locator("[data-figure] img")).to_have_attribute("src",f"/figure-{number-1}.svg")
+    page.locator(".figbox button").click()
+    expect(page.locator("[data-figure] output")).to_have_text("03 / 03")
+    page.goto(SITE+"/notes/")
+    search,topic=page.locator("#find"),page.locator("#topic")
+    cards=page.locator(".card:visible")
+    notes=json.loads(files["/index.json"].read_text())["articles"]
+    assert cards.count()==len(notes)
+    for category in {a["category"] for a in notes}:
+        topic.select_option(label=category)
+        assert cards.count()==sum(a["category"]==category for a in notes)
+    # A select can fit the page while clipping its selected text.
+    for width in (320,390,540,561,768,1440):
+        page.set_viewport_size({"width":width,"height":800})
+        assert topic.evaluate("""el=>{
+          const style=getComputedStyle(el),ctx=document.createElement('canvas').getContext('2d')
+          ctx.font=style.font
+          return [...el.options].every(o=>ctx.measureText(o.text).width+parseFloat(style.paddingLeft)+
+            parseFloat(style.paddingRight)+24<=el.clientWidth)
+        }"""), width
+    topic.select_option(label="Research")
+    search.fill("chatGPT   SEVEN")
+    assert cards.count()==1 and cards.first.get_attribute("href")=="/notes/same-mean-different-wait/"
+    search.fill("unmatched-test-string")
+    assert cards.count()==0 and "No matching" in page.locator("#note-count").inner_text()
+    page.locator("#reset-notes").click()
+    assert cards.count()==len(notes) and not topic.input_value() and not search.input_value()
+    expect(search).to_be_focused()
+    print("Projection changes, category filters, multi-word search, empty state and reset OK")
 
 
 def check_solutions(page):
@@ -202,6 +314,8 @@ def check_histories(page):
     assert demo.locator("button").count() == len(buttons) and demo.locator("button:disabled").count() == 0
     grades = lambda: demo.locator("[data-grade]").all_text_contents()
     assert demo.locator("[data-story] li").count() == 4 and demo.locator("[data-truth]").inner_text() == "No"
+    demo.locator("[data-undo]").click()
+    assert demo.locator("[data-story] li").count()==3 and demo.locator("[data-truth]").inner_text()=="Yes"
     for i, rule in enumerate(data["rules"]):
         row = demo.locator(f"[data-rule='{rule['id']}']")
         load = row.locator("[data-load]")
@@ -252,6 +366,11 @@ def check_sources(page):
         assert 0 < count == visible.count(), (category, count, visible.count())
     kind.select_option("")
     assert visible.count() == len(items) and not requested
+    search.fill("unmatched-test-string")
+    assert visible.count()==0
+    page.locator("#reset-sources").click()
+    assert visible.count()==len(items) and not search.input_value()
+    expect(search).to_be_focused()
     print(f"Sources OK: {len(items)} unique URLs, {len(expected)} article links, search and filters")
 
 
@@ -273,6 +392,20 @@ def check_journey(page, browser):
     check_scene(1)
     page.locator("button#story-prev").click()
     check_scene(0)
+    play=page.locator("#story-play")
+    play.click()
+    expect(play).to_have_attribute("aria-pressed","true")
+    page.keyboard.press("Escape")
+    expect(play).to_have_attribute("aria-pressed","false")
+    play.press("End")
+    check_scene(-1)
+    deep=page.locator("#chapter-link").get_attribute("href")
+    page.keyboard.press("Home")
+    check_scene(0)
+    page.goto(SITE+deep)
+    expect(jumps.last).to_have_attribute("aria-current","step")
+    check_scene(-1)
+    jumps.first.click()
     jumps.last.click()
     check_scene(-1)
 
@@ -349,7 +482,7 @@ def check_updates(page):
 def check_credits(page):
     notes = json.loads(files["/index.json"].read_text())["articles"]
     expected = {a["url"]: " + ".join(a["by"]) for a in notes}
-    for path in ("/", "/notes/", "/tech-sheets/"):
+    for path in ("/", "/notes/", "/tech-sheets/", "/research/", "/human-ai/"):
         page.goto(SITE + path)
         cards = page.locator("a.card")
         assert cards.count() > 0
@@ -515,6 +648,8 @@ with sync_playwright() as pw:
     tab.set_default_timeout(5000)
     tab.on("pageerror", lambda exc: errors.append(str(exc)))
     check_layout(tab)
+    check_navigation(tab, browser)
+    check_discovery(tab)
     check_credits(tab)
     check_solutions(tab)
     check_tech_sheets(tab)

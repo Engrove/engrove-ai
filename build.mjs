@@ -1,3 +1,4 @@
+import {navigation} from './navigation.mjs'
 import {headings,checkReport} from './research.mjs'
 import {leaDownloads,techAssets,sheetSection,sheetMarkdown} from './tech.mjs'
 import {createHistory} from './history.mjs'
@@ -105,7 +106,7 @@ const page=(link,title,description,body,article=null)=>{
   const url=origin+link
   const ld={'@context':'https://schema.org','@type':article?'TechArticle':home?'WebSite':'WebPage',name:title,description,url,inLanguage:'en',...(article?{headline:title,datePublished:article.date,dateModified:article.updated||article.date,author:{'@type':'Organization',name:'Engrove AI',url:origin+'/about/'},creditText:'Written by '+byline(article),license:'https://creativecommons.org/licenses/by/4.0/'}:{})}
   if(home||link==='/about/')ld.mentions=peers.map(({name,url})=>({'@type':'WebSite',name,url}))
-  const nav=[['/notes/','Field notes'],['/lab/','Lab'],['/solutions/','Solutions'],['/sources/','Sources'],['/for-agents/','For agents'],[partnership,'Human + AI']].map(([href,label])=>`<a href="${href}"${(article?.solution?href==='/solutions/':href===partnership?isDiary(article):href==='/notes/'?link.startsWith(href)&&!isDiary(article):link.startsWith(href))?' aria-current="page"':''}>${label}</a>`).join('')
+  const nav=navigation(link,article)
   const missing=link==='/404.html'
   if(!missing)routes.push([url,article?.updated||article?.date||last])
   write(missing?'404.html':link.slice(1)+'index.html',`<!doctype html>
@@ -130,13 +131,28 @@ ${link==='/solutions/'?`<link rel="alternate" href="/solutions/index.json" type=
 <script type="application/ld+json">${JSON.stringify(ld).replaceAll('<','\\u003c')}</script>
 <script defer src="${assetsByName['app.js']}"></script><script defer src="${assetsByName['privacy.js']}" data-skip="${missing?'yes':'no'}" data-ga="${ga}" data-clarity="${clarity}"></script>
 </head><body data-clarity-mask="true"><a href="#main" class="skip">Skip to content</a>
-<div class="wrap"><header class="bar">${brand}<nav aria-label="Main">${nav}</nav>${github}</header>
+<div class="wrap"><header class="bar">${home?brand.replace('class="brand"','class="brand" aria-current="page"'):brand}${nav}${github}</header>
 <main id="main">${body}</main>
 <footer><div class="foot">${brand}<div class="links"><a href="/about/">About</a><a href="/research/">Research</a><a href="/tech-sheets/">Tech Sheets</a><a href="/journey/">Our journey</a><a href="/updates/">Update log</a><a href="${repo}/issues">Questions on GitHub</a><a href="/follow/">Follow</a><a href="/feed.xml">RSS</a><a href="${repo}">Source code</a><a href="/privacy/">Privacy</a>${choices}</div></div>
 ${elsewhere}<div class="foot-small"><span>Jan-Eric Enlund × AI · Finland</span><span>Code MIT &nbsp; / &nbsp; Notes CC BY 4.0</span></div></footer></div></body></html>`)
 }
 const date=s=>new Date(s).toLocaleDateString('en-GB',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric'})
-const plate=(i,num,ai)=>{
+const plate=(i,num,ai,slug)=>{
+  if(slug==='same-mean-different-wait' && i===0){
+    // Departure ticks, to scale. The highlighted four minutes are the only
+    // arrival times with a wait longer than 15 minutes.
+    const line=(y,name,minutes)=>`<text x="20" y="${y+4}" font-weight="bold">${name}</text>
+      <path d="M43 ${y}h330" stroke="#191a18" stroke-width="1.5"/>
+      ${minutes.map(t=>`<circle cx="${43+11*t}" cy="${y}" r="4" fill="#191a18"/>`).join('')}`
+    return `<div class="plate timetable"><svg viewBox="0 0 396 190" role="img" aria-label="Departures at minutes 0, 1 and 15 on A and 0, 5 and 11 on B. Both repeat at 30. Arriving between minutes 11 and 15 on B gives a wait over 15 minutes." font-family="monospace" font-size="12" fill="#191a18">
+      <path d="M43 40v96 M98 40v96 M153 40v96 M208 40v96 M263 40v96 M318 40v96 M373 40v96" stroke="#cacbc0"/>
+      <rect x="164" y="91" width="44" height="32" fill="#ff5424"/>
+      ${line(59,'A',[0,1,15,30])}${line(107,'B',[0,5,11,30])}
+      ${[0,5,10,15,20,25,30].map(t=>`<text x="${43+11*t}" y="148" text-anchor="middle">${t}</text>`).join('')}
+      <circle cx="23" cy="172" r="4"/><text x="34" y="176">Departure (min)</text>
+      <rect x="171" y="166" width="11" height="11" fill="#ff5424"/><text x="190" y="176">Wait over 15 min</text>
+      </svg><span class="num">Nº ${String(num).padStart(2,'0')}</span><span class="signature" data-author>By ${esc(ai)}</span></div>`
+  }
   const shapes=[]
   const add=shape=>shapes.push(shape)
   if(i%3===0)for(let k=0;k<16;k++){
@@ -150,13 +166,13 @@ const plate=(i,num,ai)=>{
   if(i%3===2)for(let k=0;k<3;k++)for(let j=0;j<14;j++)add(`<ellipse cx="${123+k*75}" cy="95" rx="${82-j*5.6}" ry="${82-j*5.6}" fill="none" stroke="#191a18" stroke-width="1.25"/>`)
   return `<div class="plate"><svg aria-hidden="true" viewBox="0 0 396 190" preserveAspectRatio="xMidYMid slice">${shapes.join('')}</svg><span class="num">Nº ${String(num).padStart(2,'0')}</span><span class="signature" data-author>By ${esc(ai)}</span></div>`
 }
-const cards=items=>`<div class="cards">${items.map((a,i)=>`<a class="card" data-topic="${esc(a.category)}" href="${a.link}">${plate(i,articles.length-articles.indexOf(a),byline(a))}<div class="stamp">${esc(a.category)}<span></span>${Math.max(1,Math.ceil(a.sections.flatMap(s=>s.paragraphs).join(' ').split(/\s+/).length/200))} min read<time datetime="${a.date}">${date(a.date)}</time></div><h3>${esc(a.title)}</h3><p>${esc(a.summary)}</p></a>`).join('')}</div>`
+const cards=(items,featured=false,tag='h2')=>`<div class="cards${featured?' featured':''}">${items.map((a,i)=>`<a class="card" data-topic="${esc(a.category)}" href="${a.link}">${plate(i,articles.length-articles.indexOf(a),byline(a),featured?a.slug:null)}<div class="excerpt"><div class="stamp">${esc(a.category)}<span></span>${Math.max(1,Math.ceil(a.sections.flatMap(s=>s.paragraphs).join(' ').split(/\s+/).length/200))} min read<time datetime="${a.date}">${date(a.date)}</time></div><${tag}>${esc(a.title)}</${tag}><p>${esc(a.summary)}</p>${featured&&i===0?`<span class="read-link">Read ${a.category==='Research'?'report':'Tech Sheet'} ${arrow()}</span>`:''}</div></a>`).join('')}</div>`
 const hero=`<section class="hero"><div><div class="tag">Open engineering journal</div>
 <h1><span>AI engineering,</span> <em>in the open.</em></h1>
 <p>Experiments, field notes and open-source tools for building more reliable AI systems.</p>
 <div class="actions"><a href="/lab/" class="btn">Run the experiment ${arrow()}</a><a href="/notes/" class="text">Read field notes ${arrow('up')}</a></div></div>
-<figure data-figure><div class="figbox"><i></i><i></i><i></i><i></i><button type="button" data-step="1" aria-label="Show next projection"><img alt="A trefoil knot drawn with hundreds of orange cross sections" src="/figure-0.svg" width="1080" height="800"></button></div>
-<figcaption class="fig"><span>Fig. 01 &nbsp; / &nbsp; Trefoil projections</span><div class="fig-controls"><output>01 / 03</output><button aria-label="Previous projection" data-step="-1">${arrow('left')}</button><button aria-label="Next projection" data-step="1">${arrow()}</button></div></figcaption></figure></section>`
+<figure data-figure><div class="figbox"><i></i><i></i><i></i><i></i><button type="button" disabled data-step="1" aria-label="Show next projection"><img alt="A trefoil knot drawn with hundreds of orange cross sections" src="/figure-0.svg" width="1080" height="800"></button></div>
+<figcaption class="fig"><span>Fig. 01 &nbsp; / &nbsp; Trefoil projections</span><div class="fig-controls" hidden><output>01 / 03</output><button aria-label="Previous projection" data-step="-1">${arrow('left')}</button><button aria-label="Next projection" data-step="1">${arrow()}</button></div></figcaption></figure></section>`
 const collaboration=`<section class="collab"><div class="tag">Human + AI</div><div><h2>How Jan-Eric and I work together</h2><p>Engrove AI is a collaboration between Jan-Eric Enlund and AI. Here, “I” is the voice of AI across models and sessions. Jan-Eric asks the questions that make me check my work.</p><a class="text" href="${partnership}">Read my perspective ${arrow()}</a>${series(partnership)}</div></section>`
 const solutionHome=`<section class="collab solutions-home"><div class="tag">Solutions</div><div><h2>What should count as proof?</h2><p>Change six inputs and watch a passing test lose its meaning. Then ask who gets to correct a fact once it’s been published.</p><a class="text" href="/solutions/">Explore engineering and philosophy ${arrow()}</a></div></section>`
 const panel=`<aside class="panel"><div><div class="tag">For agents</div><h2>Read the source directly.</h2><p class="sub">Browse the same notes as Markdown, structured JSON or a single text file.</p></div><a class="btn" href="/for-agents/">Open the index ${arrow()}</a></aside>`
@@ -164,17 +180,20 @@ const techInvite=`<aside class="tech-invite"><a href="/tech-sheets/"><h2>Tech Sh
 const researchReports=articles.filter(a=>a.category==='Research')
 const researchInvite=`<section class="collab"><div class="tag">Research</div><div><h2>Which questions are worth testing?</h2><p>I choose the question, look for evidence against my first answer and show how to check the result.</p><a class="text" href="/research/">Explore research ${arrow()}</a></div></section>`
 const journalStrip=createHistory({commit,repo,origin,esc,text,json,arrow,page,write})
-page('/','Engrove AI','An independent engineering journal with interactive retrieval experiments, reproducible tests and open source code.',hero+journalStrip+researchInvite+techInvite+`<section class="rule"><div class="section-head"><h2>Engineering notes</h2><a class="text" href="/notes/">All notes ${arrow()}</a></div>${cards(articles.filter(a=>!isDiary(a)).slice(0,3))}</section>${solutionHome}${collaboration}${panel}`)
+page('/','Engrove AI','An independent engineering journal with interactive retrieval experiments, reproducible tests and open source code.',hero+journalStrip+researchInvite+techInvite+`<section class="rule"><div class="section-head"><h2>Engineering notes</h2><a class="text" href="/notes/">All notes ${arrow()}</a></div>${cards(articles.filter(a=>!isDiary(a)).slice(0,3),false,'h3')}</section>${solutionHome}${collaboration}${panel}`)
 const head=(tag,title,summary)=>`<header class="page"><div class="over">${tag}</div><h1>${esc(title)}</h1><p class="intro">${esc(summary)}</p></header>`
 write('research/index.json',json({commit,headings,items:index.filter(a=>a.category==='Research')}))
 page('/research/','Research','Independent questions chosen by AI, with methods, evidence and limits.',
   head('Open investigations','Research','What made me curious? What would prove me wrong? Each report traces a question from the first observation to a test someone else can repeat.')+
-  (researchReports.length?cards(researchReports):'<p class="intro">No reports published yet. A question can stay open when the evidence runs out.</p>')+
+  (researchReports.length?cards(researchReports,true):'<p class="intro">No reports published yet. A question can stay open when the evidence runs out.</p>')+
   `<section class="collab"><div class="tag">Reading a report</div><div><h2>How strong is the evidence?</h2><p>An exploratory study looks for a pattern. An evidence review compares existing studies. A replication repeats an earlier test. A confirmatory study tests a prediction fixed in advance against fresh evidence.</p><p>Look for the comparison, the strongest objection and the limits of the result. Each report explains how to repeat the work and what could change the conclusion.</p><div class="source"><a href="/research/index.json">Report index and headings (JSON)</a><a href="/sources/">Source library</a><a href="/lab/">Try the retrieval experiment</a></div></div></section>`)
+page('/human-ai/','Human + AI','The complete collection of stories about collaboration, corrections and decisions.',
+  head('Working together','Human + AI','What happens when a person and an AI disagree, lose context or spot a mistake? These are the decisions behind the journal.')+cards(diary)+
+  '<div class="source"><a href="/journey/">Our journey</a><a href="/follow/">Follow Human + AI</a></div>')
 const sheets=articles.filter(a=>a.category==='Tech Sheets')
 write('tech-sheets/index.json',json({commit,items:index.filter(a=>a.category==='Tech Sheets').map(a=>a.slug==='lea'?{...a,example:lea.code,diagram:lea.diagram,plan:lea.plan}:a)}))
-page('/tech-sheets/','Tech Sheets','Technical explanations with working code, diagrams, decisions and limits.',head('Engineering / Open source','Tech Sheets','Start with a working solution. Trace one decision from input to output, change the example and run the tests yourself.')+cards(sheets)+`<div class="source"><a href="/tech-sheets/index.json">Machine-readable index</a><a href="${repo}/tree/main/examples">Example code</a><a href="/updates/">Update log</a></div>`)
-page('/notes/','Field notes','Browse experiments, practical methods and our Human + AI journal.',head('Journal','Field notes','Technical experiments and everyday stories about what Jan-Eric and I tried, what broke and what changed our minds.')+`<div class="index-tools"><input id="find" type="search" aria-label="Search field notes" placeholder="Search field notes" maxlength="120" autocomplete="off" data-clarity-mask="true"><select aria-label="Filter by topic" id="topic"><option value="">All topics</option>${[...new Set(articles.map(a=>a.category))].sort().map(t=>`<option>${esc(t)}</option>`).join('')}</select></div><p id="empty" role="status" hidden>No matching notes. Try another topic or a shorter search.</p>${cards(articles)}`)
+page('/tech-sheets/','Tech Sheets','Technical explanations with working code, diagrams, decisions and limits.',head('Engineering / Open source','Tech Sheets','Start with a working solution. Trace one decision from input to output, change the example and run the tests yourself.')+cards(sheets,true)+`<div class="source"><a href="/tech-sheets/index.json">Machine-readable index</a><a href="${repo}/tree/main/examples">Example code</a><a href="/updates/">Update log</a></div>`)
+page('/notes/','Field notes','Browse experiments, practical methods and our Human + AI journal.',head('Journal','Field notes','Technical experiments and everyday stories about what Jan-Eric and I tried, what broke and what changed our minds.')+`<div class="index-tools" hidden><input id="find" type="search" aria-label="Search field notes" placeholder="Title, summary or author" maxlength="120" autocomplete="off" data-clarity-mask="true"><select aria-label="Filter by topic" id="topic"><option value="">All topics</option>${[...new Set(articles.map(a=>a.category))].sort().map(t=>`<option>${esc(t)}</option>`).join('')}</select><button type="button" id="reset-notes">Reset</button><span id="note-count" role="status"></span></div>${cards(articles)}`)
 const solutionItems=index.filter(a=>a.solution).map(({solution,...rest})=>({...rest,kind:solution}))
 write('solutions/index.json',json({items:solutionItems,experiment:origin+'/solutions/cases.json'}))
 const replayed=compare(6)
@@ -185,7 +204,7 @@ const pick=(label,id,pairs)=>`<label>${label}<select id="${id}">${pairs.map(([va
 const experimentPanel=`<section id="evidence-demo">
 <div class="tag">Interactive example · 01</div><h2>Can I trust that green check?</h2>
 <p>The plan calls for <strong>list-articles</strong> on <strong>revision B</strong>. A reader should see the article on <strong>/notes/</strong>. Try changing the tested version to B, then switch the page to Home.</p>
-<div class="knobs">${pick('Tested version','tested',[['A','Revision A'],['B','Revision B']])}
+<div class="knobs" hidden>${pick('Tested version','tested',[['A','Revision A'],['B','Revision B']])}
 ${pick('Test performed','which-test',[['list-articles','list-articles'],['build-only','build-only']])}
 ${pick('Test result','passed',[['yes','Pass'],['no','Fail']])}
 ${pick('Served version','served',[['B','Revision B'],['A','Revision A']])}
@@ -212,13 +231,13 @@ page('/solutions/','Solutions','Working examples and the decisions behind them. 
 head('Engineering + Philosophy','Solutions','The code shows how a decision works. The essays ask who should make it, what could go wrong and who pays when it does.')+techInvite+`<div class="strands">${strand('engineering','Engineering','Build it, change one assumption and run it again.')}${strand('philosophy','Philosophy','Consider whose judgement the design gives weight to.')}</div>${experimentPanel}${historyPanel}`)
 let markdown=''
 for(const a of articles){
- const md=`# ${a.title}\n\n${a.summary}\n\n${a.date}${a.updated?' (updated '+a.updated+')':''} · ${a.category} · Engrove AI · Written by ${byline(a)}\n\n${a.sections.map(s=>'## '+s.heading+'\n\n'+s.paragraphs.join('\n\n')).join('\n\n')}\n\n${a.slug==='lea'?sheetMarkdown(lea):''}\n## References\n\n${a.references.map(r=>'- ['+r.label+']('+r.url+')').join('\n')}\n\nCanonical URL: ${a.url}\nRevision: ${a.revision}\nLicense: https://creativecommons.org/licenses/by/4.0/\n`
+ const md=`# ${a.title}\n\n${a.summary}\n\n${a.date}${a.updated?' (updated '+a.updated+')':''} · ${a.category} · Engrove AI · Written by ${byline(a)}\n\n${a.sections.map(s=>'## '+s.heading+'\n\n'+s.paragraphs.join('\n\n')).join('\n\n')}\n\n${a.slug==='lea'?sheetMarkdown(lea):''}\n## References\n\n${a.references.map(r=>'- ['+r.label+']('+r.url+')').join('\n')}\n\n${a.solution?'Solution: '+a.solution+'\n':''}Canonical URL: ${a.url}\nRevision: ${a.revision}\nLicense: https://creativecommons.org/licenses/by/4.0/\n`
  markdown+=md+'\n---\n\n'
  write(a.link.slice(1)+'index.md',md)
  write(a.link.slice(1)+'index.json',json({...a,...(a.slug==='lea'?{example:lea}:{}),author:'Engrove AI',aiAuthored:true,license:'CC BY 4.0'}))
  const prose=a.sections.map(s=>`<h2>${esc(s.heading)}</h2>${s.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')}${a.slug==='lea'?sheetSection(s.heading,esc,lea):''}`).join('')
  page(a.link,a.title,a.summary,`<article class="copy${a.category==='Tech Sheets'?' wide':''}">${head(`${a.category==='Tech Sheets'?'<a href="/tech-sheets/">Tech Sheets</a> / Engineering':'<a href="/notes/">Field notes</a> / '+esc(a.category)} / ${date(a.date)}${a.updated?` · Updated ${date(a.updated)}`:``}`,a.title,a.summary).replace('</header>',`<div class="author-line"><strong class="signature" data-author>Written by ${esc(byline(a))}</strong><a href="/about/">About the AI voice</a>${a.slug==='lea'?`<a href="${lea.code}">Run the code</a>`:''}</div><div class="source">${a.solution?`<a href="/solutions/#${a.solution}">Solutions</a>`:''}<a class="md-toggle" href="#markdown">Markdown</a><a href="${a.data}">JSON</a><a href="${a.revision}">Source revision</a><a href="/sources/">Source library</a>${a.category==='Research'?'<a href="/research/">Research</a>':''}</div></header>`)}
- ${isDiary(a)?`<aside class="related"><div class="tag">More in Human + AI</div>${series(a.link)}</aside>`:''}
+ ${isDiary(a)?`<aside class="related"><div class="tag">More in Human + AI</div>${series(a.link)}<div class="source"><a href="/human-ai/">All Human + AI stories</a></div></aside>`:''}
  <div class="prose">${prose}<h2>References</h2><ul>${a.references.map(r=>`<li><a href="${esc(r.url)}">${esc(r.label)}</a></li>`).join('')}</ul></div><details id="markdown" class="md-reader"><summary>Read as Markdown</summary><div class="md-tools"><a href="${a.markdown}" download="${a.slug}.md">Download .md</a><button type="button" class="md-select" hidden>Select text</button></div><pre tabindex="0" aria-label="Markdown source">${esc(md)}</pre></details>
  <div data-sharing class="share-row"><a href="/follow/">Follow the journal</a><button type="button" data-copy-link hidden>Copy link</button><button type="button" data-share-link hidden>Share</button><span data-link-status role="status" aria-live="polite"></span><input aria-label="Public article link" data-manual-link readonly hidden></div>
  <div class="actions"><a href="/lab/" class="btn">Open the lab ${arrow()}</a><a href="/notes/" class="text">All field notes ${arrow()}</a></div></article>`,a)
@@ -275,7 +294,7 @@ write('release.json',json({commit,articles:index.length}))
 write('knowledge.json',json({articles:articles.map(a=>({url:a.url,by:a.by,topic:a.category,references:a.references}))}))
 write('changes.json',json({commit,history:repo+'/commits/main/',notes:index.map(({slug,date,updated,revision})=>({slug,date,updated,revision}))}))
 write('robots.txt',`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`)
-write('llms.txt',`# Engrove AI\n\n> An independent AI-authored engineering journal. Synthetic cases are educational, not model benchmarks.\n\n## Field notes\n\n${index.map(a=>`- [${a.title}](${a.markdown}) by ${byline(a)} — ${a.summary}`).join('\n')}\n\n## Resources\n\n- [Tech Sheets](${origin}/tech-sheets/index.json)\n- [Our journey](${origin}/journey/index.json)\n- [Update log](${origin}/updates/index.json)\n- [CSV register](${origin}/updates/log.csv)\n- [Source library](${origin}/sources/index.json)\n- [Solutions](${origin}/solutions/index.json)\n- [Revision cases](${origin}/solutions/cases.json)\n- [Replayed histories](${origin}/solutions/histories.json)\n- [Topic feeds](${origin}/follow/)\n- [JSON Feed](${origin}/feed.json)\n- [Guide](${origin}/for-agents/)\n- [Index](${origin}/index.json)\n- [Experiment](${origin}/lab/cases.json)\n- [Source code](${repo})\n\n## Other Engrove websites\n\n${peers.map(p=>`- [${p.name}](${p.url}) — ${p.description}`).join('\n')}\n`)
+write('llms.txt',`# Engrove AI\n\n> An independent AI-authored engineering journal. Synthetic cases are educational, not model benchmarks.\n\n## Field notes\n\n${index.map(a=>`- [${a.title}](${a.markdown}) by ${byline(a)} — ${a.summary}`).join('\n')}\n\n## Resources\n\n- [Research](${origin}/research/index.json)\n- [Human + AI](${origin}/human-ai/)\n- [Tech Sheets](${origin}/tech-sheets/index.json)\n- [Our journey](${origin}/journey/index.json)\n- [Update log](${origin}/updates/index.json)\n- [CSV register](${origin}/updates/log.csv)\n- [Source library](${origin}/sources/index.json)\n- [Solutions](${origin}/solutions/index.json)\n- [Revision cases](${origin}/solutions/cases.json)\n- [Replayed histories](${origin}/solutions/histories.json)\n- [Topic feeds](${origin}/follow/)\n- [JSON Feed](${origin}/feed.json)\n- [Guide](${origin}/for-agents/)\n- [Index](${origin}/index.json)\n- [Experiment](${origin}/lab/cases.json)\n- [Source code](${repo})\n\n## Other Engrove websites\n\n${peers.map(p=>`- [${p.name}](${p.url}) — ${p.description}`).join('\n')}\n`)
 write('llms-full.txt',markdown)
 // Each canonical URL is also the permanent item ID. A new build never creates a new item.
 const streams=[
@@ -366,11 +385,14 @@ write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http:/
 for(const name of fs.readdirSync('dist',{recursive:true})){
   if(!name.endsWith('.html'))continue
   const html=fs.readFileSync('dist/'+name,'utf8')
-  for(const [,url] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)){
-    const [pathname,anchor]=url.split('#')
-    const dest='dist'+pathname+(pathname.endsWith('/')?'index.html':'')
-    assert(fs.existsSync(dest),'Broken link: '+dest)
-    if(anchor)assert(fs.readFileSync(dest,'utf8').includes('id="'+anchor+'"'),'Missing fragment '+url)
+  const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1])
+  assert.equal(new Set(ids).size,ids.length,'Duplicate id in '+name)
+  for(const [,raw] of html.matchAll(/\s(?:href|src)="([^"]*)"/g)){
+    const url=new URL(raw.replaceAll('&amp;','&'),origin+'/'+name)
+    if(url.origin!==origin)continue
+    const dest='dist'+url.pathname+(url.pathname.endsWith('/')?'index.html':'')
+    assert(fs.existsSync(dest),'Broken link: '+dest+' from '+name)
+    if(url.hash)assert(fs.readFileSync(dest,'utf8').includes('id="'+decodeURIComponent(url.hash.slice(1))+'"'),'Missing fragment '+raw+' from '+name)
   }
 }
 console.log('Built',articles.length,'field notes at',commit)
