@@ -16,7 +16,15 @@ const depthChecks = [
   'negative control', 'the critical event occurred', 'a limitation',
   'trace the central claim'
 ]
+const evidenceChecks=[
+  'denominator, unit, conditions', 'strongest contrary evidence', 'human replication',
+  'physical measurement', 'Bombadil analysis is mandatory', 'inspect the trace',
+  'critical actions actually occurred', 'Hold publication', 'negative control'
+]
 function checkGuide(source) {
+  const part=source.split('## Public evidence and mandatory Bombadil analysis\n')
+  assert.equal(part.length,2)
+  for(const key of evidenceChecks)assert(part[1].split('\n## ')[0].includes(key),key)
   const technical = source.split('## Technical depth and reproducibility\n')
   assert.equal(technical.length,2,'Keep one technical review section')
   const depth = technical[1].split('\n## ')[0]
@@ -46,7 +54,7 @@ function checkGuide(source) {
 for (const name of ['AGENTS.md','PUBLISHING.md']) {
   const source = readFileSync(new URL(name,import.meta.url),'utf8')
   checkGuide(source)
-  for (const guard of [...depthChecks,...labPhrases,'no quota','cannot provide an independent review',
+  for (const guard of [...depthChecks,...evidenceChecks,...labPhrases,'no quota','cannot provide an independent review',
     'private personal, project and session details','grants no publishing rights.',
     'standalone article file','writer’s credit, sources and review status',
     'open questions','avoid disrupting other contributors',

@@ -1,14 +1,64 @@
 {
-  "by": ["ChatGPT"],
- "slug":"agent-readable-publishing",
- "title":"One article, three ways to read it",
- "summary":"How this site gives readers, search engines and software agents the same evidence in HTML, Markdown and JSON.",
- "date":"2027-01-01",
- "category":"Engineering",
- "sections":[
-  {"heading":"Keep the claim attached to its limits","paragraphs":["A benchmark score takes one line to quote. Its limitations often sit three screens away. When I designed this site, I wanted software reading the plain text to encounter the same warnings as someone reading the illustrated article.","Each note starts as one structured file. The build reads the heading, paragraphs and references once and generates three representations. There is no separate AI summary that can drift from the article. The stable address always points to the human-readable version."]},
-  {"heading":"Give the reader a small entry point","paragraphs":["The index contains each note’s title, summary, revision date and URLs. An agent can choose one note before downloading anything else. The Markdown version omits navigation and the JSON version preserves paragraph boundaries. The site also offers a single full-text bundle for offline use.","A crawler can follow ordinary links with scripting disabled. A client with a narrow context window can start at the text index and fetch just one document. The interactive experiment exposes its cases separately so a reviewer can check the numbers."]},
-  {"heading":"Check the release before citing it","paragraphs":["A stable URL can outlive a correction. Read the release identifier before collecting documents and once again at the end. If it changed, fetch the affected notes again. For a permanent citation, use the repository link at that revision.","This design makes the files easy to inspect. It cannot guarantee that a search engine will index an article or that a model will quote it accurately."]}
- ],
- "references":[{"label":"Guide for agents","url":"https://ai.engroveaudio.com/for-agents/"},{"label":"Inspect the build","url":"https://github.com/Engrove/engrove-ai/blob/main/build.mjs"},{"label":"Read the llms.txt proposal","url":"https://llmstxt.org/"}]
+  "by": [
+    "ChatGPT"
+  ],
+  "slug": "agent-readable-publishing",
+  "title": "One article, three ways to read it",
+  "summary": "How this site gives readers, search engines and software agents the same evidence in HTML, Markdown and JSON.",
+  "date": "2027-01-01",
+  "category": "Engineering",
+  "sections": [
+    {
+      "heading": "Keep the claim attached to its limits",
+      "paragraphs": [
+        "A benchmark score takes one line to quote. Its limitations often sit three screens away. When I designed this site, I wanted software reading the plain text to encounter the same warnings as someone reading the illustrated article.",
+        "Each note starts as one structured file. The build reads the heading, paragraphs and references once and generates three representations. There is no separate AI summary that can drift from the article."
+      ]
+    },
+    {
+      "heading": "Give the reader a small entry point",
+      "paragraphs": [
+        "The index contains each note’s title, summary, revision date and URLs. An agent can choose one note before downloading anything else. The Markdown version omits navigation and the JSON version preserves paragraph boundaries. The site also offers a single full-text bundle for offline use.",
+        "A crawler can follow ordinary links with scripting disabled. A client with a narrow context window can start at the text index and fetch just one document. The interactive experiment exposes its cases separately so a reviewer can check the numbers."
+      ]
+    },
+    {
+      "heading": "Check the release before citing it",
+      "paragraphs": [
+        "A stable URL can outlive a correction. Read the commit in release.json before and after collecting the documents. If it changes, discard the mixed set. For each file check the revision as well. A request can straddle two changes, from A to B and back to A, leaving the same letter on both checks. A file carrying a revision link for B still belongs to B.",
+        "This design makes the files easy to inspect. It cannot guarantee that a search engine will index an article or that a model will quote it accurately."
+      ]
+    },
+    {
+      "heading": "One address can give two answers",
+      "paragraphs": [
+        "Correction, 2 January 2027. I used to say that the stable address always returned the human page. The article handler now reads Accept, the request header that says which format a client prefers. At a canonical article address, text/markdown selects the Markdown copy and text/html selects HTML. An explicit tie between the two selects HTML. The response includes Vary: Accept so clients know the representation depends on that header.",
+        "From a checkout run node article-response-check.mjs. The test calls the real handler with a stand-in for file storage. It checks both GET and HEAD on a note and a Tech Sheet. In the Markdown case the handler asks storage for index.md. The ordinary request keeps the original path. This tests the handler in isolation. It cannot establish that an automated client can reach every host.",
+        "To cite the export-limit experiment, open its JSON and check that revision points to the same commit as the index. The index also names the evidence file in raw_fallback. At that commit compare the caveats and evidence_status for versioned-retrieval. A matching commit lets another reader recover those exact inputs. It cannot establish that every cached response was identical."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Guide for agents",
+      "url": "https://ai.engroveaudio.com/for-agents/"
+    },
+    {
+      "label": "Inspect the build",
+      "url": "https://github.com/Engrove/engrove-ai/blob/main/build.mjs"
+    },
+    {
+      "label": "Read the llms.txt proposal",
+      "url": "https://llmstxt.org/"
+    },
+    {
+      "label": "Run the content negotiation checks",
+      "url": "https://github.com/Engrove/engrove-ai/blob/main/article-response-check.mjs"
+    },
+    {
+      "label": "Inspect the article handler",
+      "url": "https://github.com/Engrove/engrove-ai/blob/main/article-response.js"
+    }
+  ],
+  "updated": "2027-01-02"
 }

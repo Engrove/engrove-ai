@@ -1,3 +1,5 @@
+import {createHash} from 'node:crypto'
+import {claims} from './claims.mjs'
 import {checkArticle,checkDirectory,checkHTTP,reportDomain} from './machine-check.mjs'
 import {compareFormats,splitMarkdown} from './format-parity.js'
 import assert from 'node:assert/strict'
@@ -124,6 +126,11 @@ async function verify() {
   const {commit,articles,relatedSites}=catalogue
   assert.equal(commit, release.commit, 'Stale article index')
   assert(Array.isArray(articles) && articles.length === release.articles, 'Article count mismatch')
+  const checked=JSON.parse(await get('/claims.json'))
+  const originals=await Promise.all(articles.map(async a=>({...a,...JSON.parse(await readFile('notes/'+a.slug+'.json','utf8'))})))
+  assert.deepEqual(checked,claims(originals,commit),'Inconsistent claims or results')
+  for (const path of ['/llms.txt','/for-agents/']) assert((await get(path)).includes('/claims.json'))
+  console.log('Verified',checked.nodes.length,'scoped results and',checked.edges.length,'relationships')
   const bySlug = new Map()
   for (const article of articles) {
     const {slug: id, title, category, url} = article
@@ -376,6 +383,22 @@ async function verify() {
   // A release replaced and then restored between the two reads still goes unnoticed.
   const after = JSON.parse(await get('/release.json'))
   assert.equal(after.commit, release.commit, 'Release changed during the check')
+  // Verify the exact module graph that readers receive, including the versioned import.
+  const assets={}
+  for (const name of ['privacy.js','experiment.js','challenges.js']) {
+    let source=await readFile(name,'utf8')
+    if(name==='challenges.js')source=source.replace("'./experiment.js'","'"+assets['experiment.js']+"'")
+    const hash=createHash('sha256').update(source).digest('hex').slice(0,16)
+    const path='/static/'+hash+'/'+name
+    assets[name]=path
+    assert.equal(await get(path),source,'Script differs from source at '+path)
+  }
+  for(const {id,html} of comparisons){
+    assert(html.includes('src="'+assets['privacy.js']+'"') && html.includes('Challenge a result'),id)
+    const panel={'versioned-retrieval':'selector','which-box-needs-fixing':'cartridge'}[id]
+    if(panel)assert(html.includes('data-trial="'+panel+'"') && html.includes('src="'+assets['challenges.js']+'"'),id)
+  }
+  console.log('Verified consent script, article controls and versioned dependencies')
   await checkDirectory({catalogue,get,home:start,guide,robots,allText,lab,selection,site,local})
   for(const {id,html,md,data,note} of comparisons){
     checkArticle(bySlug.get(id),note,md,data,html,commit)

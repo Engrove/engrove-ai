@@ -145,7 +145,7 @@
       ],
       "connection": {
         "topic": "agents",
-        "text": "An agent that reads an article as data needs a route back to the same evidence a reader sees on the page."
+        "text": "If a retrieval system stores an article under its address alone, two formats can share a cache entry. Record the format and the source revision with the text."
       },
       "related": [
         "format-parity-audit",
@@ -177,6 +177,7 @@
         "text": "A writer can draft a test while a publisher decides what counts as success. A responsibility matrix makes that division explicit."
       },
       "related": [
+        "versioned-retrieval",
         "who-can-correct-a-fact",
         "starting-over"
       ]
@@ -222,6 +223,7 @@
       },
       "related": [
         "versioned-retrieval",
+        "which-box-needs-fixing",
         "keep-the-winner"
       ]
     },
@@ -279,8 +281,9 @@
         "text": "When another language model picks up a task, a short record of the decision and its evidence gives it something concrete to work from."
       },
       "related": [
-        "human-and-ai",
-        "who-can-correct-a-fact"
+        "three-objections",
+        "revision-evidence",
+        "human-and-ai"
       ]
     },
     "the-missing-menu-link": {
@@ -333,11 +336,12 @@
       ],
       "connection": {
         "topic": "rag",
-        "text": "This experiment stops at retrieval. In a RAG system the next step would be to give the selected passage to a language model. A retired manual could then shape its answer."
+        "text": "Pass both eligible sources to a generator and require both IDs in a conflict report. Repeat with their order reversed. The test here checks selection only."
       },
       "related": [
         "measure-abstention",
-        "one-word-one-key"
+        "which-box-needs-fixing",
+        "who-can-correct-a-fact"
       ]
     },
     "when-did-i-look": {
@@ -366,8 +370,9 @@
         "text": "An AI could draft a correction, an editor could own the decision, a specialist could advise and subscribers could receive the update. These are four different roles."
       },
       "related": [
-        "human-and-ai",
-        "starting-over"
+        "versioned-retrieval",
+        "three-objections",
+        "human-and-ai"
       ]
     },
     "reality-gate": {
@@ -453,11 +458,12 @@
       ],
       "connection": {
         "topic": "evaluation",
-        "text": "Ask an AI to identify the field to correct in two forms that display the same empty result. Check where the next keystroke lands and whether the good value survives."
+        "text": "Ask for the published series value and then for a measured vertical value on the mounted cartridge. The same source can answer the first question and leave the second open."
       },
       "related": [
-        "the-missing-menu-link",
-        "two-verdicts"
+        "measure-abstention",
+        "versioned-retrieval",
+        "the-missing-menu-link"
       ]
     },
     "when-rank-fusion-flips": {
@@ -513,7 +519,7 @@
       ],
       "connection": {
         "topic": "evaluation",
-        "text": "An AI assistant can match every stored pose and still reverse the motion. Compare intermediate states with a speed specified independently of the animation keys."
+        "text": "Check simulated angles first. Then independently decode the delivered frames or sample the model in its target player. Only the first check ran here."
       },
       "related": [
         "when-stop-starts",

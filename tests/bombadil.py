@@ -3,6 +3,7 @@ from collections import Counter
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import tarfile
@@ -86,19 +87,64 @@ def run(exe, folder, files, spec):
         def log_message(self, *args):
             pass
 
-    trace = folder / (spec+".bin")
-    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+    # A cold browser can exhaust the time limit while waiting for its driver.
+    # Only an empty, otherwise successful trace may be started again. A
+    # violation, tool error or incomplete set of actions still fails the job.
+    for attempt in (1, 2):
+        trace = folder / f"{spec}-{attempt}.bin"
+        rows = explore(exe, spec, trace, Handler)
+        if rows:
+            return rows
+        if attempt == 1:
+            print(f"Bombadil {spec}: no recorded states, restarting the browser once", flush=True)
+    raise AssertionError(f"Bombadil {spec}: no recorded states in either attempt")
+
+
+def explore(exe, spec, trace, handler):
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             subprocess.run([exe, "browser", "test", f"http://127.0.0.1:{server.server_port}/",
                             "tests/"+spec+".ts", "--headless", "--no-screenshots",
                             "--chrome-grant-permissions", "local-network-access",
-                            "--exit-on-violation", "--time-limit", "12s", "--height", "940",
+                            "--exit-on-violation", "--time-limit", "20s", "--height", "940",
                             "--output-path", trace], check=True, timeout=55)
         finally:
             server.shutdown()
     lines = subprocess.check_output([exe, "trace", "--json", trace], text=True, timeout=30)
     return [r for r in map(json.loads, lines.splitlines()) if "metadata" in r]
+
+
+def article_fixture():
+    # Keep both real, generated controls above the fold. Use only assets
+    # referenced by this edition. The full pages are checked in ui-test.py.
+    panels = []
+    for slug in ("versioned-retrieval", "which-box-needs-fixing"):
+        article = Path("dist/notes", slug, "index.html").read_text()
+        panels.append(re.search(r'<fieldset class="challenge".*?</fieldset>', article, re.S)[0])
+    disclosure = re.search(r'<details class="md-reader"><summary>Challenge a result</summary>.*?</details>', article, re.S)[0]
+    observer = """
+    document.addEventListener('click',e=>{
+      if(e.target.matches('summary')){
+        document.body.dataset.expanded=String(!e.target.parentElement.open)
+        return
+      }
+      if(!e.target.dataset.case)return
+      const seen=new Set(JSON.parse(document.body.dataset.seen||'[]'))
+      seen.add(e.target.dataset.case)
+      document.body.dataset.seen=JSON.stringify([...seen])
+    },true)
+    """
+    scripts = {"/"+p.relative_to("dist").as_posix(): ("text/javascript",p.read_text())
+               for name in ("challenges.js", "experiment.js")
+               for p in Path("dist/static").glob("*/"+name)}
+    url = next(path for path in scripts if path.endswith("/challenges.js"))
+    page = f"""<!doctype html><meta charset="utf-8"><title>Trial check</title>
+    <link rel="stylesheet" href="/stylesheet.css"><main>{"".join(panels)}{disclosure}</main>
+    <script src="/observe.js"></script><script type="module" src="{url}"></script>"""
+    return {**scripts, "/": ("text/html",page), "/observe.js": ("text/javascript",observer),
+            "/stylesheet.css": ("text/css", Path("dist/stylesheet.css").read_text()),
+            "/favicon.ico": ("image/x-icon","")}
 
 
 if __name__ == "__main__":
@@ -121,3 +167,15 @@ if __name__ == "__main__":
         print(f"Bombadil 0.9.0 consent: {len(rows)} states, {len(settled)} settled, "
               f"all {len(coverage)} controls exercised, stored states",
               Counter(tuple(v["stored"]) for v in settled))
+
+        rows = run(exe, folder, article_fixture(), "articles")
+        states = [shot["value"] for row in rows for shot in row["metadata"].get("snapshots", [])
+                  if shot.get("name") == "trials" and len(shot["value"]["picked"]) == 2]
+        required = {"original", "first", "last", "agree", "missing", "10", "12", "13", "16"}
+        clicks = {key for state in states for key in state["seen"]}
+        picked = {item["keys"][0] for state in states for item in state["picked"]}
+        if clicks != required or picked != required:
+            raise AssertionError(f"Unverified article controls: {required-clicks}, {required-picked}")
+        if {s["expanded"] for s in states if s["toggled"]} != {False, True}:
+            raise AssertionError("Disclosure must open and close")
+        print(f"Bombadil 0.9.0 articles: {len(states)} states, {len(clicks)} cases and feedback disclosure exercised")

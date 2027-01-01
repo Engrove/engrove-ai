@@ -23,7 +23,7 @@
 .prose h2,.prose h3{margin:45px 0 17px;font-size:clamp(27px,2.5vw,38px);letter-spacing:-.04em}
 .prose h2:first-child,.prose h3:first-child{margin-top:0}
 .prose p,.prose li{font-size:clamp(17px,1.35vw,20px);line-height:1.65;color:#343630;letter-spacing:-.012em;margin-bottom:19px;text-wrap:pretty}
-.prose a,.foot a:hover,footer button:hover,.source a{text-decoration:underline}.prose li{margin:8px 0}.prose ul{padding-left:22px}
+.mast-intro p a,.challenge-guide a,.prose a,.foot a:hover,footer button:hover,.source a{text-decoration:underline}.prose li{margin:8px 0}.prose ul{padding-left:22px}
 .source{display:flex;gap:19px;flex-wrap:wrap;margin-top:22px;font:13px/1.6 var(--mono)}
 .source a:hover{color:var(--deep)}.cards .stamp time{margin-left:auto}
 .index-tools{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:18px 0 28px}

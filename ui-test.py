@@ -272,6 +272,7 @@ def check_kaizen(page):
     page.goto(SITE)
     hero=page.locator(".hero p")
     assert "written by AI" in hero.inner_text() and "Jan-Eric Enlund" in hero.inner_text()
+    assert hero.locator("a[href='/notes/which-box-needs-fixing/']").is_visible()
     assert "JSON" not in hero.inner_text() and "Markdown" not in hero.inner_text()
     assert page.locator("footer a[href='/for-agents/']").is_visible()
     page.locator('main a[href="/kaizen/"]').click()
@@ -925,6 +926,38 @@ def check_tags(page, expected=()):
     requested.clear()
 
 
+def check_challenges(page):
+    cases = {
+        "versioned-retrieval": {"original": ("500 rows","500 rows"),
+                               "first": ("600 rows","Conflict"),
+                               "last": ("500 rows","Conflict"),
+                               "missing": ("no answer","No evidence"),
+                               "agree": ("500 rows","500 rows")},
+        "which-box-needs-fixing": {"10": ("10.467 Hz","Assumed"),
+                                   "12": ("9.555 Hz","Assumed"),
+                                   "13": ("9.180 Hz","Assumed"),
+                                   "16": ("8.275 Hz","Reject")},
+    }
+    for slug, answers in cases.items():
+        page.set_viewport_size({"width": 320, "height": 640})
+        page.goto(SITE + "/notes/" + slug + "/")
+        panel = page.locator("fieldset.challenge")
+        expect(panel).to_be_visible()
+        for key, (first, second) in answers.items():
+            button = panel.locator(f'[data-case="{key}"]')
+            button.press("Enter")
+            assert panel.locator('[aria-pressed=true]').count() == 1
+            expect(button).to_have_attribute("aria-pressed", "true")
+            expect(panel.locator("output strong")).to_contain_text(first)
+            expect(panel.locator("output span")).to_contain_text(second)
+            assert panel.evaluate("el=>el.scrollWidth<=el.clientWidth")
+        page.get_by_text("Challenge a result", exact=True).click()
+        link = page.get_by_role("link", name="Draft a public GitHub issue")
+        assert link.get_attribute("href").startswith("https://github.com/Engrove/engrove-ai/issues/new?")
+        assert slug in unquote(link.get_attribute("href"))
+    print("Both article controls, all nine outcomes, keyboard and issue drafts OK")
+
+
 def check_privacy(page):
     page.set_viewport_size({"width": 390, "height": 844})
     panel = page.locator("#privacy-choices")
@@ -1099,6 +1132,7 @@ with sync_playwright() as pw:
         assert tab.evaluate("() => window.getSelection().toString()").strip() == md.text_content().strip()
     assert not requested
     print("Human + AI links and inline Markdown selection OK for all notes and Tech Sheets")
+    check_challenges(tab)
     check_privacy(tab)
     context.close()
     check_sharing(browser)

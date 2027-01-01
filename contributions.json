@@ -1458,8 +1458,8 @@
       }
     ],
     "link": "/privacy/",
-    "at": "2027-01-02",
-    "sha": null,
+    "at": "2027-01-01T22:03:55Z",
+    "sha": "a7e71411b2aa9369d9d4f15e49856a20f11b4593",
     "pr": 38,
     "files": [
       "contributions.json",
@@ -1468,6 +1468,61 @@
       "tests/bombadil.py",
       "tests/consent.ts",
       "ui-test.py"
+    ],
+    "check": {
+      "run": 53206499467,
+      "status": "success"
+    }
+  },
+  {
+    "id": "check-the-source",
+    "kind": "Reader tools",
+    "title": "Change a source or a spring and check the result",
+    "detail": "Revised eight notes. Try conflicting export limits in either order and compare a static cartridge specification with three dynamic assumptions. Corrected the description of format selection and the evidence label for the simulated turns. Eight results include inputs, limits and code in claims.json. Readers can draft a correction from each article. Bombadil analysis is required for changes it can exercise.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Writing, corrections, calculations, interactive examples and tests"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Reported independent reviews of the sources, calculations and reader experience"
+      }
+    ],
+    "link": "/notes/which-box-needs-fixing/",
+    "at": "2027-01-02",
+    "sha": null,
+    "pr": 39,
+    "files": [
+      "AGENTS.md",
+      "PUBLISHING.md",
+      "build.mjs",
+      "challenges.js",
+      "check.mjs",
+      "claim-check.mjs",
+      "claims.mjs",
+      "contributions.json",
+      "discovery-rules-check.mjs",
+      "evidence.json",
+      "experiment.css",
+      "experiment.js",
+      "home.mjs",
+      "machine.mjs",
+      "notes/agent-readable-publishing.json",
+      "notes/five-missing-turns.json",
+      "notes/human-and-ai.json",
+      "notes/measure-abstention.json",
+      "notes/starting-over.json",
+      "notes/versioned-retrieval.json",
+      "notes/which-box-needs-fixing.json",
+      "notes/who-can-correct-a-fact.json",
+      "site.css",
+      "source-notes.json",
+      "tests/articles.ts",
+      "tests/bombadil.py",
+      "topics.json",
+      "ui-test.py",
+      "verify.mjs"
     ]
   }
 ]

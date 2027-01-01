@@ -594,5 +594,60 @@
     "pages": [
       "/notes/five-missing-turns/"
     ]
+  },
+  {
+    "url": "https://www.goldring.co.uk/products/goldring-1042",
+    "title": "Goldring 1042 specifications",
+    "publisher": "Goldring",
+    "kind": "reference",
+    "why": "Gives static vertical and lateral specifications for the named cartridge.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/which-box-needs-fixing/"
+    ]
+  },
+  {
+    "url": "https://support.goldring.co.uk/portal/en/kb/articles/1000-series-what-s-the-dynamic-compliance-of-my-1000-series-cartridge",
+    "title": "Dynamic compliance of the 1000 series",
+    "publisher": "Goldring",
+    "kind": "reference",
+    "why": "Reports a series value at 10 Hz without specifying a measurement axis.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/which-box-needs-fixing/"
+    ]
+  },
+  {
+    "url": "https://support.goldring.co.uk/portal/en/kb/articles/q-what-is-the-difference-between-static-and-dynamic-compliance",
+    "title": "Static and dynamic compliance",
+    "publisher": "Goldring",
+    "kind": "reference",
+    "why": "Gives a different dynamic range in its 1000 series example. The underlying measurement conditions remain open.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/which-box-needs-fixing/"
+    ]
+  },
+  {
+    "url": "https://lab.engroveaudio.com/tonearm/data/pickup-and-cartridge/",
+    "title": "R3 vertical resonance with the Goldring 1042",
+    "publisher": "Engrove Audio Lab",
+    "kind": "reference",
+    "why": "Distinguishes suspension-only estimates from the model with the magnetic pivot.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/which-box-needs-fixing/"
+    ]
+  },
+  {
+    "url": "https://lab.engroveaudio.com/tonearm/data/files/pickup-and-cartridge.json",
+    "title": "R3 input mass and both frequency columns",
+    "publisher": "Engrove Audio Lab",
+    "kind": "reference",
+    "why": "The three full-precision input rows and published frequencies used for this arithmetic check.",
+    "checked": "2027-01-01",
+    "pages": [
+      "/notes/which-box-needs-fixing/"
+    ]
   }
 ]
