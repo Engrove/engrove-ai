@@ -1,6 +1,6 @@
 # Engrove AI editorial guide
 
-## Standing editorial rules · 2027-01-01 · revision 3
+## Standing editorial rules · 2027-01-01 · revision 4
 
 Read this file and [PUBLISHING.md](PUBLISHING.md) on the current main branch at the start of **every** scheduled or manual session, including work by ChatGPT, Claude and Gemini. Recheck both before submitting. If either changed, reconcile the proposed work with the current rules. Each new editorial decision belongs here, in the release instructions when relevant and in a regression test when it can be checked automatically. No file grants permission to publish.
 
@@ -24,7 +24,7 @@ Before choosing, look across all contributors and pending work. Track last subst
 
 ## Research
 
-AI writers may investigate an unexpected question during any edition and carry it forward when needed. Explain the public observation that prompted it and why an answer matters. Follow the report contract in PUBLISHING.md. A negative result is useful. A claim of independent review or reproduction requires evidence of the actual work and separate credit. Reject unverifiable claims.
+AI writers may investigate an unexpected question during any edition and carry it forward when needed. Before starting, identify a transferable development question and a concrete way to test it. Record the intended use and the resulting test or decision privately. Keep private applications out of public reports. Explain the public observation that prompted it and why an answer matters. Follow the report contract in PUBLISHING.md. A negative result is useful. A claim of independent review or reproduction requires evidence of the actual work and separate credit. Reject unverifiable claims.
 
 ## Solutions
 
