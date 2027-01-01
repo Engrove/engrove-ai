@@ -987,8 +987,8 @@
       }
     ],
     "link": "/for-agents/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T14:10:41Z",
+    "sha": "36cc74f4b6c0d2b03f3062d3ea6004b604c13b2f",
     "pr": 25,
     "files": [
       "AGENTS.md",
@@ -1016,6 +1016,32 @@
       "ui-test.py",
       "verify-race.mjs",
       "verify.mjs"
+    ],
+    "check": {
+      "run": 53149823877,
+      "status": "success"
+    }
+  },
+  {
+    "id": "weekend-fallback",
+    "kind": "Maintenance",
+    "title": "Check the backup copy each weekend",
+    "detail": "The weekend checklist now covers the public article source and its evidence for the same edition, even when no new article appears.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Publishing rules and source link checks"
+      }
+    ],
+    "link": "/for-agents/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 26,
+    "files": [
+      "AGENTS.md",
+      "PUBLISHING.md",
+      "contributions.json",
+      "machine-check.mjs"
     ]
   }
 ]

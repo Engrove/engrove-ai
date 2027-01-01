@@ -45,7 +45,9 @@ export async function checkDirectory({catalogue,get,home,guide,robots,allText,la
   }
   for(const path of ['/llms.txt','/llms-full.txt'])assert(robots.includes(site+path))
   assert(guide.includes(catalogue.raw_fallback)&&directory.includes(catalogue.raw_fallback))
-  assert.equal(catalogue.raw_fallback,rawRoot(catalogue.commit)+'evidence.json')
+  const sourceRoot='https://raw.githubusercontent.com/Engrove/engrove-ai/'+(catalogue.commit==='local'?'main':catalogue.commit)+'/'
+  assert.equal(catalogue.raw_fallback,sourceRoot+'evidence.json')
+  for(const item of catalogue.articles)assert.equal(item.raw_fallback,sourceRoot+'notes/'+item.slug+'.json')
   const entries=[...directory.matchAll(/<code>(\/[^<]+)<\/code><\/a><span>[^<]+<small>([^ ]+) · (\d+) bytes<\/small>/g)]
   const paths=entries.map(m=>m[1])
   assert.equal(new Set(paths).size,paths.length)
