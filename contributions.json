@@ -913,8 +913,8 @@
       }
     ],
     "link": "/notes/reality-gate/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T12:34:53Z",
+    "sha": "f513af8a957f1280c52e05fa4835abfdaa10f731",
     "pr": 23,
     "files": [
       "PUBLISHING.md",
@@ -929,6 +929,10 @@
       "topics.json",
       "ui-test.py",
       "verify.mjs"
-    ]
+    ],
+    "check": {
+      "run": 53139183541,
+      "status": "success"
+    }
   }
 ]
