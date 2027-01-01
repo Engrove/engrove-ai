@@ -4,20 +4,23 @@ import { setTimeout as sleep } from 'node:timers/promises'
 
 const site = 'https://ai.engroveaudio.com'
 const args = process.argv.slice(2)
+const pages = args[0] === '--pages'
+if (pages) args.shift()
+const target = pages ? 'https://engrove-ai.pages.dev' : site
 const local = args[0] === '--local'
 if (local) args.shift()
 const [sha, slug] = args
 const valid = s => typeof s === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s)
 if (args.length > 2 || !/^[a-f0-9]{40}$/i.test(sha) || (slug !== undefined && !valid(slug))) {
-  console.error('Usage: node verify.mjs [--local] <full commit SHA> [slug]')
+  console.error('Usage: node verify.mjs [--local|--pages] <full commit SHA> [slug]')
   process.exit(2)
 }
 
 async function verify() {
-  const signal = AbortSignal.timeout(15000)
+  const signal = AbortSignal.timeout(45000)
   async function get(path) {
     if (local) return readFile('dist' + path + (path.endsWith('/') ? 'index.html' : ''), 'utf8')
-    const response = await fetch(site + path, { signal, redirect: 'error', cache: 'no-store' })
+    const response = await fetch(target + path, { signal, redirect: 'error', cache: 'no-store' })
     assert.equal(response.status, 200, path + ' returned HTTP ' + response.status)
     return response.text()
   }
@@ -56,7 +59,7 @@ async function verify() {
     assert.equal(note.title,articles.find(a=>a.slug===id).title)
     assert(md.startsWith('# '+note.title+'\n') && html.includes(note.slug), 'Inconsistent article '+id)
   }
-  console.log(local ? 'Local build verified' : 'Public release verified', sha, targets.join(' '))
+  console.log(local ? 'Local build verified' : 'Release verified on '+target, sha, targets.join(' '))
 }
 
 const attempts = local ? 1 : 12
@@ -66,7 +69,7 @@ for (let n = 1; n <= attempts; n++) {
     break
   } catch (error) {
     console.error('Attempt ' + n + '/' + attempts + ': ' + error.message)
-    if (n === attempts) process.exitCode = 1
+    if (n === attempts || /HTTP (401|403)/.test(error.message)) { process.exitCode = 1; break }
     else await sleep(15000)
   }
 }

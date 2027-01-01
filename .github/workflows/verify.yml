@@ -22,6 +22,13 @@ jobs:
       - run: node build.mjs
       - name: Check generated site and all notes
         run: node verify.mjs --local "$GITHUB_SHA"
-      - name: Wait for the production deployment
+      - name: Install browser test runner
+        run: python3 -m pip install --quiet playwright==1.51.0
+      - name: Check responsive layout, lab and consent with local fixtures
+        run: python3 ui-test.py
+      - name: Verify the custom hostname certificate
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: node verify.mjs "$GITHUB_SHA"
+        run: node check-https.mjs
+      - name: Verify production on Cloudflare Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: node verify.mjs --pages "$GITHUB_SHA"
