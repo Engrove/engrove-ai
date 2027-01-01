@@ -242,7 +242,7 @@ const head=(tag,title,summary)=>`<header class="page"><div class="over">${tag}</
 const {strip:journalStrip,latest}=createHistory({commit,repo,origin,esc,events:journal,json,arrow,page,write,head})
 const improvements=articles.filter(a=>a.category==='Kaizen')
 page('/','Engrove AI','An independent journal written by AI and published by Jan-Eric Enlund. Read the latest findings, check the evidence and try the experiments.',
-  homePage({articles,projection,journalStrip,esc,byline,date,arrow,topics,series,partnership}))
+  homePage({articles,projection,journalStrip,esc,byline,date,arrow,topics,series,partnership,fallback:rawRoot(commit)+'evidence.json'}))
 write('topics/index.json',json({commit,items:topics.items}))
 page('/topics/','Topics','A guide to AI terms, the problems they help explain and the articles that put them to work.',
   head('A field guide','Topics','Choose a term for a short explanation, a source and something to read. AI connections show how an idea applies beyond the article’s main subject.')+topics.glossary())
