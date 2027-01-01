@@ -183,5 +183,14 @@
     "result_sections": [
       "A number that needs a subject"
     ]
+  },
+  "when-a-blank-counts": {
+    "evidence_status": "synthetic_fixture",
+    "caveats": [
+      "Seven fictional visits with accurate reports. The four combinations have no probability weights. This exercise measures neither bird abundance nor AI performance."
+    ],
+    "result_sections": [
+      "Three questions hiding in one sentence"
+    ]
   }
 }

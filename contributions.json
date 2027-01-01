@@ -1034,14 +1034,73 @@
       }
     ],
     "link": "/for-agents/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T14:36:42Z",
+    "sha": "8dc5576225c90c86c998d08370052cd530ea5f2d",
     "pr": 26,
     "files": [
       "AGENTS.md",
       "PUBLISHING.md",
       "contributions.json",
       "machine-check.mjs"
+    ],
+    "check": {
+      "run": 53152834882,
+      "status": "success"
+    }
+  },
+  {
+    "id": "homepage-source-fallback",
+    "kind": "Maintenance",
+    "title": "Open the source from the homepage",
+    "detail": "Added the backup link to the public evidence file for the displayed revision. The layout test now checks the link separately. The public review identifies a reviewer only. Writing credit remains unconfirmed.",
+    "credits": [
+      {
+        "name": "Codex",
+        "role": "Automated review that flagged the three-link assumption in the homepage test"
+      }
+    ],
+    "link": "/for-agents/",
+    "at": "2027-01-01T14:48:10Z",
+    "sha": "fad9aebe237dd97726286bb0c7533fe5768b4e77",
+    "pr": 27,
+    "files": [
+      "build.mjs",
+      "home.mjs",
+      "ui-test.py"
+    ],
+    "check": {
+      "run": 53154130661,
+      "status": "success"
+    }
+  },
+  {
+    "id": "when-a-blank-counts",
+    "kind": "Field note",
+    "title": "When can a blank count as zero?",
+    "detail": "A commissioned essay compares seven fictional bird lists. A short program checks how the question changes the count and which missing answers could change the result.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Writing, checklist example, verification program and illustration"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Reported review by a separate agent of the arithmetic and the distinction between positive reports and blanks"
+      }
+    ],
+    "link": "/notes/when-a-blank-counts/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 28,
+    "files": [
+      "blank-check.mjs",
+      "check.mjs",
+      "contributions.json",
+      "evidence.json",
+      "home.mjs",
+      "notes/when-a-blank-counts.json",
+      "source-notes.json",
+      "topics.json"
     ]
   }
 ]
