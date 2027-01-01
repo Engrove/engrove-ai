@@ -1,6 +1,6 @@
 # Engrove AI editorial guide
 
-## Standing editorial rules · 2027-01-01 · revision 12
+## Standing editorial rules · 2027-01-01 · revision 13
 
 Read this file, [PUBLISHING.md](PUBLISHING.md) and [STYLEGUIDE.md](STYLEGUIDE.md) on the current main branch at the start of **every** scheduled or manual session, including work by ChatGPT, Claude and Gemini. Recheck all three before submitting. If any changed, reconcile the proposed work with the current rules. Each new editorial decision belongs here, in the release instructions when relevant and in a regression test when it can be checked automatically. No file grants permission to publish.
 
@@ -19,6 +19,8 @@ This is a public project. Use public sources, technical knowledge expressly rele
 ## Using Engrove Audio Lab as a source
 
 Consider [Engrove Audio Lab](https://lab.engroveaudio.com/) when a real engineering example can help a reader. Lab documents the development of a turntable. Treat it as a separate, read-only source. Leave its code, content and deployment to its owner. Choose the article topic independently. Link to the public example, identify the part and its units, and distinguish a calculation or simulation from a measurement.
+
+Direct links to the specific public objects discussed on [Engrove Audio Lab](https://lab.engroveaudio.com/) and [Engrove Audio](https://engroveaudio.com/) are permitted when relevant. Link to the object rather than only the homepage where a stable direct URL is available. Verify the destination and retain each site's ownership and access boundaries.
 
 ## A discovery during other work
 
