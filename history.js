@@ -1,3 +1,4 @@
+(() => {
 const get=id=>document.getElementById(id)
 const book=get('book')
 if(book){
@@ -96,3 +97,4 @@ if(query){
   filter()
 }
 
+})()
