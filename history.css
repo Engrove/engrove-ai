@@ -106,7 +106,11 @@
   #book [data-scene]{display:block!important;box-shadow:none;border-top:1px solid var(--line);padding:16pt 0;min-height:0}
   [data-scene],[data-update]{break-inside:avoid}
   #book [data-scene] h2{font-size:25pt;margin:10pt 0}
-  #book [data-scene] p{font-size:12pt;max-width:none}
+  #book [data-scene] p{font-size:12pt;max-width:none;color:var(--ink)}
   #book .folio span,#book figcaption,#book .chapter-credits,#book .chapter-links a{color:var(--ink)}
   #book .engraving{height:110pt}
+  #book .engraving [stroke="#fff7e6"]{stroke:var(--ink)}
+  #book .engraving [stroke="#ff6338"]{stroke:var(--deep)}
+  #book .engraving [fill="#191a18"]{fill:white}
+  #book .engraving [fill="#fff7e6"]{fill:var(--ink)}
 }

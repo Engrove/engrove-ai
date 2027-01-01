@@ -455,7 +455,10 @@ def check_journey(page, browser):
     try:
         assert page.locator("#turns").is_hidden()
         assert page.locator("[data-scene]:visible h2:visible").all_text_contents() == headings
-        assert page.locator("[data-scene]:visible p:visible").count() >= len(headings)
+        body_ink = page.locator("body").evaluate("el=>getComputedStyle(el).color")
+        paragraphs = page.locator("[data-scene]:visible p:visible")
+        assert paragraphs.count() >= len(headings)
+        assert set(paragraphs.evaluate_all("ps=>ps.map(p=>getComputedStyle(p).color)")) == {body_ink}
     finally:
         page.emulate_media(media="screen")
     check_scene(-1)
