@@ -20,7 +20,7 @@
 #privacy-choices label:last-of-type {border-bottom: 1px solid var(--line)}
 #privacy-choices b {display: block; margin-bottom: .15rem}
 #privacy-choices input {appearance: auto; margin: .1rem 0 0; width: 1.25rem; height: 1.25rem; flex: none; accent-color: var(--ink)}
-#privacy-choices form > div {display: flex; flex-wrap: wrap; gap: .5rem}
+#privacy-choices form > div {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem}
 #privacy-choices button {
   cursor: pointer;
   border: 1px solid var(--ink);
@@ -30,8 +30,9 @@
   padding: .7rem;
   font: 550 14px/1.4 var(--sans);
   min-height: var(--control);
-  flex: auto;
+  overflow-wrap: anywhere;
 }
-#privacy-choices button[value=close] {background: transparent; color: inherit}
-#privacy-choices button:hover {background: var(--hot); color: var(--ink)}
+#privacy-choices button:is([value=close], [type=submit]) {background: transparent; color: inherit}
+#privacy-choices button:disabled {opacity: .6; cursor: default}
+#privacy-choices button:enabled:hover {background: var(--hot); color: var(--ink)}
 #privacy-choices :focus-visible {outline: 2px solid var(--focus); outline-offset: 3px}

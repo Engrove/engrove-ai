@@ -69,7 +69,7 @@
   panel.innerHTML = `
     <form>
       <h2 id="privacy-heading">Privacy choices</h2>
-      <p>Both tools are optional. Your choices stay in this browser for 90 days. You can change them at any time.</p>
+      <p>Both tools are optional. Choose both, neither or just one. You can change your choice here at any time. This browser remembers it for up to 90 days.</p>
       <label><input type="checkbox" name="ga" ${hasGA ? '' : 'disabled'}>
         <span><b>Google Analytics${hasGA ? '' : ' (unavailable)'}</b>
         Count page views with first-party cookies that last up to 30 days.</span></label>
@@ -80,6 +80,7 @@
       <p role="alert" hidden></p>
       <div>
         <button type="button" value="reject">Reject all</button>
+        <button type="button" value="accept" ${hasGA && hasClarity ? '' : 'disabled'}>Accept all</button>
         <button type="submit">Save choices</button>
         <button type="button" value="close">Cancel</button>
       </div>
@@ -149,6 +150,11 @@
   }
   form.onsubmit = event => { event.preventDefault(); save(false) }
   form.querySelector('[value=reject]').onclick = () => save(true)
+  form.querySelector('[value=accept]').onclick = () => {
+    if (!hasGA || !hasClarity) return
+    reflect({ga:true, clarity:true})
+    save(false)
+  }
   form.querySelector('[value=close]').onclick = () => panel.close()
   window.addEventListener('storage', e => {
     if (e.key === key || e.key === null) {
