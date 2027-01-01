@@ -87,14 +87,27 @@ def run(exe, folder, files, spec):
         def log_message(self, *args):
             pass
 
-    trace = folder / (spec+".bin")
-    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+    # A cold browser can exhaust the time limit while waiting for its driver.
+    # Only an empty, otherwise successful trace may be started again. A
+    # violation, tool error or incomplete set of actions still fails the job.
+    for attempt in (1, 2):
+        trace = folder / f"{spec}-{attempt}.bin"
+        rows = explore(exe, spec, trace, Handler)
+        if rows:
+            return rows
+        if attempt == 1:
+            print(f"Bombadil {spec}: no recorded states, restarting the browser once", flush=True)
+    raise AssertionError(f"Bombadil {spec}: no recorded states in either attempt")
+
+
+def explore(exe, spec, trace, handler):
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             subprocess.run([exe, "browser", "test", f"http://127.0.0.1:{server.server_port}/",
                             "tests/"+spec+".ts", "--headless", "--no-screenshots",
                             "--chrome-grant-permissions", "local-network-access",
-                            "--exit-on-violation", "--time-limit", "12s", "--height", "940",
+                            "--exit-on-violation", "--time-limit", "20s", "--height", "940",
                             "--output-path", trace], check=True, timeout=55)
         finally:
             server.shutdown()
