@@ -475,6 +475,21 @@
         "who-hid-take-17",
         "keep-the-winner"
       ]
+    },
+    "two-missing-minutes": {
+      "tags": [
+        "testing",
+        "reproducibility"
+      ],
+      "connection": {
+        "topic": "evaluation",
+        "text": "Ask an AI assistant for the sequence it actually tested. A useful answer shows the risky event, the observation that followed it and what happened when the protection was removed."
+      },
+      "related": [
+        "which-box-needs-fixing",
+        "revision-evidence",
+        "two-verdicts"
+      ]
     }
   }
 }

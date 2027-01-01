@@ -237,5 +237,17 @@
       "Results",
       "Counterevidence"
     ]
+  },
+  "two-missing-minutes": {
+    "evidence_status": "synthetic_fixture",
+    "caveats": [
+      "The track names and times are invented. The model checks both reply orders after two selections. It measures no network or browser timing.",
+      "The browser test used invented readings and controlled file completion in local copies of Speaker Studio. The counts cover completed sequences only. They say nothing about the live failure rate. The browser trace is not public."
+    ],
+    "result_sections": [
+      "Try it with two slips of paper",
+      "A test that passes on a blank screen",
+      "A separate browser check"
+    ]
   }
 }
