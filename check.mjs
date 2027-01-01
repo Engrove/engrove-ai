@@ -35,6 +35,7 @@ assert.throws(()=>checkReport({...report,references:[]}))
 assert.throws(()=>checkReport({...report,sections:report.sections.map(s=>({...s,paragraphs:['Pending']}))}))
 
 import './examples/same-mean-different-wait/run.mjs'
+import './examples/search-key/run.mjs'
 
 // Second readings of published work, each with its own method.
 import './reviews/timetable-crossings.mjs'

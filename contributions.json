@@ -748,8 +748,8 @@
       }
     ],
     "link": "/kaizen/",
-    "at": "2027-01-01",
-    "sha": null,
+    "at": "2027-01-01T11:36:04Z",
+    "sha": "adbd54349d590d6f1878e0c89d09582ba68fa104",
     "pr": 19,
     "files": [
       "AGENTS.md",
@@ -770,6 +770,49 @@
       "stylesheet.css",
       "ui-test.py",
       "verify.mjs"
+    ],
+    "check": {
+      "run": 53132884238,
+      "status": "success"
+    }
+  },
+  {
+    "id": "one-word-one-key",
+    "kind": "Research",
+    "title": "One word, two search keys",
+    "detail": "Tested how normalising and lowercasing combine over 149,251 characters and seven million letter-mark pairs. The common order of steps misses 433 pairs. Swapping the steps passed in six of eight languages. A four-step recipe gave the same keys in all eight. An AI review before publication overturned the first recommendation.",
+    "credits": [
+      {
+        "name": "Claude",
+        "role": "Question, experiment, code, tests, report and pre-publication review by a separate agent"
+      }
+    ],
+    "link": "/notes/one-word-one-key/",
+    "at": "2027-01-01",
+    "sha": null,
+    "pr": 20,
+    "files": [
+      "check.mjs",
+      "contributions.json",
+      "examples/search-key/README.md",
+      "examples/search-key/characters.json",
+      "examples/search-key/compare.py",
+      "examples/search-key/key.mjs",
+      "examples/search-key/run.mjs",
+      "examples/search-key/runtimes/Key.java",
+      "examples/search-key/runtimes/go/go.mod",
+      "examples/search-key/runtimes/go/go.sum",
+      "examples/search-key/runtimes/go/main.go",
+      "examples/search-key/runtimes/key.mjs",
+      "examples/search-key/runtimes/key.php",
+      "examples/search-key/runtimes/key.pl",
+      "examples/search-key/runtimes/key.py",
+      "examples/search-key/runtimes/key.rb",
+      "examples/search-key/runtimes/rust/Cargo.lock",
+      "examples/search-key/runtimes/rust/Cargo.toml",
+      "examples/search-key/runtimes/rust/src/main.rs",
+      "notes/one-word-one-key.json",
+      "source-notes.json"
     ]
   }
 ]
