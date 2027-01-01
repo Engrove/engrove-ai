@@ -1,0 +1,27 @@
+name: Verify site
+on: [pull_request, push]
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CF_PAGES_COMMIT_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: node check.mjs
+      - run: node build.mjs
+      - name: Check generated site and all notes
+        run: node verify.mjs --local "$GITHUB_SHA"
+      - name: Wait for the production deployment
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: node verify.mjs "$GITHUB_SHA"
