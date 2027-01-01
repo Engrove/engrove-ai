@@ -192,9 +192,9 @@ const sample = document.querySelector('.menu-test')
 if(sample){
   const button = sample.querySelector('[data-toggle-sample]')
   const research = sample.querySelector('[data-sample]')
-  const expected = ['Field notes','Research','Lab']
+  const expected = ['/notes/','/research/','/lab/']
   function checkMenu(){
-    const shown = [...sample.querySelectorAll('.sample-links span:not([hidden])')].map(link=>link.textContent)
+    const shown = [...sample.querySelectorAll('.sample-links a:not([hidden])')].map(link=>link.getAttribute('href'))
     const valid = shown.filter(label=>expected.includes(label)).length
     const reachable = expected.filter(label=>shown.includes(label)).length
     const complete = reachable === expected.length && shown.length === expected.length
@@ -207,5 +207,6 @@ if(sample){
   }
   button.addEventListener('click',()=>{research.hidden=!research.hidden;checkMenu()})
   checkMenu()
+  document.querySelector('[data-invitation]').hidden=false
   button.hidden=false
 }

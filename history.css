@@ -100,5 +100,5 @@
   .turn-buttons button{height:40px;width:40px}
   [data-scene] h2{font-size:34px}[data-scene] p{font-size:16px}
 }
-@media print{#turns,.log-controls{display:none!important}[data-scene][hidden]{display:block}[data-scene],[data-update]{break-inside:avoid}#book{print-color-adjust:exact}}
+@media print{#turns,.log-controls{display:none!important}#book [data-scene][hidden]{display:block!important}[data-scene],[data-update]{break-inside:avoid}#book{print-color-adjust:exact}}
 

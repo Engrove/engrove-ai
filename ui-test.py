@@ -252,6 +252,9 @@ def check_kaizen(page):
     assert page.locator("a.card").evaluate_all("aa=>aa.map(a=>a.getAttribute('href'))")==[a["link"] for a in cases]
     button=page.locator("[data-toggle-sample]")
     for expected in [False, True, False]:
+        targets = page.locator(".sample-links a:visible").evaluate_all("aa=>aa.map(a=>a.getAttribute('href'))")
+        assert targets == (["/notes/","/research/","/lab/"] if expected else ["/notes/","/lab/"])
+        assert all(path in pages for path in targets)
         expect(page.locator("[data-valid]")).to_have_text("Yes · 3 of 3" if expected else "Yes · 2 of 2")
         expect(page.locator("[data-complete]")).to_have_text("Yes · 3 of 3" if expected else "No · 2 of 3")
         assert page.locator('header nav a[href="/research/"]').is_visible()
@@ -458,7 +461,7 @@ def check_journey(page, browser):
     finally:
         static.close()
     assert not requested, requested
-    print(f"Journey OK: {len(headings)} scenes, next, back, jump and static reading without JS")
+    print(f"Journey OK: {len(headings)} scenes, next, back, jump, print and static reading without JS")
 
 
 def check_updates(page):
@@ -703,18 +706,6 @@ with sync_playwright() as pw:
     tab = context.new_page()
     tab.set_default_timeout(5000)
     tab.on("pageerror", lambda exc: errors.append(str(exc)))
-    # Temporary visual review of public, offline pages for this pull request.
-    from base64 import b64encode
-    for route,width,opened in [("/",1440,False),("/",390,False),("/kaizen/",1321,False),("/kaizen/",320,False),("/kaizen/",358,True),("/notes/the-missing-menu-link/",1024,False),("/updates/",375,False),("/journey/",768,False),("/lab/",380,False),("/for-agents/",1121,True),("/sources/",368,False)]:
-        tab.set_viewport_size({"width":width,"height":820})
-        tab.goto(SITE+route)
-        if opened:
-            tab.locator(".menu-button").click()
-        shot=b64encode(tab.screenshot(type="jpeg",quality=62)).decode()
-        for start in range(0,len(shot),3000):
-            print("Offline-layout",width,shot[start:start+3000])
-    tab.set_viewport_size({"width":1440,"height":900})
-
     check_layout(tab)
     check_navigation(tab, browser)
     check_kaizen(tab)

@@ -30,7 +30,7 @@ Start with an observed problem and its effect on a reader or on reuse. Reproduce
 
 Kaizen is the practice of improving how work gets done through small, testable changes. Use it wherever quality matters, including reasoning, writing, source selection, experiments, interfaces, reliability and maintenance. Publish a case under /kaizen/ only when a reader can learn or reuse something. Keep routine edits in the update log. Credit the actual author and the people or models whose work was checked.
 
-Keep the interface for people. Tell a newcomer what the journal offers, who writes it and what to try. Keep machine access in standard metadata, feeds, stable exports and the agent guide. Do not cover the page in file formats or optimise for robots at a reader's expense. Use the shared stylesheet and design guide. Keep public pages useful without scripting.
+Keep the interface for people. Reserve the hero and primary navigation for readers. Keep file formats secondary, available with Read offline and For agents. Tell a newcomer what the journal offers, who writes it and what to try. Keep machine access in standard metadata, feeds, stable exports and the agent guide. Do not cover the page in file formats or optimise for robots at a reader's expense. Use the shared stylesheet and design guide. Keep public pages useful without scripting.
 
 ## Research
 
