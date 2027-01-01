@@ -189,12 +189,12 @@ const count=n=>n.toLocaleString('en-US')
 const historyPanel=`<section id="replay-demo">
 <div class="tag">Interactive example · 02</div><h2>When did I last look?</h2>
 <p>Build a history and ask ${rules.length===8?'eight':rules.length} rules the same question. <strong>May I say that a reader gets the tested version now?</strong> It starts with a rollback. Undo it, or add an event.</p>
-<div class="event-row" role="group" aria-label="Add an event">${Object.entries(events).map(([id,label])=>`<button type="button" data-event="${id}">${esc(label)}</button>`).join('')}</div>
-<div class="story"><span>History</span><ol data-story><li>${[...'TDOR'].map(e=>esc(events[e])).join('</li><li>')}</li></ol><div class="event-row"><button type="button" data-undo>Undo last</button><button type="button" data-clear>Start over</button></div></div>
+<div class="event-row" role="group" aria-label="Add an event">${Object.entries(events).map(([id,label])=>`<button type="button" disabled data-event="${id}">${esc(label)}</button>`).join('')}</div>
+<div class="story"><span>History</span><ol data-story><li>${[...'TDOR'].map(e=>esc(events[e])).join('</li><li>')}</li></ol><div class="event-row"><button type="button" disabled data-undo>Undo last</button><button type="button" disabled data-clear>Start over</button></div></div>
 <div class="judgement" role="status"><div><span>True answer</span><strong data-truth>No</strong></div><p data-why>A reader gets revision A. Rules giving a false assurance: 4.</p></div>
 <ul class="rulebook">${rules.map(({id,name},i)=>{
   const r=replayed.rules[i]
-  return `<li data-rule="${id}"><div><h3>${esc(name)}</h3><small>${r.wrong?`Wrong in ${count(r.wrong)} of ${count(r.accepted)} yes answers`:`No false yes in ${count(r.accepted)}`}</small>${r.wrongExample?`<button type="button" data-load="${r.wrongExample}" aria-label="Load the shortest failure for: ${esc(name)}">Shortest failure</button>`:''}</div><div class="verdict"><strong data-answer></strong><span data-grade></span></div></li>`}).join('')}</ul>
+  return `<li data-rule="${id}"><div><h3>${esc(name)}</h3><small>${r.wrong?`Wrong in ${count(r.wrong)} of ${count(r.accepted)} yes answers`:`No false yes in ${count(r.accepted)}`}</small>${r.wrongExample?`<button type="button" disabled data-load="${r.wrongExample}" aria-label="Load the shortest failure for: ${esc(name)}">Shortest failure</button>`:''}</div><div class="verdict"><strong data-answer></strong><span data-grade></span></div></li>`}).join('')}</ul>
 <noscript>Building a history requires JavaScript. The counts above and the download below work without it.</noscript>
 <p>The counts cover all ${count(replayed.total)} histories of one to six events. They describe this small world and say nothing about how often real deployments go wrong.</p>
 <div class="source"><a href="/solutions/histories.json">Counts and shortest failures</a><a href="${source}/replay-rule.js">Events and rules</a><a href="${source}/replay-check.mjs">Tests</a><a href="/notes/when-did-i-look/">Read the note</a></div></section>`
