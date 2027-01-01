@@ -451,6 +451,15 @@ def check_journey(page, browser):
     jumps.last.click()
     check_scene(-1)
 
+    page.emulate_media(media="print")
+    try:
+        assert page.locator("#turns").is_hidden()
+        assert page.locator("[data-scene]:visible h2:visible").all_text_contents() == headings
+        assert page.locator("[data-scene]:visible p:visible").count() >= len(headings)
+    finally:
+        page.emulate_media(media="screen")
+    check_scene(-1)
+
     static = browser.new_context(java_script_enabled=False, offline=True, service_workers="block")
     try:
         static.route("**/*", mock)

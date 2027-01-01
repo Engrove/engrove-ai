@@ -100,5 +100,13 @@
   .turn-buttons button{height:40px;width:40px}
   [data-scene] h2{font-size:34px}[data-scene] p{font-size:16px}
 }
-@media print{#turns,.log-controls{display:none!important}#book [data-scene][hidden]{display:block!important}[data-scene],[data-update]{break-inside:avoid}#book{print-color-adjust:exact}}
-
+@media print{
+  #turns,.log-controls{display:none!important}
+  #book{background:white;color:var(--ink);--orange:var(--deep)}
+  #book [data-scene]{display:block!important;box-shadow:none;border-top:1px solid var(--line);padding:16pt 0;min-height:0}
+  [data-scene],[data-update]{break-inside:avoid}
+  #book [data-scene] h2{font-size:25pt;margin:10pt 0}
+  #book [data-scene] p{font-size:12pt;max-width:none}
+  #book .folio span,#book figcaption,#book .chapter-credits,#book .chapter-links a{color:var(--ink)}
+  #book .engraving{height:110pt}
+}
