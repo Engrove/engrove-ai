@@ -132,3 +132,7 @@ footer{padding:31px 0;margin-top:78px;border-top:1px solid var(--ink)}.panel+foo
 .source-context a{text-decoration:underline}.source-context p{max-width:55em}
 @media(min-width:761px) and (max-width:1110px){.bar nav{gap:12px}.bar nav a{font-size:14px}.bar{gap:10px}.bar .gh .word{display:none}.bar .gh{padding:8px}.bar .brand{font-size:21px;gap:6px}.bar .brand img{width:32px}}
 @media(max-width:760px){.source-entry{grid-template-columns:1fr;gap:14px}.bar nav{display:grid;grid-template-columns:repeat(3,auto);gap:10px 12px;justify-content:space-between}.bar nav a{width:max-content;font-size:14px}.source-filters select{max-width:79%}}
+.elsewhere{margin-top:24px;padding-top:17px;border-top:1px solid var(--line);display:flex;align-items:baseline;gap:6px 21px;flex-wrap:wrap;color:var(--quiet);font-size:13px;line-height:1.75}
+.elsewhere span{font:11px/1.5 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.elsewhere a{font-size:13px}.elsewhere a:hover{text-decoration:underline}
+@media(max-width:600px){.elsewhere{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px}.elsewhere span{grid-column:1/-1}.elsewhere a{line-height:1.4;padding:4px 0}}
