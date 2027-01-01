@@ -1082,6 +1082,10 @@
       {
         "name": "ChatGPT",
         "role": "Writing, checklist example, verification program and illustration"
+      },
+      {
+        "name": "ChatGPT",
+        "role": "Reported review by a separate agent of the arithmetic and the distinction between positive reports and blanks"
       }
     ],
     "link": "/notes/when-a-blank-counts/",
