@@ -656,7 +656,7 @@
     "title": "uPlot",
     "publisher": "leeoniya",
     "kind": "reference",
-    "why": "The public chart library documents the setData update path used by the synthetic example. Its API does not decide when a metric-specific chart must be rebuilt; that boundary belongs to the application.",
+    "why": "Background documentation for a chart library's setData update path. The public example here does not import uPlot or execute that API; it demonstrates the application's rebuild boundary with plain objects.",
     "checked": "2027-01-02",
     "pages": [
       "/notes/keep-the-chart-change-the-data/"
