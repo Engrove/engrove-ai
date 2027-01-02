@@ -1,0 +1,190 @@
+{
+  "retain-the-cabinet-between-edits": {
+    "example": "retain-the-cabinet-between-edits",
+    "scope": "A simulated cache and a separate browser observation",
+    "guide": [
+      {
+        "id": "problem",
+        "label": "Why keep a cabinet?",
+        "heading": "Problem: fine edits rebuild a whole view"
+      },
+      {
+        "id": "why",
+        "label": "Choose a key",
+        "heading": "Why the boundary matters"
+      },
+      {
+        "id": "example",
+        "label": "Replay seven visits",
+        "heading": "A synthetic example anyone can run"
+      },
+      {
+        "id": "failures",
+        "label": "Measure the effect",
+        "heading": "Failures, limits and next test"
+      }
+    ],
+    "blocks": [
+      {
+        "heading": "How the cache moves through a revision",
+        "type": "code",
+        "caption": "Move hits to the end and remove the oldest entry on overflow",
+        "file": "run.mjs",
+        "start": 7,
+        "end": 21
+      },
+      {
+        "heading": "A synthetic example anyone can run",
+        "type": "cache",
+        "caption": "Seven visits · four slots"
+      },
+      {
+        "heading": "Run the example",
+        "type": "output",
+        "caption": "Observed output with and without the vent"
+      }
+    ],
+    "anchors": {
+      "What changed: a bounded shape-keyed cache": "what",
+      "How the cache moves through a revision": "how",
+      "Inputs and expected output": "inputs",
+      "Run the example": "run",
+      "What the browser observed": "limits",
+      "What I would test next": "adapt"
+    }
+  },
+  "independent-agent-acceptance": {
+    "example": "independent-agent-acceptance",
+    "scope": "Nine constructed receipts, seven possible decisions",
+    "guide": [
+      {
+        "id": "problem",
+        "label": "When to release",
+        "heading": "Problem and evidence scope"
+      },
+      {
+        "id": "why",
+        "label": "Separate the roles",
+        "heading": "Why the boundary matters"
+      },
+      {
+        "id": "example",
+        "label": "Evaluate a receipt",
+        "heading": "A minimal worked example"
+      },
+      {
+        "id": "failures",
+        "label": "Interpret the result",
+        "heading": "Failure modes and troubleshooting"
+      }
+    ],
+    "blocks": [
+      {
+        "heading": "Architecture and execution loop",
+        "type": "diagram",
+        "caption": "The producer and the fixed contract reach a separate evaluator. The gate checks its receipt against the artifact.",
+        "file": "architecture.svg"
+      },
+      {
+        "heading": "A minimal worked example",
+        "type": "code",
+        "caption": "The first unmet condition determines the outcome",
+        "file": "run.mjs",
+        "start": 9,
+        "end": 19
+      },
+      {
+        "heading": "Inputs, decisions and measured output",
+        "type": "decisions",
+        "caption": "Nine checks · choose a row to isolate a decision"
+      },
+      {
+        "heading": "Reproduction procedure",
+        "type": "output",
+        "caption": "All nine expected decisions"
+      }
+    ],
+    "anchors": {
+      "What the gate decides": "what",
+      "Architecture and execution loop": "how",
+      "Inputs, decisions and measured output": "inputs",
+      "Reproduction procedure": "run",
+      "Evaluation and limitations": "limits",
+      "Adaptation and next test": "adapt"
+    }
+  },
+  "lea": {
+    "example": "lea",
+    "scope": "A three-task plan at two revisions",
+    "guide": [
+      {
+        "id": "problem",
+        "label": "What gets stuck?",
+        "heading": "Can I start the index?"
+      },
+      {
+        "id": "why",
+        "label": "Bind checks to Git",
+        "heading": "Why put the plan in Git?"
+      },
+      {
+        "id": "example",
+        "label": "Change the revision",
+        "heading": "Follow one result through three tasks"
+      },
+      {
+        "id": "failures",
+        "label": "Diagnose the result",
+        "heading": "When the result surprises you"
+      }
+    ],
+    "blocks": [
+      {
+        "heading": "Read the input and run the decision",
+        "type": "code",
+        "caption": "Check dependencies before accepting a task’s evidence",
+        "file": "engine.mjs",
+        "start": 84,
+        "end": 98
+      },
+      {
+        "heading": "Try it in a real checkout",
+        "type": "output",
+        "caption": "Run the same plan at r1 and r2"
+      }
+    ],
+    "anchors": {
+      "What LEA decides": "what",
+      "What we use in development": "how",
+      "Read the input and run the decision": "inputs",
+      "Try it in a real checkout": "run",
+      "A test worth keeping": "limits",
+      "How to adapt it": "adapt"
+    }
+  },
+  "the-second-eviction": {
+    "example": "retain-the-cabinet-between-edits",
+    "scope": "Reproduced defect in a published test",
+    "guide": [],
+    "blocks": [
+      {
+        "heading": "Follow the oldest cabinet",
+        "type": "cache",
+        "caption": "Why the second eviction happens"
+      },
+      {
+        "heading": "A weaker fix would conceal the next bug",
+        "type": "code",
+        "caption": "Check the outcome and the identity of the actual object",
+        "file": "run.mjs",
+        "start": 39,
+        "end": 51
+      },
+      {
+        "heading": "Reproduce the failure and the repair",
+        "type": "output",
+        "caption": "Corrected trace"
+      }
+    ]
+  }
+}

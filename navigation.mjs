@@ -5,13 +5,14 @@ const primary = [
   ['/human-ai/', 'Human + AI'], ['/sources/', 'Sources']
 ]
 const more = [
+  ['/engineering-failures/', 'Engineering Failures'],
   ['/topics/', 'Topics'],
   ['/follow/', 'Follow'],
   ['/journey/', 'Our journey'], ['/updates/', 'Update log'],
   ['/about/', 'About'], ['/privacy/', 'Privacy'], ['/for-agents/', 'For agents']
 ]
 export const sectionLinks = [...primary, ...more]
-const subject = {Kaizen:'/kaizen/','Tech Sheets':'/tech-sheets/', Research:'/research/', 'Human + AI':'/human-ai/'}
+const subject = {'Engineering Failures':'/engineering-failures/',Kaizen:'/kaizen/','Tech Sheets':'/tech-sheets/', Research:'/research/', 'Human + AI':'/human-ai/'}
 export function navigation(path, article) {
   const section = article ? Object.hasOwn(subject,article.category) ? subject[article.category]
     : article.solution ? '/solutions/' : '/notes/' : path

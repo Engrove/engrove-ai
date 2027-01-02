@@ -1,3 +1,4 @@
+import './publication-check.mjs'
 import assert from 'node:assert/strict'
 import {run, benchmark, cases} from './experiment.js'
 
@@ -17,18 +18,7 @@ import './revision-check.mjs'
 
 // Exercise the published evaluator and the Git example on every verification run.
 import {execFileSync} from 'node:child_process'
-import {readdirSync, existsSync} from 'node:fs'
-
-// Every published run.mjs must execute, including newly added examples.
-export const exampleOutput = new Map()
-for (const name of readdirSync('examples').sort()) {
-  const file = 'examples/' + name + '/run.mjs'
-  if (!existsSync(file)) continue
-  const args = name === 'when-rank-fusion-flips' ? ['--check'] : []
-  const output = execFileSync(process.execPath, [file, ...args], {encoding:'utf8'})
-  exampleOutput.set(name, output.trimEnd())
-  console.log('Verified', file)
-}
+import './examples-checked.mjs'
 for(const file of ['test.mjs','snapshot-test.mjs']){
   execFileSync(process.execPath,['examples/lea/'+file],{stdio:'inherit'})
 }

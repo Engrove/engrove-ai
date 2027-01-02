@@ -147,6 +147,45 @@ def article_fixture():
             "/favicon.ico": ("image/x-icon","")}
 
 
+def workbench_fixture(slug):
+    html = Path('dist/tech-sheets', slug, 'index.html').read_text()
+    trace = re.search(r'<div class="trace" .*?</table></div></div>', html, re.S)[0]
+    script = re.search(r'src="(/static/[a-f0-9]+/workbench.js)"', html)[1]
+    page = f'''<!doctype html><meta charset="utf-8"><title>Trace test</title>
+    <link rel="stylesheet" href="/stylesheet.css"><main>{trace}</main>
+    <script src="/observe.js"></script><script type="module" src="{script}"></script>'''
+    observer = '''
+    document.addEventListener('click',e=>{
+      const b=e.target.closest('button')
+      if(!b)return
+      const step=b.dataset.step
+      const state=document.body.dataset
+      const target=step===undefined?[...document.querySelectorAll('tbody button')].indexOf(b):
+        step==='0'?0:Number(state.expected||0)+Number(step)
+      state.expected=String(target)
+      const seen=new Set(JSON.parse(state.seen||'[]'))
+      seen.add(step===undefined?'row'+target:'step'+step)
+      state.seen=JSON.stringify([...seen])
+    },true)
+    '''
+    return {'/':('text/html',page),'/observe.js':('text/javascript',observer),
+            script:('text/javascript',Path('dist'+script).read_text()),
+            '/stylesheet.css':('text/css',Path('dist/stylesheet.css').read_text()),
+            '/favicon.ico':('image/x-icon','')}
+
+
+def check_bench(exe, folder, slug, size):
+    out = folder / slug
+    out.mkdir()
+    rows = run(exe, out, workbench_fixture(slug), 'workbench')
+    states = [shot['value'] for row in rows for shot in row['metadata'].get('snapshots', [])
+              if shot.get('name') == 'bench' and shot['value']['ready']]
+    controls = {'step1','step-1','step0'} | {'row'+str(i) for i in range(size)}
+    if not states or set(states[-1]['seen']) != controls or {s['current'] for s in states} != set(range(size)):
+        raise AssertionError('Incomplete trace for '+slug)
+    print(f'Bombadil 0.9.0 {slug}: {len(states)} states, {len(controls)} controls exercised')
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
@@ -179,3 +218,6 @@ if __name__ == "__main__":
         if {s["expanded"] for s in states if s["toggled"]} != {False, True}:
             raise AssertionError("Disclosure must open and close")
         print(f"Bombadil 0.9.0 articles: {len(states)} states, {len(clicks)} cases and feedback disclosure exercised")
+
+        check_bench(exe, folder, 'retain-the-cabinet-between-edits', 7)
+        check_bench(exe, folder, 'independent-agent-acceptance', 9)

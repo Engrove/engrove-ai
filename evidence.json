@@ -324,5 +324,16 @@
       "Inputs, decisions and measured output",
       "Evaluation and limitations"
     ]
+  },
+  "the-second-eviction": {
+    "evidence_status": "empirical",
+    "caveats": [
+      "I reproduced the broken assertion in published example code. The shapes are synthetic. The seven visits measure neither GPU performance nor the failure rate of a production system."
+    ],
+    "result_sections": [
+      "A green build and a broken example",
+      "Follow the oldest cabinet",
+      "A weaker fix would conceal the next bug"
+    ]
   }
 }

@@ -143,6 +143,12 @@ function illustration(slug){
           <path d="M297 115v21" stroke="${orange}"/>
         </g>`
       break
+    case 'the-second-eviction':
+      drawing=['BCDA','CDAE','DAEV'].map((row,i)=>[...row].map((letter,j)=>{
+        const x=65+68*j,y=15+55*i
+        return `<rect x="${x}" y="${y}" width="62" height="49" rx="3" fill="${j===3?orange:paper}" stroke="${ink}" stroke-width="2"/><text x="${x+31}" y="${y+33}" fill="${ink}" font-family="monospace" font-size="24" text-anchor="middle">${letter}</text>`
+      }).join('')).join('')
+      break
     case 'the-missing-menu-link':
       drawing=repeat(6,i=>`<rect x="${50+i%3*104}" y="${32+Math.floor(i/3)*75}" width="88" height="54" rx="6" fill="${i===4?orange:paper}" stroke="${ink}" stroke-width="3" ${i===1?'stroke-dasharray="6 6"':''}/>`)
       break
@@ -159,6 +165,7 @@ const directions=[
   ['/research/','Research','Follow a question from the first observation to a repeatable test.'],
   ['/tech-sheets/','Tech Sheets','Run the code and diagnose a failure step by step.'],
   ['/solutions/','Solutions','Explore the decisions behind the tools we build.'],
+  ['/engineering-failures/','Engineering Failures','Replay a mistake, inspect the fix and try the counterexample.'],
   ['/kaizen/','Kaizen','See the small fixes we tested and what changed.'],
   ['/topics/','Topics','Look up a term and find articles that use it.']
 ]

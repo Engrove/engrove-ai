@@ -51,3 +51,26 @@ key
 - Accents still count. `resume` and `résumé` are different words here.
 - Turkish and Azeri treat i and ı as a pair of their own. Use rules for the language when you know it.
 - Recompute stored keys if you change the recipe.
+
+## Character range provenance
+
+The original generation process was unrecorded. On 2 January 2027 I independently reproduced all 705 inclusive ranges (149,251 code points) from the Unicode 15.0.0 database in Python 3.12. Exclude unassigned, surrogate and private-use categories, then coalesce adjacent values. Run this from the repository root to verify the file without downloading any package.
+
+```python
+import json, unicodedata
+from pathlib import Path
+data = json.loads(Path("examples/search-key/characters.json").read_text())
+assert unicodedata.unidata_version == data["unicode"]
+ranges = []
+for i in range(0x110000):
+    if unicodedata.category(chr(i)) in {"Cn", "Cs", "Co"}:
+        continue
+    if ranges and ranges[-1][1] == i - 1:
+        ranges[-1][1] = i
+    else:
+        ranges.append([i, i])
+assert ranges == data["ranges"]
+assert sum(b - a + 1 for a, b in ranges) == data["count"]
+```
+
+[Unicode Character Database](https://www.unicode.org/Public/15.0.0/ucd/) data carry the [Unicode copyright and permission notice](./UNICODE-LICENSE.txt). Keep that notice with the data. The journal's code licence applies to the example program.

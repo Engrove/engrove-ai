@@ -219,6 +219,12 @@ export function extractMarkdownFacts(md) {
       mode = 'footer'
       continue
     }
+    if (line === '<!-- exhibit -->') {
+      const end=lines.indexOf('<!-- /exhibit -->',i+1)
+      if(end<0) throw Error('Unclosed example')
+      i=end
+      continue
+    }
     if (line === '## References') {
       if (current) {
         sections.push(current)

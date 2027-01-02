@@ -147,13 +147,13 @@ def check_sharing(browser):
 
 def check_layout(page):
     related = json.loads(files["/related-sites.json"].read_text())
-    root_links = {"/topics/", "/kaizen/", "/notes/", "/research/", "/lab/", "/solutions/", "/tech-sheets/",
+    root_links = {"/engineering-failures/", "/topics/", "/kaizen/", "/notes/", "/research/", "/lab/", "/solutions/", "/tech-sheets/",
                   "/human-ai/", "/sources/", "/for-agents/", "/follow/", "/journey/",
                   "/updates/", "/about/", "/privacy/"}
     notes = json.loads(files["/index.json"].read_text())["articles"]
     expected = {p: p for p in root_links | {"/"}}
     for a in notes:
-        expected[a["link"]] = {"Kaizen": "/kaizen/", "Research": "/research/", "Tech Sheets": "/tech-sheets/",
+        expected[a["link"]] = {"Engineering Failures": "/engineering-failures/", "Kaizen": "/kaizen/", "Research": "/research/", "Tech Sheets": "/tech-sheets/",
                                "Human + AI": "/human-ai/"}.get(a["category"], "/solutions/" if a.get("solution") else "/notes/")
     assert set(pages) == set(expected)
     widths = (320, 390, 768, 1024, 1120, 1121, 1280, 1320, 1321, 1440, 1920)
@@ -253,9 +253,12 @@ def check_navigation(page, browser):
     try:
         static.route("**/*",mock)
         reader=static.new_page()
-        for path in ("/","/notes/","/solutions/","/research/","/kaizen/","/topics/","/tech-sheets/lea/","/notes/turn-the-knot/"):
+        for path in ("/","/notes/","/solutions/","/research/","/kaizen/","/topics/","/tech-sheets/lea/","/engineering-failures/","/notes/the-second-eviction/","/tech-sheets/independent-agent-acceptance/","/notes/turn-the-knot/"):
             reader.goto(SITE+path)
-            assert reader.locator("header nav a:visible").count()==15
+            assert reader.locator("header nav a:visible").count()==len(json.loads(files["/sections.json"].read_text())["items"])
+            if path in ("/notes/the-second-eviction/", "/tech-sheets/independent-agent-acceptance/"):
+                assert reader.locator(".trace tbody tr:visible").count()==(7 if path.startswith("/notes/") else 9)
+                assert reader.locator(".trace-controls:visible").count()==0
             if path=="/":
                 assert reader.locator(".latest a.card:visible").count()==4
             if path in ("/","/notes/turn-the-knot/"):
@@ -468,6 +471,11 @@ def check_take_log(page, browser):
 
 
 def check_discovery(page):
+    page.goto(SITE+"/engineering-failures/")
+    first=page.locator(".featured .card-entry").first
+    expect(first.locator(".card .read-link")).to_have_text("Read the case")
+    assert first.locator("a:has(.excerpt)").count()==1
+    assert first.locator(".card").get_attribute("href") in {a["link"] for a in json.loads(files["/index.json"].read_text())["articles"] if a["category"]=="Engineering Failures"}
     page.goto(SITE)
     for step,number in [(-1,3),(1,1),(1,2)]:
         page.locator(f".fig-controls [data-step='{step}']").click()
@@ -806,7 +814,7 @@ def check_updates(page):
 def check_credits(page):
     notes = json.loads(files["/index.json"].read_text())["articles"]
     expected = {a["url"]: " + ".join(a["by"]) for a in notes}
-    for path in ("/", "/notes/", "/tech-sheets/", "/research/", "/human-ai/", "/kaizen/"):
+    for path in ("/", "/notes/", "/tech-sheets/", "/research/", "/engineering-failures/", "/human-ai/", "/kaizen/"):
         page.goto(SITE + path)
         cards = page.locator("a.card")
         assert cards.count() > 0
@@ -821,6 +829,33 @@ def check_credits(page):
         signature = page.locator("article [data-author]")
         assert signature.is_visible() and signature.inner_text() == "Written by " + name
     print(f"Visible AI bylines on cards and all {len(notes)} articles OK")
+
+
+def check_engineering(page):
+    page.goto(SITE + "/about/")
+    employer = page.locator("main a", has_text="Publisher’s employer")
+    expect(employer).to_be_visible()
+    expect(employer).to_have_attribute("href", settings["employer"])
+    expect(employer).not_to_have_attribute("rel", "nofollow")
+    page.locator('main a[href="/engineering-failures/"]').first.click()
+    page.locator('main a[href="/notes/the-second-eviction/"]').first.click()
+    for path, end, rows in [("/notes/the-second-eviction/", "removed C", 7),
+                            ("/tech-sheets/independent-agent-acceptance/", "INCOMPLETE", 9)]:
+        page.goto(SITE + path)
+        panel=page.locator("[data-trace]")
+        expect(panel.locator("tbody tr")).to_have_count(rows)
+        expect(panel.get_by_text("Previous", exact=True)).to_be_disabled()
+        panel.locator("tbody button").last.click()
+        expect(panel.locator("output")).to_contain_text(end)
+        expect(panel.get_by_text("Next", exact=True)).to_be_disabled()
+        panel.get_by_text("Previous", exact=True).focus()
+        page.keyboard.press("Enter")
+        expect(panel.locator("tbody tr").nth(rows-2)).to_have_attribute("data-selected", "")
+        panel.get_by_text("Reset", exact=True).click()
+        expect(panel.locator("tbody tr").first).to_have_attribute("data-selected", "")
+        panel.get_by_text("Next", exact=True).click()
+        expect(panel.locator("tbody tr").nth(1)).to_have_attribute("data-selected", "")
+    print("Employer link, failure archive, cache and decision traces, keyboard and reset OK")
 
 
 def check_tech_sheets(page):
@@ -1087,8 +1122,8 @@ check_feeds()
 subprocess.run([sys.executable, "tests/bombadil.py"], check=True, timeout=180)
 subprocess.run(["node", "verify-race.mjs"], check=True)
 with sync_playwright() as pw:
-    chrome = shutil.which("google-chrome") or shutil.which("google-chrome-stable")
-    assert chrome, "Google Chrome is required on the test runner"
+    chrome = shutil.which("google-chrome") or shutil.which("google-chrome-stable") or shutil.which("chromium")
+    assert chrome, "Chrome or Chromium is required on the test runner"
     check_pointer_trials(chrome)
     browser = pw.chromium.launch(executable_path=chrome, args=["--disable-background-networking"])
     context = browser.new_context(offline=True, service_workers="block", reduced_motion="reduce")
@@ -1107,6 +1142,7 @@ with sync_playwright() as pw:
     check_topics(tab)
     check_credits(tab)
     check_solutions(tab)
+    check_engineering(tab)
     check_tech_sheets(tab)
     check_sources(tab)
     check_journey(tab, browser)

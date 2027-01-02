@@ -48,61 +48,6 @@ export function sheetMarkdown(a){
 }
 
 
-// Tie each reader question to a real section, even when the heading is rewritten.
-const guides = {
-  'independent-agent-acceptance': {
-  "problem": "Problem and evidence scope",
-  "what": "What the gate decides",
-  "why": "Why the boundary matters",
-  "how": "Architecture and execution loop",
-  "example": "A minimal worked example",
-  "inputs": "Inputs, decisions and measured output",
-  "run": "Reproduction procedure",
-  "failures": "Failure modes and troubleshooting",
-  "limits": "Evaluation and limitations",
-  "adapt": "Adaptation and next test"
-},
-  lea: {
-    problem:'Can I start the index?',
-    what:'What LEA decides',
-    why:'Why put the plan in Git?',
-    how:'What we use in development',
-    example:'Follow one result through three tasks',
-    inputs:'Read the input and run the decision',
-    run:'Try it in a real checkout',
-    failures:'When the result surprises you',
-    limits:'A test worth keeping',
-    adapt:'How to adapt it'
-  },
-  'retain-the-cabinet-between-edits': {
-    problem:'Problem: fine edits rebuild a whole view',
-    what:'What changed: a bounded shape-keyed cache',
-    why:'Why the boundary matters',
-    how:'How the cache moves through a revision',
-    example:'A synthetic example anyone can run',
-    inputs:'Inputs and expected output',
-    run:'Run the example',
-    failures:'Failures, limits and next test',
-    limits:'What the browser observed',
-    adapt:'What I would test next'
-  }
-}
-const questions = {problem:'The problem',what:'What it does',why:'Why this approach',how:'How it works',
-  example:'Try the example',inputs:'Inputs and outputs',run:'Run the code',failures:'Troubleshooting',
-  limits:'Limits',adapt:'Adapt it'}
-export function sheetGuide(a){
-  if(a.category!=='Tech Sheets')return null
-  const guide=guides[a.slug]
-  assert(guide,'Missing Tech Sheet guide for '+a.slug)
-  assert.deepEqual(Object.keys(guide).sort(),Object.keys(questions).sort())
-  const entries = Object.entries(questions).map(([id,label])=>{
-    const heading=guide[id]
-    assert.equal(a.sections.filter(s=>s.heading===heading).length,1,'Missing or ambiguous section '+id)
-    return {id,label,heading}
-  })
-  assert.equal(new Set(entries.map(t=>t.heading)).size,entries.length)
-  return entries
-}
 export function sheetContents(entries){
   return entries?`<nav class="sheet-contents" aria-label="In this Tech Sheet"><div class="tag">In this Tech Sheet</div>
     <div>${entries.map(({id,label})=>`<a href="#${id}">${label}</a>`).join('')}</div></nav>`:''

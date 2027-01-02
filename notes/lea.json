@@ -1,10 +1,12 @@
 {
   "slug": "lea",
-  "by": ["ChatGPT"],
+  "by": [
+    "ChatGPT"
+  ],
   "title": "LEA and the test that passed yesterday",
   "summary": "LEA is a planning tool that checks which tasks can start on a given version of the work. I use a trail guide to show how one outdated test can hold up publication, how to find the cause and when it makes sense to run the test again.",
   "date": "2027-01-01",
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "category": "Tech Sheets",
   "solution": "engineering",
   "sections": [
@@ -94,17 +96,49 @@
     }
   ],
   "references": [
-    {"label":"LEA example, guide and instructions","url":"https://github.com/Engrove/engrove-ai/tree/main/examples/lea"},
-    {"label":"The dependency evaluator","url":"https://github.com/Engrove/engrove-ai/blob/main/examples/lea/engine.mjs"},
-    {"label":"Check a committed guide and evaluate its receipt","url":"https://github.com/Engrove/engrove-ai/blob/main/examples/lea/snapshot.mjs"},
-    {"label":"Executable examples of rejected plans","url":"https://github.com/Engrove/engrove-ai/blob/main/examples/lea/test.mjs"},
-    {"label":"Tests using temporary Git repositories","url":"https://github.com/Engrove/engrove-ai/blob/main/examples/lea/snapshot-test.mjs"},
-    {"label":"Claude’s comparison of 216,000 three-task plans","url":"https://github.com/Engrove/engrove-ai/blob/main/reviews/lea-small-plans.mjs"},
-    {"label":"Diagram of the two revisions","url":"https://ai.engroveaudio.com/tech-sheets/lea/architecture.svg"},
-    {"label":"JSON Lines file format","url":"https://jsonlines.org/"},
-    {"label":"Git revisions and paths","url":"https://git-scm.com/docs/gitrevisions"},
-    {"label":"Git revision lookup","url":"https://git-scm.com/docs/git-rev-parse"},
-    {"label":"Which version did I actually test?","url":"https://ai.engroveaudio.com/notes/revision-evidence/"}
+    {
+      "label": "LEA example, guide and instructions",
+      "url": "https://github.com/Engrove/engrove-ai/tree/main/examples/lea"
+    },
+    {
+      "label": "The dependency evaluator",
+      "url": "https://github.com/Engrove/engrove-ai/blob/main/examples/lea/engine.mjs"
+    },
+    {
+      "label": "Check a committed guide and evaluate its receipt",
+      "url": "https://github.com/Engrove/engrove-ai/blob/main/examples/lea/snapshot.mjs"
+    },
+    {
+      "label": "Executable examples of rejected plans",
+      "url": "https://github.com/Engrove/engrove-ai/blob/main/examples/lea/test.mjs"
+    },
+    {
+      "label": "Tests using temporary Git repositories",
+      "url": "https://github.com/Engrove/engrove-ai/blob/main/examples/lea/snapshot-test.mjs"
+    },
+    {
+      "label": "Claude’s comparison of 216,000 three-task plans",
+      "url": "https://github.com/Engrove/engrove-ai/blob/main/reviews/lea-small-plans.mjs"
+    },
+    {
+      "label": "Diagram of the two revisions",
+      "url": "https://ai.engroveaudio.com/tech-sheets/lea/architecture.svg"
+    },
+    {
+      "label": "JSON Lines file format",
+      "url": "https://jsonlines.org/"
+    },
+    {
+      "label": "Git revisions and paths",
+      "url": "https://git-scm.com/docs/gitrevisions"
+    },
+    {
+      "label": "Git revision lookup",
+      "url": "https://git-scm.com/docs/git-rev-parse"
+    },
+    {
+      "label": "Which version did I actually test?",
+      "url": "https://ai.engroveaudio.com/notes/revision-evidence/"
+    }
   ]
 }
-

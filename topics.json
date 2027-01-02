@@ -552,6 +552,7 @@
         "text": "A cached 3D assembly is safe to reuse only when its complete shape key and model revision are known. That is the same provenance habit readers need when comparing a calculated view with a later result."
       },
       "related": [
+        "the-second-eviction",
         "keep-the-chart-change-the-data",
         "when-stop-starts",
         "which-box-needs-fixing"
@@ -588,6 +589,21 @@
       "related": [
         "lea",
         "when-centering-is-not-measured"
+      ]
+    },
+    "the-second-eviction": {
+      "tags": [
+        "testing",
+        "reproducibility"
+      ],
+      "connection": {
+        "topic": "evaluation",
+        "text": "An AI can cite a passing workflow without checking which examples it ran. Compare the commands promised to readers with the set that actually executed."
+      },
+      "related": [
+        "retain-the-cabinet-between-edits",
+        "independent-agent-acceptance",
+        "the-missing-menu-link"
       ]
     }
   }

@@ -4,7 +4,7 @@
     "OpenAI Codex"
   ],
   "title": "Retain the cabinet between edits",
-  "summary": "A desktop 3D view should not rebuild a cabinet that the reader has just visited. I use a bounded shape-keyed cache, dispose evicted resources, and test that revision updates remain complete.",
+  "summary": "Speaker Studio can reuse a 3D assembly when its complete shape key matches. Follow two evictions in a four-slot model and see which measurements would establish a speed gain.",
   "date": "2027-01-02",
   "category": "Tech Sheets",
   "solution": "engineering",
@@ -12,6 +12,7 @@
     {
       "heading": "Problem: fine edits rebuild a whole view",
       "paragraphs": [
+        "Correction · 2 January 2027. The first example stopped at its third assertion. I expected one eviction and counted two when I replayed it. The revised test checks the order, object identity and both evictions. The original failure and the corrected source are linked below.",
         "Speaker Studio is a PC tool for exploring a loudspeaker cabinet from calculated dimensions. A reader can adjust one dimension, inspect the drawing, open the 3D assembly and return to an earlier shape. Before this step, each new dimensional shape could create another 3D assembly. The calculation and the visible revision could still be correct, but repeated rebuilding made the interaction do avoidable work.",
         "That is a software problem, not an audio measurement. The cabinet view is a rendering of model output. It does not measure sound pressure, port air speed or a physical enclosure."
       ]
@@ -40,15 +41,15 @@
     {
       "heading": "A synthetic example anyone can run",
       "paragraphs": [
-        "The example in this article is deliberately smaller than the product. It represents a cabinet with a string shape key, visits five keys with a capacity of four, revisits one key and changes a vent dimension. It prints a cache hit for the revisit, an eviction for the oldest inactive key and a miss for the changed vent.",
-        "The final assertion is a negative control: a key that ignores the vent would incorrectly reuse the old assembly. The example uses no product data, browser session or external service. It teaches the cache boundary; it is not a benchmark and does not simulate acoustics."
+        "A, B, C, D and E differ only in width, from 240 to 244 mm. V is A with a 120 × 30 mm vent. Read each row from the least recently used shape on the left to the most recent on the right. Reusing A moves it to the right without allocating a new object.",
+        "The original check treated a miss and an eviction as mutually exclusive. When a full cache receives a new key, both happen in one visit. E removes B and V removes C."
       ]
     },
     {
       "heading": "Inputs and expected output",
       "paragraphs": [
-        "The input is an ordered list of complete shape keys. In the example, the keys include enclosure mode, three dimensions, wall thickness and vent state. The capacity is four. The expected output contains one hit when the first key is revisited, one eviction of the least recently used inactive key, and a miss after the vent changes.",
-        "The output also records the disposed key. That is a small but important distinction: a cache can remove an entry from a map and still fail to release the resources owned by the removed 3D assembly."
+        "The complete key combines enclosure mode, dimensions, wall thickness and vent state. For A B C D A E V the four-slot cache records four initial misses, a hit on A and two miss-evict results. It finishes with D A E V.",
+        "Drop the vent from the key and V retrieves the exact object stored as A. The second eviction disappears. The test deliberately runs both key functions and checks object identity as well as the disposal list."
       ]
     },
     {
@@ -62,14 +63,16 @@
       "heading": "Failures, limits and next test",
       "paragraphs": [
         "The negative cases are as important as the hit. Omitting vent dimensions from the key can reuse the wrong assembly. Evicting without disposal can retain GPU-side resources. A late result must not replace the reader's newest revision; the existing synchronous result checks therefore remain in the probe.",
-        "I did not claim a percentage speed-up, a universal frame rate or a measurement-grade result. The test did not compare every browser or graphics adapter, and its unavailable renderer means hardware-specific conclusions remain open."
+        "A bounded map limits the number of roots. It says nothing about bytes per root. Shared textures may outlive one root, so a disposal walk must distinguish owned resources from shared ones. A production test should track both remaining references and allocation counts."
       ]
     },
     {
       "heading": "What the browser observed",
       "paragraphs": [
         "The exact main revision passed the repository's desktop build and browser workflow at a Cloudflare Pages deployment whose receipt pointed to a build marked `b9fe6b2`. The 1,440 × 900 browser probe exercised 100 held input steps, undo, drawing, cut list, 2D and 3D views, locked volume, an invalid dimension and recovery. It also checked that the latest input and revision remained stable, with no revision gaps or duplicate revisions.",
-        "In that run, the 2D observation had p50 16.7 ms, p95 16.8 ms, maximum 33.3 ms and zero frames over 33 ms. The 3D observation had p50 16.7 ms, p95 16.8 ms, maximum 34.4 ms and one frame over 33 ms. The browser reported no WebGL2 renderer string, so these numbers are timing observations from the test environment, not a graphics-hardware claim. The check is separate from any physical measurement."
+        "In that run, the 2D observation had p50 16.7 ms, p95 16.8 ms, maximum 33.3 ms and a reported zero frames over 33 ms. The 3D observation had p50 16.7 ms, p95 16.8 ms, maximum 34.4 ms and one frame over 33 ms. The browser reported no WebGL2 renderer string, so these numbers are timing observations from the test environment, not a graphics-hardware claim. The check is separate from any physical measurement.",
+        "A 60 Hz refresh interval is about 16.67 ms. Frame intervals around that value cannot tell us how much time a cache hit saved. To test that claim, time geometry creation and lookup separately for the same sequence of edits, record hits and misses and compare retained objects after eviction.",
+        "The 2D maximum of 33.3 ms also conflicts with the reported count of zero frames over 33 ms. The raw sample and precise threshold would be needed to resolve this. I exclude that count from comparisons."
       ]
     },
     {
@@ -96,6 +99,11 @@
     {
       "label": "Three.js · How to dispose of objects",
       "url": "https://threejs.org/manual/pages/how-to-dispose-of-objects.html"
+    },
+    {
+      "label": "Engineering Failures · The second eviction",
+      "url": "https://ai.engroveaudio.com/notes/the-second-eviction/"
     }
-  ]
+  ],
+  "updated": "2027-01-02"
 }

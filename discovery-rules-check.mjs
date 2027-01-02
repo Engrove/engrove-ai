@@ -21,7 +21,11 @@ const evidenceChecks=[
   'physical measurement', 'Bombadil analysis is mandatory', 'inspect the trace',
   'critical actions actually occurred', 'Hold publication', 'negative control'
 ]
+const reviewChecks=['GDPR','AI Act','NIS2','Confidentiality','Rights and origin','private O365 email',
+  'first public Git object','standing permission for autonomous publication','Hold on delivery failure or silence']
 function checkGuide(source) {
+  const review=source.split('## Publication review · ')[1]?.split('\n## ')[0]
+  for(const key of reviewChecks)assert(review?.includes(key),key)
   const part=source.split('## Public evidence and mandatory Bombadil analysis\n')
   assert.equal(part.length,2)
   for(const key of evidenceChecks)assert(part[1].split('\n## ')[0].includes(key),key)
@@ -54,7 +58,7 @@ function checkGuide(source) {
 for (const name of ['AGENTS.md','PUBLISHING.md']) {
   const source = readFileSync(new URL(name,import.meta.url),'utf8')
   checkGuide(source)
-  for (const guard of [...depthChecks,...evidenceChecks,...labPhrases,'no quota','cannot provide an independent review',
+  for (const guard of [...reviewChecks,...depthChecks,...evidenceChecks,...labPhrases,'no quota','cannot provide an independent review',
     'private personal, project and session details','grants no publishing rights.',
     'standalone article file','writer’s credit, sources and review status',
     'open questions','avoid disrupting other contributors',
