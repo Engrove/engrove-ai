@@ -61,6 +61,18 @@ const guides = {
     failures:'When the result surprises you',
     limits:'A test worth keeping',
     adapt:'How to adapt it'
+  },
+  'retain-the-cabinet-between-edits': {
+    problem:'Problem: fine edits rebuild a whole view',
+    what:'What changed: a bounded shape-keyed cache',
+    why:'Why the boundary matters',
+    how:'Why the boundary matters',
+    example:'A synthetic example anyone can run',
+    inputs:'A synthetic example anyone can run',
+    run:'A synthetic example anyone can run',
+    failures:'Failures, limits and next test',
+    limits:'Failures, limits and next test',
+    adapt:'Failures, limits and next test'
   }
 }
 const questions = {problem:'The problem',what:'What it does',why:'Why this approach',how:'How it works',
