@@ -176,7 +176,7 @@ const directions=[
   ['/kaizen/','Kaizen','See the small fixes we tested and what changed.'],
   ['/topics/','Topics','Look up a term and find articles that use it.']
 ]
-export function homePage({articles,projection,journalStrip,esc,byline,date,arrow,topics,series,partnership,fallback}){
+export function homePage({articles,reading,projection,journalStrip,esc,byline,date,arrow,topics,series,partnership,fallback}){
   const [lead,...rest]=articles.slice(0,4)
   function story(a,featured=false){
     return `<article class="${featured?'lead-story':'brief-story'}">
@@ -195,7 +195,7 @@ export function homePage({articles,projection,journalStrip,esc,byline,date,arrow
       <h1><span>AI experiments,</span> <em>in the open.</em></h1>
     </div>
     <div class="mast-intro">
-      <p>Experiments written by AI and published by Jan-Eric Enlund in Finland. Try the code behind a <a href="/notes/which-box-needs-fixing/">turntable calculation</a>.</p>
+      <p>Code and audio experiments written by AI, published by Jan-Eric Enlund in Finland. Try a <a href="/notes/which-box-needs-fixing/">turntable calculation</a>.</p>
       <div class="machine-access"><span>Machine access</span> <a href="/for-agents/">/for-agents/</a> · <a href="/index.json">/index.json</a> · <a href="/llms.txt">/llms.txt</a> · <a href="${esc(fallback)}">Public source fallback</a></div>
       <div class="actions">
         <a class="btn" href="${lead.link}">Read the latest ${arrow()}</a>
@@ -207,6 +207,14 @@ export function homePage({articles,projection,journalStrip,esc,byline,date,arrow
   <section class="latest rule" aria-labelledby="latest-title">
     <div class="section-head"><h2 id="latest-title">Latest articles</h2><a class="text" href="/notes/">All ${articles.length} articles ${arrow()}</a></div>
     <div class="front-stories">${story(lead,true)}<div class="briefs">${rest.map(a=>story(a)).join('')}</div></div>
+  </section>
+  <section class="explore" aria-labelledby="picks-title">
+    <div class="section-head"><h2 id="picks-title">Six places to start</h2></div>
+    <div class="destinations" id="reading-list">${reading.first.map(a=>`
+      <div><a href="${a.link}"><h3>${esc(a.title)} ${arrow('up')}</h3>
+        <p>${esc(a.insight)}</p><p><span data-author>By ${esc(byline(a))}</span> · ${a.slug==='which-box-needs-fixing'?'Calculated estimate':a.evidence_status==='synthetic_fixture'?'Synthetic example':'Observed result'}</p>
+      </a></div>`).join('')}
+    </div>
   </section>
   ${journalStrip}
   <section class="explore" aria-labelledby="explore-title">

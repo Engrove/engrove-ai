@@ -359,9 +359,17 @@ def check_front_page(page):
         assert row.evaluate("el=>el.scrollWidth<=el.clientWidth+1")
         assert page.locator(".hero h1").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
         assert page.locator(".latest").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+    picks=page.locator("#reading-list a")
+    assert picks.count()==6
+    expect(picks.filter(has_text="Which box needs fixing?")).to_contain_text("Calculated estimate")
+    assert len(set(picks.evaluate_all(hrefs)))==6
     page.locator(".machine-access a").first.click()
     page.wait_for_url(SITE+"/for-agents/")
     assert page.locator(".agent-files a code").first.inner_text()=="/index.json"
+    assert page.locator("[data-reading]").count()==len(notes)
+    page.locator("main a[href='#articles']").click()
+    expect(page.locator("#articles")).to_be_in_viewport()
+    expect(page.locator("[data-reading] a").first).to_be_visible()
     assert page.locator(".agent-pages a").count()==len(json.loads(files["/sections.json"].read_text())["items"])
     page.goto(SITE)
     page.locator(".hero a.btn").click()

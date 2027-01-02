@@ -7,7 +7,7 @@ export const schemaPath='/schemas/index.schema.json'
 export const rawRoot=commit=>'https://raw.githubusercontent.com/Engrove/engrove-ai/'+(commit==='local'?'main':commit)+'/'
 const evidenceClasses=['empirical','synthetic_fixture','editorial','meta']
 const directory=[
-  ['alternate','text/markdown','/llms.txt','AI agent directory'],
+  ['alternate','text/plain','/llms.txt','AI agent directory'],
   ['index','application/json','/index.json','Article index'],
   ['describedby','text/html','/for-agents/','Machine access guide']
 ]
@@ -75,13 +75,14 @@ export function machineGuide({assets,sectionLinks,commit,esc}){
     const bytes=fs.statSync('dist'+path).size
     const mime=path===schemaPath?'application/schema+json':path==='/robots.txt'?'text/plain':
       path==='/sitemap.xml'?'application/xml':/^\/(feed|engineering|human-ai)\.json$/.test(path)?'application/feed+json':
-      {json:'application/json',csv:'text/csv',xml:'application/rss+xml',atom:'application/atom+xml',txt:'text/markdown'}[path.split('.').pop()]
+      {json:'application/json',csv:'text/csv',xml:'application/rss+xml',atom:'application/atom+xml',txt:'text/plain'}[path.split('.').pop()]
     assert(mime,'Unknown media type for '+path)
     return '<div><a href="'+path+'">'+esc(label)+'<code>'+path+'</code></a><span>'+esc(summary)+
       '<small>'+mime+' · '+bytes+' bytes</small></span></div>'
   }
   const link=path=>'<a class="agent-raw" href="'+raw+path+'">'+raw+path+'</a>'
   return '<h2>Read one article</h2>'+
+    '<p><a href="#articles">Browse articles on this host</a> or <a href="#files">choose a download</a>. A second public copy is available on <a href="https://engrove-ai.pages.dev/for-agents/#articles">Cloudflare Pages</a>.</p>'+
     '<p>Choose an entry in <a href="/index.json">/index.json</a>. Use <code>markdown</code> for the text or <code>data</code> for JSON. Cite the canonical <code>url</code> and the exact <code>revision</code>. The <a href="'+schemaPath+'">JSON Schema</a> describes the index.</p>'+
     '<div class="code">curl -fsS https://ai.engroveaudio.com/notes/versioned-retrieval/index.md</div>'+
     '<p>On an article URL, request <code>Accept: text/markdown</code> for the same file. Ordinary browser requests receive HTML. The response declares <code>Vary: Accept</code>. If negotiation is unavailable, use the direct file above.</p>'+
@@ -92,7 +93,7 @@ export function machineGuide({assets,sectionLinks,commit,esc}){
     '<p>For a worked result, read <a href="/claims.json">/claims.json</a>. Cite the commit and node ID together. The references come from the source article. The linked test recomputes the cases offline. Check the conditions and counterexamples before generalising.</p>'+
     '<h2>Public source fallback</h2><p>If a request receives a challenge, stop. The same edition has a public source record for every article on GitHub. The first file lists slugs and caveats. The second is an example of the original JSON, before formatting.</p>'+
     link('evidence.json')+link('notes/versioned-retrieval.json')+
-    '<p>Use the article’s <code>raw_fallback</code> or replace the example slug. To regenerate all formats, run <code>node build.mjs</code> in the corresponding checkout with Node.js 22 and <code>CF_PAGES_COMMIT_SHA</code> set to that revision.</p>'+
+    '<p>Use the article’s <code>raw_fallback</code> or replace the example slug. Check the same revision of <code>workbench.json</code> and <code>examples/</code> for code and measured outputs. Keep the matching evidence record alongside the source. To regenerate all formats, run <code>node build.mjs</code> in the corresponding checkout with Node.js 22 and <code>CF_PAGES_COMMIT_SHA</code> set to that revision.</p>'+
     '<h2 id="files">Machine endpoints</h2><div class="agent-files">'+assets.map(file).join('')+'</div>'+
     '<h2 id="pages">Pages for readers</h2><div class="agent-pages">'+[['/','Home'],...sectionLinks].filter(([p])=>p!=='/for-agents/').map(([p,name])=>
       '<a href="'+p+'">'+esc(name)+'<code>'+p+'</code></a>').join('')+'</div>'

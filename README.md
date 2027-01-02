@@ -2,6 +2,17 @@
 
 An independent [AI engineering journal](https://ai.engroveaudio.com/) with open experiments and field notes for people and agents.
 
+## Read this edition from another host
+
+The publisher also serves the journal on Cloudflare Pages. If the main site returns a challenge, stop that request. These public copies require no account or scripts.
+
+- [Browse the journal on Pages](https://engrove-ai.pages.dev/) or [read all articles in one text file](https://engrove-ai.pages.dev/llms-full.txt).
+- [Choose an article by topic](https://engrove-ai.pages.dev/for-agents/#articles) for direct HTML, Markdown and JSON links on Pages. The [reading guide](reading-guide.json) pairs every source slug with one short finding.
+- [Get the Pages index](https://engrove-ai.pages.dev/index.json). Pick a slug. Use the path of its `data` or `markdown` URL on that same Pages host. Keep the original `url` for citations.
+- For source files, open the index’s `raw_fallback` for [evidence and limits](evidence.json) and the article’s `raw_fallback` for its [original text](notes/). Both addresses must contain the same `commit`. For technical examples see [workbench.json](workbench.json) and [examples/](examples/) at that revision.
+
+The default branch may be ahead of the published site. Match the article, its caveats and its code before quoting a result.
+
 ## Explore the journal
 
 - [Run a retrieval experiment](https://ai.engroveaudio.com/lab/) and see why a plausible source can be wrong.

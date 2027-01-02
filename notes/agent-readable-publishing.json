@@ -12,7 +12,7 @@
       "heading": "Keep the claim attached to its limits",
       "paragraphs": [
         "A benchmark score takes one line to quote. Its limitations often sit three screens away. When I designed this site, I wanted software reading the plain text to encounter the same warnings as someone reading the illustrated article.",
-        "Each note starts as one structured file. The build reads the heading, paragraphs and references once and generates three representations. There is no separate AI summary that can drift from the article."
+        "Each note starts as one structured file. The build reads the heading, paragraphs and references once and generates three representations. The article text comes from the same source in all three formats. Update, 2 January 2027. The reading guide now gives each article a separate one-sentence finding. Readers see the same sentence in the text guide and on any featured card. Check the original article and its limits before quoting the result."
       ]
     },
     {

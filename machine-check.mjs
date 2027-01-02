@@ -107,16 +107,70 @@ export async function checkHTTP(target,comparisons,signal){
   console.log('HTTP Link, Accept, Vary and HEAD verified for',target,comparisons.length,'articles')
 }
 
-// This hostname can have different traffic policies. Report it separately.
-export async function reportDomain(site,commit,article){
-  for(const [path,accept] of [['/index.json','application/json'],['/','text/html'],[article.link,'text/markdown']]){
+function openRobots(body,site){
+  const rules=body.replace(/#.*$/gm,'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean)
+  return rules.some((line,i)=>/^user-agent:\s*\*$/i.test(line)&&/^allow:\s*\/$/i.test(rules[i+1]))&&
+    rules.includes('Sitemap: '+site+'/sitemap.xml')&&!rules.some(line=>/^disallow:\s*\S/i.test(line))
+}
+
+function indexablePage(body,url){
+  const head=body.split('</head>')[0]
+  return head.includes('<link rel="canonical" href="'+url+'">')&&
+    !/<meta\b(?=[^>]*\bname\s*=\s*["']?(?:robots|[\w-]*bot)\b)[^>]*\b(?:noindex|nofollow|none)\b/i.test(head)
+}
+
+// Separate observation of the public hostname. Never retry a denial or infer indexing.
+export async function reportDomain(site,commit,article,{request=fetch,log=console.log}={}){
+  const checks=[
+    ['/robots.txt','text/plain',body=>openRobots(body,site)],
+    ['/sitemap.xml','application/xml',body=>body===fs.readFileSync('dist/sitemap.xml','utf8')],
+    ['/','text/html',(body,headers)=>indexablePage(body,site+'/')&&body.includes('class="machine-access"')&&headers.get('link')?.includes('</llms.txt>')],
+    ['/llms.txt','text/plain',body=>body.includes(rawRoot(commit)+'evidence.json')&&body.includes(article.url+'index.md')],
+    ['/llms-full.txt','text/plain',body=>body===fs.readFileSync('dist/llms-full.txt','utf8')],
+    ['/index.json','application/json',body=>{
+      const index=JSON.parse(body)
+      return index.commit===commit&&index.articles.some(row=>row.url===article.url&&row.revision===article.revision)
+    }],
+    ['/for-agents/','text/html',body=>indexablePage(body,site+'/for-agents/')&&
+      body.includes(rawRoot(commit)+'evidence.json')&&['','index.md','index.json'].every(s=>body.includes('href="'+article.link+s+'"'))],
+    [article.link+'index.json','application/json',body=>body===fs.readFileSync('dist'+article.link+'index.json','utf8')],
+    [article.link+'index.md','text/markdown',body=>body===fs.readFileSync('dist'+article.link+'index.md','utf8')],
+    [article.link,'text/html',body=>indexablePage(body,article.url)&&body.includes(article.revision)],
+    [article.link,'text/markdown',(body,headers)=>body===fs.readFileSync('dist'+article.link+'index.md','utf8')&&
+      headers.get('vary')?.split(',').some(key=>key.trim().toLowerCase()==='accept')]
+  ]
+  let stopReason='',passed=0
+  for(const [path,accept,valid] of checks){
+    const label='Custom hostname '+site+path+' ['+accept+'] '
+    if(stopReason){log(label+'UNVERIFIED (not requested)');continue}
     try{
-      const response=await fetch(site+path,{redirect:'manual',headers:{accept},signal:AbortSignal.timeout(7000)})
+      const response=await request(site+path,{redirect:'manual',headers:{accept},signal:AbortSignal.timeout(7000)})
+      const {headers,status}=response
+      const challenge=headers.get('cf-mitigated')?.toLowerCase()==='challenge'
+      if(challenge||[401,403,429].includes(status)){
+        stopReason='HTTP '+status+(challenge?', challenge':'')
+        log(label+'FAIL ('+stopReason+')')
+        await response.body?.cancel().catch(()=>{})
+        continue
+      }
       const body=await response.text()
-      const valid=response.ok&&response.headers.get('content-type')?.startsWith(accept)&&
-        (path==='/'?body.includes('class="machine-access"')&&response.headers.get('link')?.includes('/llms.txt'):body.includes(commit))
-      console.log('Custom hostname',path,accept,response.status,valid?'verified':'not verified')
-      if([401,403,429].includes(response.status)||response.headers.get('cf-mitigated')==='challenge')break
-    }catch{console.log('Custom hostname HTTP observation unavailable for',path);break}
+      let reason=''
+      if(status!==200)reason='HTTP '+status
+      else if(headers.get('content-type')?.split(';')[0].trim().toLowerCase()!==accept)reason='Content-Type'
+      else if(/\b(noindex|nofollow|none)\b/i.test(headers.get('x-robots-tag')))reason='X-Robots-Tag'
+      else if(/\b(search|ai-input)\s*=\s*no\b/i.test(headers.get('content-signal')))reason='Content-Signal'
+      else{
+        try{if(!valid(body,headers))reason='unexpected content or metadata'}
+        catch{reason='could not validate content'}
+      }
+      if(!reason)passed++
+      log(label+(reason?'FAIL ('+reason+')':'PASS'))
+    }catch{
+      stopReason='request failed'
+      log(label+'FAIL ('+stopReason+')')
+    }
   }
+  const summary=site+' public HTTP checks passed '+passed+'/'+checks.length+'. '+
+    (stopReason?'Stopped at '+stopReason+'. ':'')+'Search engine indexing was not tested.'
+  log((passed===checks.length?'':'::warning title=Custom hostname access::')+summary)
 }
