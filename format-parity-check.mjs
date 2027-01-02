@@ -159,3 +159,5 @@ if (process.argv.includes('--dist')) {
 }
 
 { const changedLink={...baseOutputs,html:baseOutputs.html.replace('y=2','y=3')};assert.equal(compareFormats(sample,changedLink).fields.sections.html,'mismatch') }
+
+{ const rawLink={...baseOutputs,html:baseOutputs.html.replace('<a href="https://example.org/a_(b)?x=1&amp;y=2">Public source</a>','[Public source](https://example.org/a_(b)?x=1&amp;y=2)')};assert.equal(compareFormats(sample,rawLink).fields.sections.html,'mismatch') }
