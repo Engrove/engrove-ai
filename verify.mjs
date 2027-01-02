@@ -1,4 +1,6 @@
 import {createHash} from 'node:crypto'
+import {prepareBench,markdownBlocks,visualBlocks} from './workbench.mjs'
+import {checkPublicText} from './publication.mjs'
 import {claims} from './claims.mjs'
 import {checkArticle,checkDirectory,checkHTTP,reportDomain} from './machine-check.mjs'
 import {compareFormats,splitMarkdown} from './format-parity.js'
@@ -128,6 +130,7 @@ async function verify() {
   assert(Array.isArray(articles) && articles.length === release.articles, 'Article count mismatch')
   const checked=JSON.parse(await get('/claims.json'))
   const originals=await Promise.all(articles.map(async a=>({...a,...JSON.parse(await readFile('notes/'+a.slug+'.json','utf8'))})))
+  const benches=prepareBench(originals,'https://github.com/Engrove/engrove-ai/blob/'+commit,s=>assert(s?.trim()))
   assert.deepEqual(checked,claims(originals,commit),'Inconsistent claims or results')
   for (const path of ['/llms.txt','/for-agents/']) assert((await get(path)).includes('/claims.json'))
   console.log('Verified',checked.nodes.length,'scoped results and',checked.edges.length,'relationships')
@@ -269,10 +272,14 @@ async function verify() {
   assert.deepEqual(lab.results,{lexical:2,valid:6,total:6})
   assert(lab.fictional && lab.cases.length===6)
   assert(guide.includes(site+'/research/index.json') && guide.includes(site+'/human-ai/'))
-  const sections=['/topics/','/notes/','/research/','/lab/','/solutions/','/kaizen/','/tech-sheets/','/human-ai/','/sources/','/for-agents/','/follow/','/journey/','/updates/','/about/','/privacy/']
+  const sections=['/engineering-failures/','/topics/','/notes/','/research/','/lab/','/solutions/','/kaizen/','/tech-sheets/','/human-ai/','/sources/','/for-agents/','/follow/','/journey/','/updates/','/about/','/privacy/']
   const routes=['/',...sections,...articles.map(a=>a.link)]
   assert.deepEqual(Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g),m=>m[1]).sort(),routes.map(p=>site+p).sort())
   const [kaizenText,sectionText,robots]=await Promise.all(['/kaizen/index.json','/sections.json','/robots.txt'].map(get))
+  const failures=JSON.parse(await get('/engineering-failures/index.json'))
+  assert.equal(failures.commit,commit)
+  assert.deepEqual(failures.items,articles.filter(a=>a.category==='Engineering Failures'))
+  assert(failures.items.some(a=>a.slug==='the-second-eviction'))
   const kaizen=JSON.parse(kaizenText),menu=JSON.parse(sectionText)
   assert.equal(kaizen.commit,commit)
   assert.deepEqual(kaizen.items,articles.filter(a=>a.category==='Kaizen'))
@@ -280,7 +287,7 @@ async function verify() {
   assert.equal(menu.commit,commit)
   assert.deepEqual(menu.items.map(a=>a.url).sort(),sections.map(s=>site+s).sort())
   assert(menu.items.every(a=>a.name?.trim()))
-  for(const path of ['/sections.json','/topics/index.json','/kaizen/index.json','/index.json','/knowledge.json','/release.json','/changes.json','/llms-full.txt']){
+  for(const path of ['/sections.json','/topics/index.json','/engineering-failures/index.json','/kaizen/index.json','/index.json','/knowledge.json','/release.json','/changes.json','/llms-full.txt']){
     assert(guide.includes('('+site+path+')'),'Missing text directory link '+path)
   }
   for(const a of articles)assert(guide.includes('('+a.markdown+')'),'Missing article '+a.slug)
@@ -297,9 +304,10 @@ async function verify() {
   const gloss=new Map(topics.items.map(t=>[t.id,t]))
   const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
   const styles=new Set()
-  const collections=new Map([['/notes/',articles],['/research/',directoryResearch.items],['/kaizen/',kaizen.items],
+  const collections=new Map([['/notes/',articles],['/research/',directoryResearch.items],['/kaizen/',kaizen.items],['/engineering-failures/',failures.items],
     ['/human-ai/',articles.filter(a=>a.category==='Human + AI')],['/tech-sheets/',articles.filter(a=>a.category==='Tech Sheets')]])
   function checkPage(html,path){
+    checkPublicText(path==='/about/'?'about/index.html':path,html)
     const url=site+path
     assert.deepEqual(Array.from(html.matchAll(/<link rel="canonical" href="([^"]+)"/g),m=>m[1]),[url],path)
     assert(html.includes('property="og:url" content="'+url+'"'),path)
@@ -339,7 +347,7 @@ async function verify() {
   for(const path of ['/',...sections]){
     const html=await check(path,page)
     checkPage(html,path)
-    if(path==='/for-agents/')for(const ref of ['/sections.json','/topics/index.json','/kaizen/index.json','/knowledge.json','/index.json'])requireLink(html,path,ref)
+    if(path==='/for-agents/')for(const ref of ['/sections.json','/topics/index.json','/engineering-failures/index.json','/kaizen/index.json','/knowledge.json','/index.json'])requireLink(html,path,ref)
     if(['/','/notes/','/for-agents/','/research/','/kaizen/','/tech-sheets/','/topics/'].includes(path)){
       const file=['/','/notes/','/for-agents/'].includes(path)?'/index.json':path+'index.json'
       assert(html.includes('<link rel="alternate" href="'+file+'" type="application/json"'),path)
@@ -385,7 +393,7 @@ async function verify() {
   assert.equal(after.commit, release.commit, 'Release changed during the check')
   // Verify the exact module graph that readers receive, including the versioned import.
   const assets={}
-  for (const name of ['privacy.js','experiment.js','challenges.js']) {
+  for (const name of ['privacy.js','experiment.js','challenges.js','workbench.js']) {
     let source=await readFile(name,'utf8')
     if(name==='challenges.js')source=source.replace("'./experiment.js'","'"+assets['experiment.js']+"'")
     const hash=createHash('sha256').update(source).digest('hex').slice(0,16)
@@ -402,6 +410,17 @@ async function verify() {
   await checkDirectory({catalogue,get,home:start,guide,robots,allText,lab,selection,site,local})
   for(const {id,html,md,data,note} of comparisons){
     checkArticle(bySlug.get(id),note,md,data,html,commit)
+    const bench=benches.get(id)
+    assert.deepEqual(note.workbench,bench,'Exhibit source differs for '+id)
+    if(bench){
+      if(bench.exhibits.some(b=>b.rows))assert(html.includes('src="'+assets['workbench.js']+'"'))
+      assert.equal(md.split('<!-- exhibit -->').length-1,bench.exhibits.length)
+      for(const b of bench.exhibits){
+        assert(html.includes(visualBlocks(bench,b.heading,escape)),id+' HTML example')
+        assert(md.includes(markdownBlocks(bench,b.heading)),id+' Markdown example')
+        if(b.type==='diagram')assert.equal(await get('/'+b.path),await readFile(b.path,'utf8'))
+      }
+    }
     const expected=taxonomy.notes[id]
     const graphEntry=graph.articles.find(a=>a.url===note.url)
     const related=expected.related.map(slug=>bySlug.get(slug).url)
@@ -428,7 +447,8 @@ async function verify() {
       assert(md.includes(']('+url+')'))
     }
     if(note.category==='Tech Sheets'){
-      assert.deepEqual(note.guide.map(t=>t.id),['problem','what','why','how','example','inputs','run','failures','limits','adapt'])
+      assert(note.guide.length && html.includes('class="proof-card"'))
+      assert(note.workbench.exhibits.some(b=>b.type==='code')&&note.workbench.exhibits.some(b=>b.type==='output'))
       for(const step of note.guide){
         assert(html.includes('href="#'+step.id+'"')&&html.includes('id="'+step.id+'"><h2>'+escape(step.heading)+'</h2>'))
       }

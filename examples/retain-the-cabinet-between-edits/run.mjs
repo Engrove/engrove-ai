@@ -1,58 +1,55 @@
-const assert = (condition, message) => {
-  if (!condition) throw new Error(message);
-};
+import assert from 'node:assert/strict'
 
-const capacity = 4;
-const cache = new Map();
-const disposed = [];
-
-function visit(shape) {
-  if (cache.has(shape)) {
-    const assembly = cache.get(shape);
-    cache.delete(shape);
-    cache.set(shape, assembly);
-    return { type: 'hit', shape, assembly };
+// Fixed four-slot teaching case. The map iterates from oldest to newest.
+function replay(keyOf) {
+  const capacity = 4
+  const cache = new Map()
+  const disposed = []
+  function visit(shape) {
+    const key = keyOf(shape)
+    const previous = cache.get(key)
+    const assembly = previous ?? {shape}
+    if (previous) cache.delete(key)
+    cache.set(key, assembly)
+    let evicted = null
+    if (cache.size > capacity) {
+      const oldest = cache.keys().next().value
+      evicted = cache.get(oldest).shape
+      cache.delete(oldest)
+      disposed.push(evicted)
+    }
+    const type = previous ? 'hit' : evicted ? 'miss-evict' : 'miss'
+    return {shape, type, evicted, assembly, order: [...cache.values()].map(item => item.shape)}
   }
 
-  const assembly = { shape };
-  cache.set(shape, assembly);
-
-  if (cache.size > capacity) {
-    const [oldestShape, oldestAssembly] = cache.entries().next().value;
-    cache.delete(oldestShape);
-    disposed.push(oldestAssembly.shape);
-    return { type: 'miss-evict', shape, assembly, evicted: oldestShape };
-  }
-
-  return { type: 'miss', shape, assembly };
+  const steps = ['A', 'B', 'C', 'D', 'A', 'E', 'V'].map(visit)
+  return {steps, disposed}
 }
 
-const a = 'closed|240x320x240|wall18|vent-none';
-const b = 'closed|241x320x240|wall18|vent-none';
-const c = 'closed|242x320x240|wall18|vent-none';
-const d = 'closed|243x320x240|wall18|vent-none';
-const e = 'closed|244x320x240|wall18|vent-none';
-const ventChanged = 'closed|240x320x240|wall18|vent-120x30';
+const shapes = {
+  A: [240, 'none'], B: [241, 'none'], C: [242, 'none'],
+  D: [243, 'none'], E: [244, 'none'], V: [240, '120x30']
+}
+const key = (shape, includeVent = true) => {
+  const [width, vent] = shapes[shape]
+  const box = 'closed|' + width + 'x320x240|wall18'
+  return includeVent ? box + '|vent-' + vent : box
+}
 
-visit(a);
-visit(b);
-visit(c);
-visit(d);
-const reused = visit(a);
-const evicted = visit(e);
-const changedVent = visit(ventChanged);
+const {steps, disposed} = replay(key)
+assert.deepEqual(steps.map(s => s.type), ['miss','miss','miss','miss','hit','miss-evict','miss-evict'])
+assert.deepEqual(steps.map(s => s.order.join('')), ['A','AB','ABC','ABCD','BCDA','CDAE','DAEV'])
+assert.equal(steps[4].assembly, steps[0].assembly)
+assert.notEqual(steps[6].assembly, steps[0].assembly)
+assert.deepEqual(steps.map(s => s.evicted).filter(Boolean), ['B', 'C'])
+assert.deepEqual(disposed, ['B', 'C'])
 
-assert(reused.type === 'hit', 'returning to the same complete shape should reuse it');
-assert(evicted.type === 'miss-evict' && evicted.evicted === b,
-  'the least recently used inactive shape should be evicted');
-assert(changedVent.type === 'miss',
-  'a changed vent dimension must not reuse the old assembly');
-assert(disposed.includes(b), 'eviction must dispose the removed assembly');
-assert(cache.size === capacity, 'the cache must remain bounded');
-assert(!cache.has(b), 'the evicted shape must not remain reachable');
-
-console.log('same shape: hit');
-console.log(`capacity: ${capacity}, cache size: ${cache.size}`);
-console.log(`evicted and disposed: ${disposed.join(', ')}`);
-console.log('vent change: miss');
-console.log('negative control: remove vent dimensions from the key and the last assertion fails');
+// A real negative control. Drop the vent and observe the wrong object return.
+const broken = replay(shape => key(shape, false))
+assert.equal(broken.steps[6].type, 'hit')
+assert.equal(broken.steps[6].assembly, broken.steps[0].assembly)
+assert.deepEqual(broken.disposed, ['B'])
+for (const {shape, type, order, evicted} of steps) {
+  console.log([shape, type, order.join(''), evicted ?? '-'].join(' '))
+}
+console.log('Without vent in key: V reuses A')

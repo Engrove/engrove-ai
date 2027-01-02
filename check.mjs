@@ -1,3 +1,4 @@
+import './publication-check.mjs'
 import assert from 'node:assert/strict'
 import {run, benchmark, cases} from './experiment.js'
 
@@ -17,6 +18,7 @@ import './revision-check.mjs'
 
 // Exercise the published evaluator and the Git example on every verification run.
 import {execFileSync} from 'node:child_process'
+import './examples-checked.mjs'
 for(const file of ['test.mjs','snapshot-test.mjs']){
   execFileSync(process.execPath,['examples/lea/'+file],{stdio:'inherit'})
 }
@@ -34,10 +36,6 @@ for(const section of report.sections) {
 assert.throws(()=>checkReport({...report,references:[]}))
 assert.throws(()=>checkReport({...report,sections:report.sections.map(s=>({...s,paragraphs:['Pending']}))}))
 
-import './examples/two-missing-minutes/run.mjs'
-import './examples/same-mean-different-wait/run.mjs'
-import './examples/search-key/run.mjs'
-execFileSync(process.execPath,['examples/when-rank-fusion-flips/run.mjs','--check'],{stdio:'inherit'})
 
 // Second readings of published work, each with its own method.
 import './reviews/timetable-crossings.mjs'
@@ -53,7 +51,3 @@ import './trefoil-check.mjs'
 import './take-check.mjs'
 import './discovery-rules-check.mjs'
 import './claim-check.mjs'
-
-import './examples/five-missing-turns/run.mjs'
-
-import './examples/independent-agent-acceptance/run.mjs'

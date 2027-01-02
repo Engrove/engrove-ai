@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {topicGuide} from './topics.mjs'
-import {sheetGuide} from './tech.mjs'
+import {prepareBench} from './workbench.mjs'
 import fs from 'node:fs'
 
 const guide = JSON.parse(fs.readFileSync('topics.json','utf8'))
@@ -24,6 +24,8 @@ change(x=>x.notes.lea.related.push('lea'))
 const first = Object.keys(guide.terms)[0]
 change(x=>x.terms.unused={...x.terms[first],label:'Unused term for test'})
 change(x=>x.terms[first].source='http://example.org')
-const [problem]=sheetGuide(example)
-assert.throws(()=>sheetGuide({...example,sections:example.sections.filter(s=>s.heading!==problem.heading)}))
+const prepare=data=>prepareBench(data,'https://example.org',s=>assert(s?.trim()))
+prepare(notes)
+const [problem]=example.guide
+assert.throws(()=>prepare(notes.map(a=>a===example?{...a,sections:a.sections.filter(s=>s.heading!==problem.heading)}:a)))
 console.log('Verified eight invalid topic records and one incomplete Tech Sheet are rejected')

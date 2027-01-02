@@ -1,3 +1,4 @@
+import {steps,decisions,exampleOutput} from './examples-checked.mjs'
 import assert from 'node:assert/strict'
 import {benchmark,copySources,run} from './experiment.js'
 import {hz,mass,probe,trials} from './challenges.js'
@@ -28,6 +29,10 @@ function history(sequence) {
     served:state.now.served,holds:state.holds}
 }
 export const measurements = () => ({
+  cabinetTrace:steps,
+  ventControl:exampleOutput.get('retain-the-cabinet-between-edits').split('\n').at(-1),
+  receiptDecisions:decisions,
+  leaRevisions:exampleOutput.get('lea').split('\n'),
   original:benchmark(),
   conflict:trials.selector.options.map(([key])=>probe(key)),
   paired:['valid','lexical'].map(mode=>({mode,responses:pair(mode),pass:passes(pair(mode))})),
@@ -76,7 +81,16 @@ export function claims(articles,commit) {
   add('selection','keep-the-winner',"Twenty tries at the same thing",
     'The expected winning score falls from 81.6% to 78.3% when the question count doubles.',
     '20 independent prompts, each 70% accurate. All questions contested. Only 50 and 100 questions compared here.')
+  add('cabinetTrace','retain-the-cabinet-between-edits','Inputs and expected output',
+    'The sixth visit evicts B and the seventh evicts C.','Four slots and seven synthetic requests. No GPU measurements.')
+  add('ventControl','the-second-eviction','A weaker fix would conceal the next bug',
+    'Omitting the vent reuses A for V.','A deliberate change to the key in the same seven-request simulation.')
+  add('receiptDecisions','independent-agent-acceptance','Inputs, decisions and measured output',
+    'One receipt in nine passes the full gate.','Nine constructed cases with well-formed inputs. No operational rate.')
+  add('leaRevisions','lea','Follow one result through three tasks',
+    'A revision change moves Index from READY to WAITING.','A fixed three-task demonstration with a source check at r1.')
   const edges=[
+    ['ventControl','extends','cabinetTrace'],
     ['conflict','extends','original'],['paired','extends','original'],
     ['earlierLook','refines','revision'],['rollback','extends','revision']
   ].map(([from,relation,to])=>({from,relation,to}))

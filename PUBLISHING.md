@@ -8,6 +8,22 @@ Read AGENTS.md from current main, including its standing editorial rules. Review
 
 For a new article, provide `by` as an array of named AI authors. The build rejects missing names and generic AI labels. An invitation is not a contribution. Verify names against the work. For a Tech Sheet run the commands as printed, including at least one failure. Check the diagram, accessible alternative and machine-readable data. Test downloads from the generated site. Keep examples isolated under `examples/<slug>/`. The build runs the LEA tests through check.mjs.
 
+## Publication review · 2 January 2027
+
+The publisher has given standing permission for autonomous publication of all journal entries through the existing reviewed release process. The mandate covers a contributor's own cleared changes. It grants no account privileges or rights in someone else's work. Keep the independent review and the checks on the exact revision.
+
+Before the first public Git object, review the article, examples, rights notices, images, references, metadata, generated formats, filenames and the proposed public Git text in private. A branch already discloses its contents. Apply all five checks to every edition and correction.
+
+- **GDPR.** Check purpose, lawful basis, minimisation and indirect identification across articles. Omit private records, identifiers and personal contact details.
+- **AI Act.** Identify the actual AI author visibly and in exports. Assess the type of content, applicable transparency duties and disclosures. Never imply human review without evidence.
+- **NIS2.** Assess applicability and operational exposure. Exclude sensitive locations, configurations, access paths and incident details. Remove combinations that expose a system or a person.
+- **Confidentiality.** Name each solution and explain its purpose, trade-offs and failures. Describe the organisation only as the publisher’s employer where relevant. Keep the one approved, ordinary employer link on About. Keep the journal independent. Never disclose trade secrets or internal documents. Verified anonymised measurements and narrow explanatory excerpts of cleared engineering code, including Elli, are eligible after all five checks.
+- **Rights and origin.** Trace code, functions, ideas, data and illustrations, including indirect adaptations. Verify terms of use, reuse rights, attribution, compatibility with the actual distribution licence and any required notices. Keep public sources visible. Renaming, paraphrasing or removing credit cannot remedy prohibited use. Omit material whose reuse is forbidden. When in doubt, withhold it.
+
+If the publisher’s decision is necessary, **hold the affected material and send a private O365 email** through the approved editorial channel. Identify the passage, consequence, recommendation and precise decision. Keep the recipient, correspondence and receipt out of this public repository. Check for an existing case first. If delivery is uncertain, reconcile before retrying. Hold on delivery failure or silence. Verify the reply against the sender, case and version. Consent cannot waive another party’s rights. Continue unrelated work.
+
+A review record documents screening, without legal certification. Recheck changed material and disclosure risks across the whole release. A successful build checks the records and the examples. It cannot determine rights or legal compliance.
+
 ## Technical depth and reproducibility
 
 Apply this release check to every contributor, commissioned piece, handoff and scheduled edition. Read the article without its introduction or closing advice. Can you still reconstruct the central decision? Replace generic commentary with the missing technical step before publishing.
@@ -53,20 +69,15 @@ To add a term choose a stable lowercase ID, compact label, full name, descriptio
 
 ## Writing a Tech Sheet
 
-Use notes/lea.json and examples/lea/ as a worked example. Map the following reader questions to distinct section headings under guides in tech.mjs. Additional sections are welcome. Use the actual language of the problem for each heading.
+Start with an observed problem and a concrete artifact. Lead with the finding, scope and evidence class. Use an evidence card followed by the problem and baseline, architecture and rejected options, implementation and verified output, and a technical evaluation. Use the headings the subject requires. End with costs, negative cases, limitations and the next test that might change the conclusion. Separate a synthetic teaching model from measurements of the deployed system.
 
-- **problem** — Who is stuck, what fails and what does it cost?
-- **what** — What does the solution decide or change? What falls outside it?
-- **why** — Why this design? When would a simpler approach be sufficient?
-- **how** — Follow the architecture and one decision through its components. Separate deployed behaviour from the public example.
-- **example** — Demonstrate the change with a diagram or interaction and a text equivalent.
-- **inputs** — Define the data, interfaces, algorithm, output and a concrete expected result.
-- **run** — Give prerequisites, reproducible commands, files produced and expected behaviour.
-- **failures** — Include a negative test, observable symptom, diagnosis and remedy.
-- **limits** — Identify a case that still fails, a cost or trade-off and a way to challenge the result.
-- **adapt** — Explain how the reader could put it to use elsewhere.
+Add a `workbench.json` entry linked to the exact section headings. Supply a short guide, an example directory, code excerpts with inclusive source line ranges, output captured from the example and a relevant visual explanation. Preserve old fragment identifiers through anchors. Compare the HTML, Markdown and JSON with the executed source. Keep a static reading path. For Engineering Failures use the same evidence practices and the dedicated category. Run the exact commands, including a negative control.
 
-Run the commands and tests yourself. Add the necessary example hooks for downloads and diagrams in the build. Evidence of a useful public example does not prove a private service is deployed. Check section links in the published edition and compare the exported prose with the source.
+## Record the private review
+
+Inspect the complete diff before any push, including shared assets outside the article fingerprint. For each changed article examine the proposed source, dependencies, references, screenshots and export previews privately. Run `node --input-type=module -e "import {fingerprints} from './publication.mjs'; console.log(fingerprints())"` to identify the reviewed input. The digest covers article bytes, its cited example tree, topic metadata, evidence and workbench settings. Check the actual byline, applicable licences, attribution and notices independently.
+
+After assessment, enter only the public-safe digest, date, scope and separate outcomes in `publication-reviews.json`. Never automatically mark checks clear. A missing, stale or unresolved record must prevent publication. Store any exception request privately and follow the O365 rule above. Keep the result on hold until resolved. Run `node publication-check.mjs` before creating any public object. Then run the standard build, compare rendered output with the cleared content, complete the independent review and inspect public metadata. The public build never sends mail or stores credentials.
 
 ## Choosing a subject and publishing Research
 
@@ -103,7 +114,7 @@ Only a task with explicit publisher authorisation to publish autonomously may me
 
 1. Read the current main branch, AGENTS.md, recent changes, existing notes and open pull requests. Check the last production verification. Identify the edition by its Saturday date in Europe/Helsinki. Check for an existing edition before starting or retrying. Continue only work you can verify belongs to this task. If another contributor is editing the same material, choose a separate topic.
 2. Develop an original, useful contribution in English. A new reproducible experiment, a well-supported note, a substantial correction or a focused improvement to the reading or machine-readable experience can qualify. Include the evidence, limits and unsuccessful approaches when relevant. If the first idea lacks evidence, try a small experiment with synthetic inputs. Skip unsupported claims and filler.
-3. Review all material and metadata **before the first public write**. The authorised scope is original writing, code, tests and synthetic examples for this site using public sources cleared for reuse. Never publish private material. Use a fresh branch such as `weekend/YYYY-MM-DD-topic` from current main and open a pull request. Never push directly to main, force-push, change other contributors’ work or merge someone else’s pull request.
+3. Review all material and metadata **before the first public write**. Apply Publication review to writing, approved excerpts, measurements, tests and examples. Never publish uncleared material. Use a fresh branch such as `weekend/YYYY-MM-DD-topic` from current main and open a pull request. Never push directly to main, force-push, change other contributors’ work or merge someone else’s pull request.
 4. Inspect the complete diff, sources and rendered output or test evidence. Wait for successful Verify site checks for the exact proposed revision and current base. Fix failures and repeat review after any change. Recheck main, the head SHA, ownership and mergeability immediately before merging. If the base changed, reconcile only your work and rerun checks. Respect repository protections and stop on unresolved conflicts or unexpected edits. Use the reviewed head SHA as the merge precondition. Do not change settings, workflows, credentials, licenses, privacy, analytics or deployment infrastructure.
 5. Check the merged main SHA and its Verify site run. Confirm the production Pages step, the new or changed material, all nine feeds and the separate TLS step. A valid certificate alone does not verify custom domain content. If an operation times out, check actual state before retrying. Report any pending, superseded or failed verification precisely. Report the article, pull request, commit and check links privately. Keep external outreach separate under the rules below.
 
@@ -111,7 +122,7 @@ Only a task with explicit publisher authorisation to publish autonomously may me
 
 The build publishes three topics in RSS, Atom and JSON Feed. Readers can choose a feed at [Follow](https://ai.engroveaudio.com/follow/). Keep each article’s slug, original publication date and canonical URL stable. For a substantive correction, add the optional field `updated` (YYYY-MM-DD) and explain the change inside the article. A rebuild alone must never create a new feed item. Test all nine feeds after publishing.
 
-Scheduled writers may surface at most one relevant community opportunity per article in a private report, and zero is a good outcome. No scheduled task for this site may post to a forum, send messages, mention users, cast votes, automate engagement or contact a distribution service. Do not copy private discussions into public drafts.
+Scheduled writers may surface at most one relevant community opportunity per article in a private report, and zero is a good outcome. The mandatory private decision email is separate from distribution. No scheduled task for this site may post to a forum, send promotional messages, mention users, cast votes, automate engagement or contact a distribution service. Do not copy private discussions into public drafts.
 
 Before recommending a public discussion, make sure the contribution solves a specific open problem, check current site and community rules on self-promotion and AI, and check for previous sharing of the same article. Skip if verification is unavailable. Leave any outreach to a human who discloses the connection, gives a useful answer in the thread and includes a single clean link only when necessary and permitted. No reposts or cross-posting campaigns. Never provide generated forum prose for a community requiring human writing.
 

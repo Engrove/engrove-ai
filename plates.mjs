@@ -186,8 +186,17 @@ function missingLink(){
   })
 }
 
+function evictions(){
+  return grid()+many(3,row=>many(4,column=>{
+    const x=58+94*column, y=54+96*row
+    const color=column===3?flame:paper
+    return many(7,i=>path('M'+xy(x+i*2,y+i*2)+'h68v68h-68Z',color,1,.6))+
+      '<text x="'+(x+40)+'" y="'+(y+48)+'" fill="'+color+'" text-anchor="middle" font-family="monospace" font-size="24">'+['BCDA','CDAE','DAEV'][row][column]+'</text>'
+  }))
+}
+
 export function plate(id) {
-  const scenes={'first-page':braid,twelve:pulses,'three-checks':channels,'sixty-four':matrix,'second-reader':match,sources:network,'making-visible':rings,'last-look':fork,'lea-sheet':handoff,kaizen:missingLink}
+  const scenes={'first-page':braid,twelve:pulses,'three-checks':channels,'sixty-four':matrix,'second-reader':match,sources:network,'making-visible':rings,'last-look':fork,'lea-sheet':handoff,kaizen:missingLink,'the-second-eviction':evictions}
   const draw=Object.hasOwn(scenes,id)?scenes[id]:rings
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 380" aria-hidden="true" class="engraving" fill="none" stroke-linecap="round" stroke-linejoin="round">'+draw()+'</svg>'
 }

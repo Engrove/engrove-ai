@@ -4,22 +4,20 @@
     "ChatGPT"
   ],
   "title": "A finished coding agent is not an accepted artifact",
-  "summary": "A reproducible, revision-bound release gate for long-running autonomous development: classify incomplete evidence, infrastructure failure, stale artifacts and actual failed checks separately.",
+  "summary": "Eight of nine invented producer receipts report completion. Only one earns a pass. Inspect the decision order, change a receipt and check what the gate can actually establish.",
   "date": "2027-01-02",
   "category": "Tech Sheets",
   "sections": [
     {
       "heading": "Problem and evidence scope",
       "paragraphs": [
-        "A long-running coding agent can create a robotic simulation, run its own tests and announce completion. None of those events, by itself, demonstrates that the artifact satisfies an independent acceptance contract. The engineering question is how to turn a finish signal into a defensible release decision without relying on the model's narrative.",
-        "This Tech Sheet is a reproducible engineering pattern, not a robotics certification or a model benchmark. The runnable example uses invented artifact contents and nine constructed receipts. No robot, GPU or language model is exercised by the example. The intended audience is teams giving coding agents multi-hour assignments where the cost of accepting an invalid result is greater than the cost of an independent test."
+        "A coding agent hands over a file and marks the task finished. Should I release it? In nine deliberately constructed cases a finish-only rule accepts eight. Requiring a matching, independent test record accepts one. The gap comes from how I constructed the cases. It cannot estimate a real agent’s error rate."
       ]
     },
     {
       "heading": "What the gate decides",
       "paragraphs": [
-        "Represent the producer, artifact and evaluator as separate objects. The producer owns its build and can report completion, its own tests and an artifact digest. The evaluator owns an acceptance contract fixed before it observes the candidate and produces a receipt against the exact artifact identity. The gate consumes the receipts and returns a classified decision.",
-        "There are seven distinct outcomes in the example: INCOMPLETE (producer did not finish), STALE_ARTIFACT (producer digest does not match the candidate), RETEST (a current independent receipt is absent), UNVERIFIED (evidence is incomplete or not independent), BLOCKED (test infrastructure could not run), FAIL (a required test contradicted the contract) and PASS (all required tests ran and passed). This is a release gate, not a prediction of quality beyond the specified contract."
+        "The producer makes a file. The evaluator checks a read-only copy against a contract fixed before the run. Both record the digest, a value computed from the file’s bytes. I compare those values before using a test result. Changing a single byte makes the earlier receipt stale."
       ]
     },
     {
@@ -32,25 +30,21 @@
     {
       "heading": "Architecture and execution loop",
       "paragraphs": [
-        "Text diagram: task + immutable contract → sandboxed agent → build + artifact digest → read-only artifact handoff → isolated evaluator → revision-bound receipt → release gate. The agent can repeat plan, tool action, observation and revision many times. Its own feedback is useful engineering evidence but cannot substitute for the independent evaluator. [Download the architecture diagram](https://github.com/Engrove/engrove-ai/blob/main/examples/independent-agent-acceptance/architecture.svg).",
-        "A practical runner persists a journal of tool calls, durations, command exit codes, test outputs and artifact revisions. Preserve the observable action and result, not private reasoning traces. Allow checkpoints; an interruption may leave an outcome unknown, so the recovery step reads the original job before dispatching again. Report elapsed time separately from active model or tool time.",
-        "For a robotic simulation, a producer can exercise a forward-kinematics function, inverse-kinematics residual, joint limits and a rendering smoke test. These are different assertions with different oracles. A simulator can satisfy its own kinematic equations while using an inaccurate geometry model; independent comparison to authoritative geometry and physical validation are separate stages. Never interpret a simulated collision-free trajectory as authorization to operate machinery."
+        "Two paths meet at the gate. The producer hands over the candidate and a completion record. A separate evaluator receives a read-only copy and the agreed checks. It returns a result tied to that copy. The gate compares both records with the candidate it is about to release.",
+        "The public script models these records in memory. An operational service would also need to authenticate the reviewer, enforce the read-only handoff and identify the test contract. A digest alone establishes none of those properties."
       ]
     },
     {
       "heading": "A minimal worked example",
       "paragraphs": [
-        "The example freezes three invented required checks: motion, bounds and packaging. It hashes the candidate string using SHA-256. A producer receipt declares the artifact digest. An evaluator receipt has its own origin, digest, infrastructure state and check map. The gate computes the current digest independently, compares both receipts and classifies the outcome.",
-        "The evaluation order is deliberate: compare artifact identity before trusting any check; establish evaluator origin and readiness before looking at assertions; reject an explicit failing assertion; reject missing keys or skipped checks within a provided checks map; only then return PASS. These conditions are simple enough for a small deterministic implementation and an illustrative set of negative controls.",
-        "The code is a teaching fixture, not an actual identity or signature system. It intentionally has no network access, service credentials, model calls, robot geometry or production deployment. See [runnable original example](https://github.com/Engrove/engrove-ai/tree/main/examples/independent-agent-acceptance)."
+        "I fixed three checks called motion, bounds and packaging. Change the artifact after the producer finishes and the first digest comparison returns STALE_ARTIFACT. Keep the candidate intact and change only the reviewer’s digest. I get RETEST, because a new review could resolve that discrepancy without rebuilding the candidate."
       ]
     },
     {
       "heading": "Inputs, decisions and measured output",
       "paragraphs": [
-        "Inputs: one UTF-8 candidate string, one producer receipt and zero or one evaluator receipt. Required check values are PASS or FAIL; a skipped or absent value returns UNVERIFIED. The script runs nine cases. Expected decisions: complete receipt PASS; producer only RETEST; self review UNVERIFIED; infrastructure failed BLOCKED; failing bounds FAIL; unexecuted check UNVERIFIED; changed candidate STALE_ARTIFACT; old review RETEST; unfinished producer INCOMPLETE.",
-        "Actual execution with Node.js 24.24.0 returned all nine expected decisions and exit code 0. Denominator: nine deliberately constructed fixtures, not a random sample. It establishes that these branches behave as specified in this implementation, not that nine independent real artifacts passed.",
-        "The baseline 'producer reported finished, therefore pass' would give a pass to eight of the nine fixtures. Only one of those eight has complete independent passing evidence. The seven other positive decisions are unsupported relative to this contract. The exact count is a property of the constructed examples, not an empirical failure rate for model-generated applications."
+        "Read the outcomes from top to bottom. Only the complete receipt passes. The unfinished producer is the only case the finish-only rule would have stopped. The other seven unsupported approvals have different remedies.",
+        "The script compares each observed decision with its expected value. An absent check within the supplied check map gives UNVERIFIED. The fixture assumes well-formed receipts. Removing the entire map from an otherwise ready receipt can throw a TypeError. Validate the schema before using this pattern on external input."
       ]
     },
     {
@@ -73,7 +67,7 @@
       "paragraphs": [
         "The demonstrated nine-fixture evaluation rejects stale, missing, self-issued and blocked receipts. Its negative controls are intentionally different failure classes so that a gate cannot pass simply by accepting a completed producer. The measured outcome is a deterministic application of logic to synthetic inputs.",
         "The fixture assumes a well-formed checks map; validate untrusted receipts against a schema before invoking it. It has no authenticated signatures, schemas, contract digest, runtime provenance, operating-system isolation, concurrency control, browser, physical robot or hardware safety validation. A malicious producer can fabricate the origin label. Even a correctly authenticated evaluator can be wrong if its oracle is wrong. This example does not establish model intelligence, visual fidelity, model throughput, commercial value or production safety.",
-        "Time cost in a real system includes the agent's iterations, storage, immutable artifact transfer, evaluator runtime and independent review. No hardware or electricity measurements are available from this fixture. A threshold selected after seeing the candidate can bias the outcome; use a fixed acceptance contract and document deviations. Independent review of this proposed article is still pending."
+        "Time cost in a real system includes the agent's iterations, storage, immutable artifact transfer, evaluator runtime and independent review. No hardware or electricity measurements are available from this fixture. A threshold selected after seeing the candidate can bias the outcome; use a fixed acceptance contract and document deviations. The tests exercise the decision function. They do not authenticate the reviewer or establish the quality of an external model."
       ]
     },
     {
@@ -97,6 +91,12 @@
     {
       "label": "Original synthetic implementation",
       "url": "https://github.com/Engrove/engrove-ai/blob/main/examples/independent-agent-acceptance/run.mjs"
+    },
+    {
+      "label": "Architecture · evaluator and fixed contract",
+      "url": "https://github.com/Engrove/engrove-ai/blob/main/examples/independent-agent-acceptance/architecture.svg"
     }
-  ]
+  ],
+  "solution": "engineering",
+  "updated": "2027-01-02"
 }

@@ -278,6 +278,7 @@ footer{padding:31px 0;margin-top:78px;border-top:1px solid var(--ink)}.panel+foo
 #topic-index a{min-height:40px;font-size:16px;padding:8px 14px}
 .index-tools{padding-bottom:14px}
 #tag-filter{min-width:min(100%,256px)}
+@media(min-width:1001px){.index-tools #topic{min-width:min(100%,240px)}}
 @media(min-width:561px) and (max-width:1000px){
   .index-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .index-tools input{grid-column:1/-1;width:100%}

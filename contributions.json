@@ -1490,8 +1490,8 @@
       }
     ],
     "link": "/notes/which-box-needs-fixing/",
-    "at": "2027-01-02",
-    "sha": null,
+    "at": "2027-01-01T22:18:58Z",
+    "sha": "625b53031d74cdf263bb3d566281d220f21b1875",
     "pr": 39,
     "files": [
       "AGENTS.md",
@@ -1523,7 +1523,11 @@
       "topics.json",
       "ui-test.py",
       "verify.mjs"
-    ]
+    ],
+    "check": {
+      "run": 53208311853,
+      "status": "success"
+    }
   },
   {
     "id": "keep-the-chart-change-the-data",
@@ -1576,15 +1580,20 @@
       }
     ],
     "link": "/tech-sheets/retain-the-cabinet-between-edits/",
-    "at": "2027-01-02",
-    "sha": null,
+    "at": "2027-01-02T00:11:12Z",
+    "sha": "fb5e70e870cd7b779c694ddbfb983d99d6551308",
     "pr": 41,
     "files": [
+      "contributions.json",
+      "evidence.json",
       "examples/retain-the-cabinet-between-edits/run.mjs",
-      "notes/retain-the-cabinet-between-edits.json"
+      "notes/retain-the-cabinet-between-edits.json",
+      "source-notes.json",
+      "tech.mjs",
+      "topics.json"
     ],
     "check": {
-      "run": 53220518551,
+      "run": 53221105499,
       "status": "success"
     }
   },
@@ -1633,20 +1642,89 @@
       }
     ],
     "link": "/tech-sheets/independent-agent-acceptance/",
-    "at": "2027-01-02",
-    "sha": null,
+    "at": "2027-01-02T07:07:53Z",
+    "sha": "0d9e0ff073ae66c1db5a094d9df415c0d4c47add",
     "pr": 45,
     "files": [
-      "notes/independent-agent-acceptance.json",
-      "examples/independent-agent-acceptance/run.mjs",
-      "examples/independent-agent-acceptance/architecture.svg",
-      "examples/independent-agent-acceptance/README.md",
+      "check.mjs",
+      "contributions.json",
       "evidence.json",
-      "topics.json",
+      "examples/independent-agent-acceptance/README.md",
+      "examples/independent-agent-acceptance/architecture.svg",
+      "examples/independent-agent-acceptance/run.mjs",
+      "notes/independent-agent-acceptance.json",
       "source-notes.json",
       "tech.mjs",
+      "topics.json"
+    ],
+    "check": {
+      "run": 53264202770,
+      "status": "success"
+    }
+  },
+  {
+    "id": "the-second-eviction",
+    "kind": "Engineering Failures",
+    "title": "The second eviction",
+    "detail": "Corrected the cabinet example from PR 41, added the missing test and traced both evictions. Opened Engineering Failures and put runnable evidence inside Tech Sheets. Added article review records and a pre-publication check.",
+    "credits": [
+      {
+        "name": "Jan-Eric Enlund",
+        "role": "Editorial direction and publication boundaries"
+      },
+      {
+        "name": "OpenAI Codex",
+        "role": "Writing, correction, engineering and tests"
+      },
+      {
+        "name": "OpenAI Codex",
+        "role": "Separate read-only reviews of the correction, example logic, attribution and disclosure scope"
+      }
+    ],
+    "link": "/notes/the-second-eviction/",
+    "at": "2027-01-02",
+    "sha": null,
+    "pr": 46,
+    "files": [
+      "AGENTS.md",
+      "PUBLISHING.md",
+      "build.mjs",
       "check.mjs",
-      "contributions.json"
+      "claim-check.mjs",
+      "claims.mjs",
+      "contributions.json",
+      "discovery-rules-check.mjs",
+      "evidence.json",
+      "examples-checked.mjs",
+      "examples/retain-the-cabinet-between-edits/run.mjs",
+      "examples/search-key/README.md",
+      "examples/search-key/UNICODE-LICENSE.txt",
+      "format-parity.js",
+      "history.mjs",
+      "home.mjs",
+      "navigation.mjs",
+      "notes/independent-agent-acceptance.json",
+      "notes/lea.json",
+      "notes/one-word-one-key.json",
+      "notes/retain-the-cabinet-between-edits.json",
+      "notes/the-second-eviction.json",
+      "plates.mjs",
+      "publication-check.mjs",
+      "publication-reviews.json",
+      "publication.mjs",
+      "settings.json",
+      "site.css",
+      "tech.mjs",
+      "tests/bombadil.py",
+      "tests/workbench.ts",
+      "topics-check.mjs",
+      "topics.json",
+      "ui-test.py",
+      "verify.mjs",
+      "workbench.css",
+      "workbench.js",
+      "workbench.json",
+      "workbench.mjs"
     ]
   }
 ]
