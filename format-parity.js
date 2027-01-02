@@ -1,3 +1,4 @@
+import {restoreInlineLinks} from './inline-links.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
@@ -125,7 +126,7 @@ export function extractHtmlFacts(html) {
       if (hEnd === -1) continue
       const heading = decodeEntities(block.slice(0, hEnd))
       const rest = block.slice(hEnd + 5)
-      const paragraphs = Array.from(rest.matchAll(/<p>([\s\S]*?)<\/p>/g), m => decodeEntities(m[1]))
+      const paragraphs = Array.from(rest.matchAll(/<p>([\s\S]*?)<\/p>/g), m => restoreInlineLinks(m[1],decodeEntities))
       sections.push({ heading, paragraphs })
     }
 
