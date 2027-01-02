@@ -50,17 +50,35 @@ export function ledger(commit,text){
     const log=execFileSync('git',['log','--first-parent','--format=%H%x09%ct%x09%s',commit],{encoding:'utf8',maxBuffer:16777216})
     revisions=log.trim().split('\n').reverse()
   }
+  return placeRevisions(events,revisions)
+}
+
+// Both inputs run oldest first. Put each uncredited stretch immediately before
+// its next recorded commit. Only the trailing stretch belongs after the ledger.
+// Sorting by date would assign times to day-only entries and reorder reviews.
+export function placeRevisions(events,revisions){
+  const entries=events.map(e=>({...e}))
+  const seen=new Set(entries.map(e=>e.sha).filter(Boolean))
+  const pending=new Map(entries.filter(e=>e.pr&&e.sha===null).map(e=>[e.pr,e]))
+  const before=new Map(), gap=[]
   for(const line of revisions){
     const [hash,epoch,...rest]=line.split('\t')
-    if(!sha(hash)||seen.has(hash))continue
-    const pr=Number(rest.join(' ').match(/\(#([1-9]\d*)\)$/)?.[1])
-    const match=prs.get(pr)
-    const at=new Date(Number(epoch)*1000).toISOString().replace('.000Z','Z')
-    if(match&&match.sha===null)Object.assign(match,{sha:hash,at})
-    else events.push({id:'revision-'+hash,kind:'Revision',at,sha:hash,credits:[],title:'Source revision',detail:'This revision is visible in the build checkout. Contributor details are pending editorial review.'})
-    seen.add(hash)
+    if(!sha(hash))continue
+    if(!seen.has(hash)){
+      const pr=Number(rest.join(' ').match(/\(#([1-9]\d*)\)$/)?.[1])
+      const match=pending.get(pr)
+      const at=new Date(Number(epoch)*1000).toISOString().replace('.000Z','Z')
+      seen.add(hash)
+      if(!match){
+        gap.push({id:'revision-'+hash,kind:'Revision',at,sha:hash,credits:[],title:'Source revision',detail:'This revision is visible in the build checkout. Contributor details are pending editorial review.'})
+        continue
+      }
+      Object.assign(match,{sha:hash,at})
+      pending.delete(pr)
+    }
+    if(gap.length)before.set(hash,gap.splice(0))
   }
-  return events
+  return entries.flatMap(e=>[...(before.get(e.sha)||[]),e]).concat(gap)
 }
 
 const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Helsinki',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})
