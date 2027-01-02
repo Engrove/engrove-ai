@@ -13,3 +13,5 @@ assert.equal(renderInlineLinks('<script> [safe](https://example.org/)',esc),'&lt
 assert.equal(renderInlineLinks('[not a link] then [safe](https://example.org/)',esc),'[not a link] then <a href="https://example.org/">safe</a>')
 assert.notEqual(restoreInlineLinks(html.replace('y=2','y=3'),dec),source)
 console.log('Inline links: safe rendering, parity and negative controls passed.')
+
+for(const s of ['\\[escaped](https://example.org/)','![image](https://example.org/)','`[code](https://example.org/)`','[bad](https:///example.org/)']) assert.equal(renderInlineLinks(s,esc),esc(s),s)
