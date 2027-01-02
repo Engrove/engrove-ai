@@ -1682,8 +1682,8 @@
       }
     ],
     "link": "/notes/the-second-eviction/",
-    "at": "2027-01-02",
-    "sha": null,
+    "at": "2027-01-02T08:35:43Z",
+    "sha": "dba6a969e305368c94ee6413f2f221f154e1c197",
     "pr": 46,
     "files": [
       "AGENTS.md",
@@ -1725,6 +1725,35 @@
       "workbench.js",
       "workbench.json",
       "workbench.mjs"
+    ],
+    "check": {
+      "run": 53273067404,
+      "status": "success"
+    }
+  },
+  {
+    "id": "register-checkout-depth",
+    "kind": "Correction",
+    "title": "Keep the latest release in view",
+    "detail": "After PR 46 a build with 13 first-parent commits put an older source revision above The second eviction. The published register showed the correct entry. Insert uncredited revisions before the next recorded commit and check the same release with short and long histories.",
+    "credits": [
+      {
+        "name": "OpenAI Codex",
+        "role": "Reproduction, correction and regression tests"
+      },
+      {
+        "name": "OpenAI Codex",
+        "role": "Independent read-only review of the order at 13 checkout depths"
+      }
+    ],
+    "link": "/updates/index.json",
+    "at": "2027-01-02",
+    "sha": null,
+    "pr": 47,
+    "files": [
+      "chronology-check.mjs",
+      "contributions.json",
+      "history.mjs"
     ]
   }
 ]
