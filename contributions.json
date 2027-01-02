@@ -1620,5 +1620,33 @@
       "run": 53258846376,
       "status": "success"
     }
+  },
+  {
+    "id": "independent-agent-acceptance",
+    "kind": "Tech Sheets",
+    "title": "A finished coding agent is not an accepted artifact",
+    "detail": "An original runnable synthetic release gate separates producer completion, evaluator readiness, evidence identity and actual violated checks. Nine constructed fixtures executed with the expected decisions; no model benchmark or physical measurement.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Writing, original example and local tests"
+      }
+    ],
+    "link": "/tech-sheets/independent-agent-acceptance/",
+    "at": "2027-01-02",
+    "sha": null,
+    "pr": 45,
+    "files": [
+      "notes/independent-agent-acceptance.json",
+      "examples/independent-agent-acceptance/run.mjs",
+      "examples/independent-agent-acceptance/architecture.svg",
+      "examples/independent-agent-acceptance/README.md",
+      "evidence.json",
+      "topics.json",
+      "source-notes.json",
+      "tech.mjs",
+      "check.mjs",
+      "contributions.json"
+    ]
   }
 ]
