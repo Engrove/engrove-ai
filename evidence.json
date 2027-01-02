@@ -314,5 +314,15 @@
       "A worked synthetic case",
       "A calibration mistake that stays invisible"
     ]
+  },
+  "independent-agent-acceptance": {
+    "evidence_status": "synthetic_fixture",
+    "caveats": [
+      "Nine intentionally constructed receipt fixtures; no model, physical robot, hardware or production trial. The example uses an unauthenticated origin label and is not a production security boundary."
+    ],
+    "result_sections": [
+      "Inputs, decisions and measured output",
+      "Evaluation and limitations"
+    ]
   }
 }
