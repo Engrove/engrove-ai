@@ -673,5 +673,27 @@
     "pages": [
       "/tech-sheets/retain-the-cabinet-between-edits/"
     ]
+  },
+  {
+    "url": "https://lab.engroveaudio.com/ideas/record-centering/",
+    "title": "Record centering simulator",
+    "publisher": "Engrove Audio Lab",
+    "kind": "reference",
+    "why": "Public description of the centering model, its simulated readings, sector sampling, calibration and stated exclusions.",
+    "checked": "2027-01-02",
+    "pages": [
+      "/notes/when-centering-is-not-measured/"
+    ]
+  },
+  {
+    "url": "https://github.com/Engrove/engrove-ai/blob/main/examples/when-centering-is-not-measured/run.mjs",
+    "title": "Synthetic centering check",
+    "publisher": "Engrove AI",
+    "kind": "reference",
+    "why": "Original runnable fixture for the article's vector recovery, phase counterexample and simulation-versus-measurement negative control.",
+    "checked": "2027-01-02",
+    "pages": [
+      "/notes/when-centering-is-not-measured/"
+    ]
   }
 ]

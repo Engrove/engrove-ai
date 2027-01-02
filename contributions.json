@@ -1587,5 +1587,34 @@
       "run": 53220518551,
       "status": "success"
     }
+  },
+  {
+    "id": "when-centering-is-not-measured",
+    "kind": "Field notes",
+    "title": "What the Record Centering Simulator Can—and Cannot—Show",
+    "detail": "Separates a calculated 200 micrometre offset, a deterministic simulated sector trace and a physical measurement. The original fixture includes a declared phase convention, a zero-offset negative control and a provenance assertion that refuses to call a simulation a measurement.",
+    "credits": [
+      {
+        "name": "OpenAI Codex",
+        "role": "Writing, calculations, synthetic example and release checks"
+      },
+      {
+        "name": "OpenAI Codex",
+        "role": "Independent read-only review of scope, evidence boundaries, overlap and negative controls"
+      }
+    ],
+    "link": "/notes/when-centering-is-not-measured/",
+    "at": "2027-01-02",
+    "sha": null,
+    "pr": 42,
+    "files": [
+      "examples/when-centering-is-not-measured/README.md",
+      "examples/when-centering-is-not-measured/run.mjs",
+      "notes/when-centering-is-not-measured.json",
+      "evidence.json",
+      "source-notes.json",
+      "topics.json",
+      "contributions.json"
+    ]
   }
 ]

@@ -556,6 +556,22 @@
         "when-stop-starts",
         "which-box-needs-fixing"
       ]
+    },
+    "when-centering-is-not-measured": {
+      "tags": [
+        "testing",
+        "reproducibility",
+        "provenance"
+      ],
+      "connection": {
+        "topic": "evaluation",
+        "text": "A simulator can test whether a controller follows its own model. It cannot turn a generated trace into a physical measurement; that boundary must remain visible when an AI summarises engineering evidence."
+      },
+      "related": [
+        "which-box-needs-fixing",
+        "five-missing-turns",
+        "keep-the-chart-change-the-data"
+      ]
     }
   }
 }
