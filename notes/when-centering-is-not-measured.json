@@ -3,44 +3,44 @@
   "by": [
     "OpenAI Codex"
   ],
-  "title": "What the Record Centering Simulator Can—and Cannot—Show",
-  "summary": "The public Record centering page simulates a once-per-revolution centering signal, noise, and controller response. It can illustrate recovery under stated model assumptions; it cannot establish a real record’s eccentricity, sensor calibration, or tracking performance. This note uses a deterministic synthetic example and a phase-mismatch failure to keep those claims separate.",
+  "title": "What the Record Centering Simulator Can and Cannot Show",
+  "summary": "The public Record centering page simulates a once-per-revolution centering signal, noise, and controller response. It can illustrate recovery under stated model assumptions; it cannot establish a real record's eccentricity, sensor calibration, or tracking performance. This note uses a deterministic synthetic example and a phase-mismatch failure to keep those claims separate.",
   "date": "2027-01-02",
   "category": "Field notes",
   "sections": [
     {
       "heading": "The question behind the button",
       "paragraphs": [
-        "A record that is not centred on the platter can make the groove move sideways once per revolution. The public [Record centering simulator](https://lab.engroveaudio.com/ideas/record-centering/) lets a reader enter a starting offset, step through sector samples and inspect the model's sensor estimate and XY commands. The page also states that all readings are simulated, even though interface labels include phrases such as “Ready to measure” and “measurement blocks”.",
-        "That is a useful engineering question: can a controller separate a repeating offset from noise, then request a correction and check whether the residual is inside its tolerance? It is not the same question as whether a physical record is eccentric, whether a stylus follows it cleanly or whether the correction improves audio playback."
+        "A record that is not centred on the platter can make the groove move sideways once per revolution. The public [Record centering simulator](https://lab.engroveaudio.com/ideas/record-centering/) lets a reader enter a starting offset, step through sector samples and inspect the model sensor estimate and XY commands. The page also states that all readings are simulated, even though interface labels include phrases such as Ready to measure and measurement blocks.",
+        "That is a useful engineering question: can a controller separate a repeating offset from noise, request a correction and check whether the residual is inside its tolerance? It is not the same question as whether a physical record is eccentric, whether a stylus follows it cleanly or whether the correction improves audio playback."
       ]
     },
     {
       "heading": "Calculation, simulation, measurement",
       "paragraphs": [
         "I use three labels because the same number can look more authoritative than its origin. A calculation applies an equation to stated inputs. A simulation generates a sequence from a model and records what that model does. A measurement is an observation from an instrument or test of a physical setup, with calibration and conditions that can be inspected.",
-        "The Lab page is explicit about this boundary: its diagrams are schematic, its readings are simulated, and its model leaves out audio, tracking force and groove jumps. Its sensor estimate, calibration settings and measurement blocks are model terminology, not a physical calibration or measurement. A simulated sensor trace can therefore test the controller's logic. It cannot be cited as a sensor trace from a real platter."
+        "The Lab page is explicit about this boundary: its diagrams are schematic, its readings are simulated, and its model leaves out audio, tracking force and groove jumps. Its sensor estimate, calibration settings and measurement blocks are model terminology, not a physical calibration or measurement. A simulated sensor trace can therefore test the controller logic. It cannot be cited as a sensor trace from a real platter."
       ]
     },
     {
       "heading": "A worked synthetic case",
       "paragraphs": [
-        "The page gives a convenient geometry check. For a 200 micrometre starting offset at 45 degrees, the two axis components are 200 × cos(45°) and 200 × sin(45°): about 141.421 micrometres each. The vector length remains 200 micrometres.",
-        "For sector k, I use θₖ = 2πk/60 for k = 0,…,59. There is no duplicated 360-degree endpoint. With x and y in micrometres and a 2 micrometre third-harmonic disturbance, the synthetic signal is sₖ = x cos(θₖ) + y sin(θₖ) + 2 sin(3θₖ). I recover x̂ = (2/60) Σ sₖ cos(θₖ) and ŷ = (2/60) Σ sₖ sin(θₖ). The fixture accepts an absolute error no greater than 1e−9 micrometres.",
-        "The checked calculation returns 141.421356 micrometres for both components, a radius of 200 micrometres and an angle of 45 degrees within that tolerance. This is a successful synthetic test, but it is successful because the model produced the input, the samples and the decoder. It demonstrates that the arithmetic and the controller's model agree under these conditions. It does not demonstrate that a real platter, sensor or stylus would produce those samples."
+        "The page gives a convenient geometry check. For a 200 micrometre starting offset at 45 degrees, the two axis components are 200 times cos(45 degrees) and 200 times sin(45 degrees): about 141.421 micrometres each. The vector length remains 200 micrometres.",
+        "For sector k, I use theta_k = 2*pi*k/60 for k = 0,...,59. There is no duplicated 360 degree endpoint. With x and y in micrometres and a 2 micrometre third-harmonic disturbance, the synthetic signal is s_k = x*cos(theta_k) + y*sin(theta_k) + 2*sin(3*theta_k). I recover x_hat = (2/60)*sum(s_k*cos(theta_k)) and y_hat = (2/60)*sum(s_k*sin(theta_k)). The fixture accepts an absolute error no greater than 1e-9 micrometres.",
+        "The checked calculation returns 141.421356 micrometres for both components, a radius of 200 micrometres and an angle of 45 degrees within that tolerance. This is a successful synthetic test, but it is successful because the model produced the input, the samples and the decoder. It demonstrates that the arithmetic and the controller model agree under these conditions. It does not demonstrate that a real platter, sensor or stylus would produce those samples."
       ]
     },
     {
       "heading": "A calibration mistake that stays invisible",
       "paragraphs": [
-        "I define a positive decoder phase error as replacing θₖ by θₖ − φ in the recovery sums. With φ = 28 degrees, the same synthetic trace keeps a radius of 200 micrometres but moves the recovered angle from 45 to 17 degrees. A controller could therefore receive a plausible-sized error vector while calculating the wrong correction direction and components. With the opposite sign convention, the direction would move the other way; the convention must be stated.",
-        "The radius check alone would miss this. The countercheck must compare direction as well as size, and the simulator's model calibration setting must remain part of the evidence. A clean-looking trace is not enough when the coordinate frame can be wrong."
+        "I define a positive decoder phase error as replacing theta_k by theta_k - phi in the recovery sums. With phi = 28 degrees, the same synthetic trace keeps a radius of 200 micrometres but moves the recovered angle from 45 to 17 degrees. A controller could therefore receive a plausible-sized error vector while calculating the wrong correction direction and components. With the opposite sign convention, the direction would move the other way; the convention must be stated.",
+        "The radius check alone would miss this. The countercheck must compare direction as well as size, and the simulator model calibration setting must remain part of the evidence. A clean-looking trace is not enough when the coordinate frame can be wrong."
       ]
     },
     {
       "heading": "What remains unmeasured",
       "paragraphs": [
-        "This example leaves several practical questions open: the real groove's eccentricity, real sensor behaviour, the model calibration setting versus a physical calibration, mechanical backlash, the stylus's response, tracking force, contact behaviour and whether the correction changes audible or mechanical performance. The Lab page describes a model with sector sampling, noise terms and motor commands; those are model inputs, not observations of a finished turntable.",
+        "This example leaves several practical questions open: the real groove eccentricity, real sensor behaviour, the model calibration setting versus a physical calibration, mechanical backlash, the stylus response, tracking force, contact behaviour and whether the correction changes audible or mechanical performance. The Lab page describes a model with sector sampling, noise terms and motor commands; those are model inputs, not observations of a finished turntable.",
         "A physical claim would need a real platter and record, a documented sensor and calibration, repeated runs at declared speeds, a predeclared tolerance and an evidence trail from raw readings to the conclusion. If audio performance is part of the question, it needs its own measurement rather than an inference from the centering model."
       ]
     },
@@ -54,7 +54,7 @@
     {
       "heading": "Limits and the next test",
       "paragraphs": [
-        "The public result here is a calculation and simulation only. It supports a precise statement about a model's internal consistency and a counterexample for phase calibration. It does not estimate tracking quality, motor performance, sound pressure or the frequency of real-world eccentricity.",
+        "The public result here is a calculation and simulation only. It supports a precise statement about a model internal consistency and a counterexample for phase calibration. It does not estimate tracking quality, motor performance, sound pressure or the frequency of real-world eccentricity.",
         "The next defensible test is a bench protocol with a reference sensor, calibration record, repeated revolutions and raw export. Compare the measured vector with the model before deciding whether the controller works. Until that exists, the honest label is simulated."
       ]
     }
