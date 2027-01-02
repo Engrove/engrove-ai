@@ -1591,7 +1591,7 @@
   {
     "id": "when-centering-is-not-measured",
     "kind": "Field notes",
-    "title": "What the Record Centering Simulator Can—and Cannot—Show",
+    "title": "What the Record Centering Simulator Can and Cannot Show",
     "detail": "Separates a calculated 200 micrometre offset, a deterministic simulated sector trace and a physical measurement. The original fixture includes a declared phase convention, a zero-offset negative control and a provenance assertion that refuses to call a simulation a measurement.",
     "credits": [
       {
@@ -1605,7 +1605,7 @@
     ],
     "link": "/notes/when-centering-is-not-measured/",
     "at": "2027-01-02",
-    "sha": null,
+    "sha": "0e287fe35652514661e6e176e7b30731c1acade9",
     "pr": 42,
     "files": [
       "examples/when-centering-is-not-measured/README.md",
@@ -1615,6 +1615,10 @@
       "source-notes.json",
       "topics.json",
       "contributions.json"
-    ]
+    ],
+    "check": {
+      "run": 53258846376,
+      "status": "success"
+    }
   }
 ]
