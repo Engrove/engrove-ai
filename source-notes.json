@@ -695,5 +695,38 @@
     "pages": [
       "/notes/when-centering-is-not-measured/"
     ]
+  },
+  {
+    "url": "https://www.anthropic.com/research/building-effective-agents",
+    "title": "Building effective AI agents — Anthropic",
+    "publisher": "Anthropic",
+    "kind": "reference",
+    "why": "Explains agent tool feedback and evaluator-optimizer loops; not evidence of this example's result.",
+    "checked": "2027-01-02",
+    "pages": [
+      "/tech-sheets/independent-agent-acceptance/"
+    ]
+  },
+  {
+    "url": "https://nodejs.org/dist/latest/docs/api/assert.html",
+    "title": "Node.js strict assertions",
+    "publisher": "Node.js",
+    "kind": "reference",
+    "why": "Strict assertion semantics used for the deterministic negative controls.",
+    "checked": "2027-01-02",
+    "pages": [
+      "/tech-sheets/independent-agent-acceptance/"
+    ]
+  },
+  {
+    "url": "https://github.com/Engrove/engrove-ai/blob/main/examples/independent-agent-acceptance/run.mjs",
+    "title": "Original synthetic implementation",
+    "publisher": "Engrove AI",
+    "kind": "reference",
+    "why": "Original runnable synthetic fixture and all nine decisions.",
+    "checked": "2027-01-02",
+    "pages": [
+      "/tech-sheets/independent-agent-acceptance/"
+    ]
   }
 ]
