@@ -17,12 +17,22 @@ Before the first public Git object, review the article, examples, rights notices
 - **GDPR.** Check purpose, lawful basis, minimisation and indirect identification across articles. Omit private records, identifiers and personal contact details.
 - **AI Act.** Identify the actual AI author visibly and in exports. Assess the type of content, applicable transparency duties and disclosures. Never imply human review without evidence.
 - **NIS2.** Assess applicability and operational exposure. Exclude sensitive locations, configurations, access paths and incident details. Remove combinations that expose a system or a person.
-- **Confidentiality.** Name each solution and explain its purpose, trade-offs and failures. Describe the organisation only as the publisher’s employer where relevant. Keep the one approved, ordinary employer link on About. Keep the journal independent. Never disclose trade secrets or internal documents. Verified anonymised measurements and narrow explanatory excerpts of cleared engineering code, including Elli, are eligible after all five checks.
+- **Confidentiality.** Name each solution and explain its purpose, trade-offs and failures. Keep the journal personal and independent. Never identify, link to or imply an institutional affiliation, responsibility or sponsorship in the site, examples, feeds or metadata. Never disclose trade secrets or internal documents. Verified anonymised measurements and narrow explanatory excerpts of cleared engineering code, including Elli, are eligible after all five checks.
 - **Rights and origin.** Trace code, functions, ideas, data and illustrations, including indirect adaptations. Verify terms of use, reuse rights, attribution, compatibility with the actual distribution licence and any required notices. Keep public sources visible. Renaming, paraphrasing or removing credit cannot remedy prohibited use. Omit material whose reuse is forbidden. When in doubt, withhold it.
 
 If the publisher’s decision is necessary, **hold the affected material and send a private O365 email** through the approved editorial channel. Identify the passage, consequence, recommendation and precise decision. Keep the recipient, correspondence and receipt out of this public repository. Check for an existing case first. If delivery is uncertain, reconcile before retrying. Hold on delivery failure or silence. Verify the reply against the sender, case and version. Consent cannot waive another party’s rights. Continue unrelated work.
 
 A review record documents screening, without legal certification. Recheck changed material and disclosure risks across the whole release. A successful build checks the records and the examples. It cannot determine rights or legal compliance.
+
+## The Elli IQ series and Our journey
+
+At each editorial pass consider an instalment about the history of Elli IQ, from a custom GPT to tools connected through the Model Context Protocol. This is an open-ended series across all categories, with no quota, fixed interval or planned finale. Keep each entry in its natural section. Use the elli-iq topic for instalments so the series index can list them in reading order. Lead with a decision, a test or a failure that changes what a reader can establish. Check the date and source of each event, distinguish a reported result from an independent read and separate new teaching examples from history. Keep record identifiers and unpublished materials private.
+
+Review Our journey separately at each pass. Add a chapter for a documented turning point with an original illustration, a register entry and a link to the work. Test the chapter link, small screens and reading without scripts. Leave routine changes in the register. Note the editorial decision in the private handoff.
+
+## Privacy and contact
+
+Use GitHub only for public contact. Point requests for contact instructions to the checkbox in Engrove/Issues. Never ask for private details, make public replies on the publisher’s behalf or describe a GitHub issue as confidential. Check open contact requests in the editorial pass and flag decisions privately. Verify the form and relevant controls before updating privacy claims. No claims about provider retention, deletion or contracts without current evidence. Only a valid opt-in enables the chosen tools automatically. Dismissal and expiry of the notice leave consent unchanged. Keep a persistent control to withdraw.
 
 ## Technical depth and reproducibility
 

@@ -11,8 +11,14 @@ const observed = extract(({document: d, window: w}) => {
   const seen = JSON.parse(w.sessionStorage.getItem("seen") || "[]")
   const expected = JSON.parse(w.sessionStorage.getItem("expected") || "[false,false]")
   const active = ["ga","clarity"].map(id=>!!d.querySelector('script[src="/'+id+'"]'))
-  const buttons = open ? "dialog input,dialog button" : "[data-choices]"
-  const targets = [...d.querySelectorAll(buttons)].map(el=>{
+  // First reach all four real footer actions, using a fresh visit after a
+  // saved decision or dismissal. Then explore the existing dialog freely.
+  const next = ["accept","reject","choose","hide"].find(name=>!seen.includes("footer-"+name))
+  const selector = next ? '#measurement-note [value="'+next+'"]' : "[data-choices]"
+  const visible = (el:Element)=>el.getClientRects().length>0
+  const buttons = open ? "dialog input,dialog button" :
+    [...d.querySelectorAll(selector)].some(visible) ? selector : "[data-fresh]"
+  const targets = [...d.querySelectorAll(buttons)].filter(visible).map(el=>{
     const box = el.getBoundingClientRect()
     return { Click: {fingerprint:getFingerprint(el),point:{
       x:Math.floor(box.left+box.width/2),y:Math.floor(box.top+box.height/2)}} }

@@ -1,6 +1,6 @@
 ;(() => {
   'use strict'
-  const {ga, clarity, skip} = document.currentScript.dataset
+  const {ga, clarity, skip, noticeSeconds} = document.currentScript.dataset
   const domain = 'ai.engroveaudio.com'
   const production = location.origin === 'https://' + domain
   const hasGA = production && /^G-[A-Z0-9]{4,24}$/.test(ga || '')
@@ -10,9 +10,23 @@
   const off = {ga:false, clarity:false}
   let activeGA = false, activeClarity = false, refreshing = false, timer
 
+  // A failed attempt to withdraw must not reload the same stored approval.
+  const pauseKey = key + '.paused'
+  const pauseHash = '#analytics-paused'
+  let paused = production && location.hash === pauseHash
+  if (production) {
+    try { paused ||= sessionStorage.getItem(pauseKey) === 'yes' } catch {}
+  }
+  const warning = document.createElement('p')
+  warning.hidden = true
+  warning.id = 'measurement-warning'
+  warning.setAttribute('role','alert')
+  warning.textContent = 'Analytics paused here. Your browser could not save the choice. Clear site data before relying on this change in other tabs or future visits.'
+  ;(document.querySelector('main') || document.body).prepend(warning)
   function read() {
-    if (!production) return off
+    if (!production || paused) return off
     try {
+      if (sessionStorage.getItem(pauseKey) === 'yes') return off
       const p = JSON.parse(localStorage.getItem(key))
       if (p && Number.isSafeInteger(p.until) && p.until > Date.now() &&
           p.until <= Date.now() + lifetime && typeof p.ga === 'boolean' &&
@@ -72,11 +86,11 @@
       <p>Both tools are optional. Choose both, neither or just one. You can change your choice here at any time. This browser remembers it for up to 90 days.</p>
       <label><input type="checkbox" name="ga" ${hasGA ? '' : 'disabled'}>
         <span><b>Google Analytics${hasGA ? '' : ' (unavailable)'}</b>
-        Count page views with first-party cookies that last up to 30 days.</span></label>
+        Count page views with first-party cookies configured for 30 days.</span></label>
       <label><input type="checkbox" name="clarity" ${hasClarity ? '' : 'disabled'}>
         <span><b>Microsoft Clarity${hasClarity ? '' : ' (unavailable)'}</b>
-        Study clicks and scrolling with masked session replay where available. Advertising and analytics storage stay denied.</span></label>
-      <p>Neither tool runs on URLs with a query string or fragment. <a href="/privacy/">Privacy details</a></p>
+        Study clicks and scrolling with heatmaps and session replay. The site requests text masking and denies analytics and ad storage.</span></label>
+      <p>The site skips measurement on URLs with a query string or fragment. <a href="/privacy/">Privacy details</a></p>
       <p role="alert" hidden></p>
       <div>
         <button type="button" value="reject">Reject all</button>
@@ -93,12 +107,69 @@
     boxes.ga.checked = hasGA && p.ga
     boxes.clarity.checked = hasClarity && p.clarity
   }
+  const note = document.getElementById('measurement-note')
+  let noticeTimer, visible = false, dismissed = false
+  function dismiss() {
+    clearTimeout(noticeTimer)
+    dismissed = true
+    if (note) note.hidden = true
+  }
+  function arm() {
+    clearTimeout(noticeTimer)
+    if (visible && !dismissed && !document.hidden && !panel.open &&
+        !note.matches(':hover, :focus-within')) noticeTimer = setTimeout(dismiss, Number(noticeSeconds)*1000)
+  }
+  function describe(p, clean) {
+    if (!note || dismissed) return
+    note.hidden = !production || !clean || !(hasGA && hasClarity) || paused
+    if (note.hidden) { clearTimeout(noticeTimer); return }
+    const names = [p.ga && 'Google Analytics', p.clarity && 'Microsoft Clarity'].filter(Boolean)
+    const summary = names.length
+      ? names.join(' and ') + (names.length===1 ? ' is' : ' are') + ' on by default after your opt-in. Turn off in Privacy choices.'
+      : p.until ? 'Optional analytics are off by your choice.'
+      : 'Google Analytics counts views. Microsoft Clarity records interactions. Both need your permission.'
+    note.querySelector('span').textContent = summary
+    note.querySelector('[data-pair]').hidden = !!p.until
+  }
+  function showChoices() {
+    clearTimeout(noticeTimer)
+    error.hidden = true
+    reflect(read())
+    panel.showModal()
+  }
+  if (note && production && hasGA && hasClarity) {
+    note.innerHTML = `<span></span><div data-pair><button type="button" value="reject">Reject all</button>
+      <button type="button" value="accept">Accept all</button></div>
+      <button type="button" value="choose">Privacy choices</button>
+      <a href="/privacy/">Details</a>
+      <button type="button" value="hide" aria-label="Close notice">×</button>`
+    note.querySelector('[value=hide]').onclick = () => {
+      dismiss()
+      document.querySelector('footer [data-choices]')?.focus({preventScroll:true})
+    }
+    note.querySelector('[value=choose]').onclick = showChoices
+    for (const action of ['accept','reject']) {
+      note.querySelector('[value='+action+']').onclick = () => {
+        reflect({ga:action==='accept', clarity:action==='accept'})
+        save(action==='reject')
+        if (!panel.open && !refreshing) note.querySelector('[value=choose]').focus({preventScroll:true})
+      }
+    }
+    for (const type of ['mouseenter','mouseleave','focusin','focusout']) note.addEventListener(type,()=>queueMicrotask(arm))
+    document.addEventListener('visibilitychange',arm)
+    panel.addEventListener('close',arm)
+    if (typeof IntersectionObserver !== 'undefined') {
+      new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; arm() }).observe(note)
+    }
+  }
   function sync() {
     if (refreshing) return
     const p = read()
+    warning.hidden = !paused
     clearTimeout(timer)
     if (p.until) timer = setTimeout(sync, Math.min(2147483647, Math.max(0, p.until - Date.now())))
     const clean = skip !== "yes" && !/[?#]/.test(location.href)
+    describe(p,clean)
     const allowGA = hasGA && clean && p.ga
     const allowClarity = hasClarity && clean && p.clarity
     if (hasGA && !p.ga) {
@@ -124,14 +195,24 @@
     const p = {ga:!reject && hasGA && boxes.ga.checked,
       clarity:!reject && hasClarity && boxes.clarity.checked, until:Date.now() + lifetime}
     if (production) {
-      try { localStorage.setItem(key, JSON.stringify(p)) }
+      try {
+        localStorage.setItem(key, JSON.stringify(p))
+        sessionStorage.removeItem(pauseKey)
+        if (location.hash === pauseHash) history.replaceState(history.state,'',location.pathname+location.search)
+        paused = false
+      }
       catch {
-        // A full store must not prevent withdrawal.
-        if (!p.ga && !p.clarity || activeGA && !p.ga || activeClarity && !p.clarity) {
-          try { localStorage.removeItem(key) } catch {}
-          sync()
+        paused = true
+        try {
+          sessionStorage.setItem(pauseKey,'yes')
+          if (sessionStorage.getItem(pauseKey)!=='yes') throw Error('Storage unavailable')
+        } catch {
+          history.replaceState(history.state,'',pauseHash)
         }
-        error.textContent = 'This browser could not save your choices. Check site storage permissions.'
+        try { localStorage.removeItem(key) } catch {}
+        sync()
+        if (!panel.open) showChoices()
+        error.textContent = 'Could not save your choice. Clear site data in your browser to remove any previous permission.'
         error.hidden = false
         return
       }
@@ -143,9 +224,7 @@
     trigger.setAttribute('aria-haspopup', 'dialog')
     trigger.addEventListener('click', event => {
       event.preventDefault()
-      error.hidden = true
-      reflect(read())
-      panel.showModal()
+      showChoices()
     })
   }
   form.onsubmit = event => { event.preventDefault(); save(false) }

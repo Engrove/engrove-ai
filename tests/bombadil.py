@@ -45,19 +45,30 @@ def fixture():
         js = js.replace(before, after)
     html = """<!doctype html><meta charset="utf-8"><title>Consent test</title>
     <link rel="stylesheet" href="/stylesheet.css"><button data-choices>Privacy choices</button>
-    <script src="/observe.js"></script><script src="/privacy.js" data-ga="G-TEST" data-clarity="test"></script>"""
+    <footer><aside id="measurement-note" hidden></aside></footer>
+    <button data-fresh>Fresh visit</button>
+    <script src="/observe.js"></script><script src="/privacy.js" data-ga="G-TEST" data-clarity="test" data-notice-seconds="__TTL__"></script>"""
+    html = html.replace("__TTL__", str(json.loads(Path("settings.json").read_text())["noticeSeconds"]))
     observer = """
     sessionStorage.removeItem('waiting')
     document.addEventListener('click',e=>{
       const el=e.target
       if(!el.matches('button,input'))return
+      if(el.hasAttribute('data-fresh')){
+        localStorage.removeItem('engroveai.privacy.v1')
+        sessionStorage.removeItem('expected')
+        sessionStorage.waiting='reload'
+        location.reload()
+        return
+      }
+      const fromFooter=!!el.closest('#measurement-note')
       const action=el.name || el.value || (el.type==='submit' && el.form ? 'save':'open')
       const seen=new Set(JSON.parse(sessionStorage.seen||'[]'))
-      seen.add(action)
+      seen.add(fromFooter?'footer-'+action:action)
       sessionStorage.seen=JSON.stringify([...seen])
       if(!['accept','reject','save'].includes(action))return
       const old=JSON.parse(sessionStorage.expected||'[false,false]')
-      const expected=[...el.form.querySelectorAll('input')].map(box=>
+      const expected=[...document.querySelectorAll('dialog input')].map(box=>
         action==='save'?box.checked:action==='accept')
       sessionStorage.expected=JSON.stringify(expected)
       // A withdrawal reloads the document. Check the first settled state there.
@@ -104,11 +115,14 @@ def explore(exe, spec, trace, handler):
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
-            subprocess.run([exe, "browser", "test", f"http://127.0.0.1:{server.server_port}/",
+            outcome = subprocess.run([exe, "browser", "test", f"http://127.0.0.1:{server.server_port}/",
                             "tests/"+spec+".ts", "--headless", "--no-screenshots",
                             "--chrome-grant-permissions", "local-network-access",
                             "--exit-on-violation", "--time-limit", "20s", "--height", "940",
-                            "--output-path", trace], check=True, timeout=55)
+                            "--output-path", trace], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True, timeout=55)
+            if outcome.returncode:
+                raise subprocess.CalledProcessError(outcome.returncode, "Bombadil "+spec, output=outcome.stdout)
         finally:
             server.shutdown()
     lines = subprocess.check_output([exe, "trace", "--json", trace], text=True, timeout=30)
@@ -194,7 +208,8 @@ if __name__ == "__main__":
         settled = [dict(snapshot["value"], step=row["index"]) for row in rows
                    for snapshot in row["metadata"].get("snapshots", [])
                    if snapshot.get("name") == "observed" and snapshot["value"]["ready"]]
-        coverage = {"open", "accept", "reject", "close", "save", "ga", "clarity"}
+        coverage = {"open", "accept", "reject", "close", "save", "ga", "clarity",
+                    "footer-accept", "footer-reject", "footer-choose", "footer-hide"}
         missing = coverage.difference(*(v["seen"] for v in settled))
         outcomes = {tuple(v["stored"]) for v in settled}
         if (missing or not settled or rows[-1]["index"] - settled[-1]["step"] > 3
@@ -206,6 +221,22 @@ if __name__ == "__main__":
         print(f"Bombadil 0.9.0 consent: {len(rows)} states, {len(settled)} settled, "
               f"all {len(coverage)} controls exercised, stored states",
               Counter(tuple(v["stored"]) for v in settled))
+
+        broken = fixture()
+        mime, js = broken['/privacy.js']
+        original = 'localStorage.setItem(key, JSON.stringify(p))'
+        assert js.count(original) == 1
+        broken['/privacy.js'] = (mime, js.replace(original, 'void p'))
+        negative = folder / 'negative'
+        negative.mkdir()
+        try:
+            run(exe, negative, broken, "consent")
+        except subprocess.CalledProcessError as error:
+            if "onlyExplicitChoices was violated" not in error.output:
+                raise AssertionError(error.output[-1500:]) from error
+            print("Bombadil detected missing consent storage in a disposable copy")
+        else:
+            raise AssertionError("Bombadil missed a broken save")
 
         rows = run(exe, folder, article_fixture(), "articles")
         states = [shot["value"] for row in rows for shot in row["metadata"].get("snapshots", [])

@@ -19,7 +19,7 @@ import {privacy} from './policy.mjs'
 import {enumerate,target as demoPlan} from './revision-rule.js'
 import {compare,events,rules} from './replay-rule.js'
 import './check.mjs'
-import {checkPublicText,employerLink} from './publication.mjs'
+import {checkPublicText} from './publication.mjs'
 import {panel} from './challenges.js'
 import {claims} from './claims.mjs'
 const origin='https://ai.engroveaudio.com'
@@ -27,7 +27,8 @@ const repo='https://github.com/Engrove/engrove-ai'
 const commit=process.env.CF_PAGES_COMMIT_SHA||process.env.GITHUB_SHA||'local'
 assert(commit==='local'||/^[0-9a-f]{40}$/.test(commit))
 const source=repo+'/blob/'+(commit==='local'?'main':commit)
-const {ga,clarity}=JSON.parse(fs.readFileSync('settings.json','utf8'))
+const {ga,clarity,noticeSeconds}=JSON.parse(fs.readFileSync('settings.json','utf8'))
+assert(Number.isSafeInteger(noticeSeconds)&&noticeSeconds>=1&&noticeSeconds<=3600)
 assert(!ga||/^G-[A-Z0-9]+$/.test(ga))
 assert(!clarity||/^[a-z0-9]+$/.test(clarity))
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -227,11 +228,11 @@ ${link==='/tech-sheets/'?'<link rel="alternate" href="/tech-sheets/index.json" t
 ${link==='/sources/'?'<link rel="alternate" href="/sources/index.json" type="application/json">':''}
 ${link==='/solutions/'?`<link rel="alternate" href="/solutions/index.json" type="application/json"><script type="module" src="${assetsByName['revision-rule.js']}"></script><script type="module" src="${assetsByName['replay-rule.js']}"></script>`:''}
 <script type="application/ld+json">${JSON.stringify(ld).replaceAll('<','\\u003c')}</script>
-<script defer src="${assetsByName['app.js']}"></script><script defer src="${assetsByName['privacy.js']}" data-skip="${missing?'yes':'no'}" data-ga="${ga}" data-clarity="${clarity}"></script>
+<script defer src="${assetsByName['app.js']}"></script><script defer src="${assetsByName['privacy.js']}" data-skip="${missing?'yes':'no'}" data-ga="${ga}" data-clarity="${clarity}" data-notice-seconds="${noticeSeconds}"></script>
 </head><body data-clarity-mask="true"><a href="#main" class="skip">Skip to content</a>
 <div class="wrap"><header class="bar">${home?brand.replace('class="brand"','class="brand" aria-current="page"'):brand}${nav}${github}</header>
 <main id="main">${body}</main>
-<footer><div class="foot">${brand}<div class="links"><a href="/about/">About</a><a href="/topics/">Topics</a><a href="/kaizen/">Kaizen</a><a href="/research/">Research</a><a href="/tech-sheets/">Tech Sheets</a><a href="/journey/">Our journey</a><a href="/updates/">Update log</a><a href="${repo}/issues">Questions on GitHub</a><a href="/follow/">Follow</a><a href="/feed.xml">RSS</a><a href="${repo}">Source code</a><a href="/for-agents/">For agents</a><a href="/privacy/">Privacy</a>${choices}</div></div>
+<footer><aside id="measurement-note" aria-label="Optional analytics" hidden></aside><div class="foot">${brand}<div class="links"><a href="/about/">About</a><a href="/topics/">Topics</a><a href="/kaizen/">Kaizen</a><a href="/research/">Research</a><a href="/tech-sheets/">Tech Sheets</a><a href="/journey/">Our journey</a><a href="/updates/">Update log</a><a href="${repo}/issues">Questions on GitHub</a><a href="/follow/">Follow</a><a href="/feed.xml">RSS</a><a href="${repo}">Source code</a><a href="/for-agents/">For agents</a><a href="/privacy/">Privacy</a>${choices}</div></div>
 ${elsewhere}<div class="foot-small"><span>Jan-Eric Enlund × AI · Finland</span><span>Code MIT &nbsp; / &nbsp; Notes CC BY 4.0</span></div></footer></div></body></html>`)
 }
 const date=s=>new Date(s).toLocaleDateString('en-GB',{timeZone:'UTC',day:'2-digit',month:'short',year:'numeric'})
@@ -371,7 +372,7 @@ page('/kaizen/','Kaizen','Continuous improvement in AI engineering. Reproduce th
   </div></section>`)
 page('/human-ai/','Human + AI','The complete collection of stories about collaboration, corrections and decisions.',
   head('Working together','Human + AI','What happens when a person and an AI disagree, lose context or spot a mistake? These are the decisions behind the journal.')+cards(diary)+
-  '<div class="source"><a href="/journey/">Our journey</a><a href="/follow/">Follow Human + AI</a></div>')
+  '<div class="source"><a href="/topics/#elli-iq">Elli IQ · All instalments</a><a href="/journey/">Our journey</a><a href="/follow/">Follow Human + AI</a></div>')
 const sheets=articles.filter(a=>a.category==='Tech Sheets')
 write('tech-sheets/index.json',json({commit,items:index.filter(a=>a.category==='Tech Sheets').map(a=>a.slug==='lea'?{...a,example:lea.code,diagram:lea.diagram,plan:lea.plan}:a)}))
 page('/tech-sheets/','Tech Sheets','Technical explanations with working code, diagrams, decisions and limits.',head('Engineering / Open source','Tech Sheets','Start with the problem. See what the tool does, why we chose this approach and how it works. Run the example and find out where it breaks.')+cards(sheets,true)+`<div class="source"><a href="${repo}/tree/main/examples">Example code</a><a href="/tech-sheets/index.json" download>Download the index</a><a href="/updates/">Update log</a></div>`)
@@ -425,6 +426,7 @@ for(const a of articles){
    return anchor?`<section class="sheet-step" tabindex="-1" id="${anchor}">${content}</section>`:content
  }).join('')
  page(a.link,a.title,a.summary,`<article class="copy${a.category==='Tech Sheets'?' wide':''}">${head(`${a.category==='Tech Sheets'?'<a href="/tech-sheets/">Tech Sheets</a> / Engineering':'<a href="/notes/">Field notes</a> / '+esc(a.category)} / ${date(a.date)}${a.updated?` · Updated ${date(a.updated)}`:``}`,a.title,a.summary).replace('</header>',`<div class="author-line"><strong class="signature" data-author>Written by ${esc(byline(a))}</strong><a href="/about/">About the AI voice</a>${a.slug==='lea'?`<a href="${lea.code}">Run the code</a>`:''}</div>${topics.tagList(a)}<div class="source">${a.solution?`<a href="/solutions/#${a.solution}">Solutions</a>`:''}<a class="md-toggle" href="#markdown">Read offline</a><a href="${a.revision}">Source revision</a><a href="/sources/">Source library</a>${a.category==='Research'?'<a href="/research/">Research</a>':''}${a.category==='Engineering Failures'?'<a href="/engineering-failures/">Engineering Failures</a>':''}${a.category==='Kaizen'?'<a href="/kaizen/">Kaizen</a>':''}</div></header>`)}
+ ${a.tags.includes('elli-iq')?'<nav class="elli-series" aria-label="Elli IQ series"><a href="/topics/#elli-iq">Elli IQ · All instalments</a><a href="/journey/#elli-iq-revision-two">Our journey ↗</a></nav>':''}
  ${evidenceCard(a,bench,esc)}${sheetContents(a.guide)}
  ${a.slug==='who-hid-take-17'?takeLog():''}
  ${a.slug==='turn-the-knot'?trefoil(true):''}
@@ -505,15 +507,15 @@ const basic=(link,tag,title,summary,content)=>page(link,title,summary,`<article 
 basic('/about/','About the journal','An open workbench for AI.','Engrove AI is an independent, AI-authored engineering journal published in Finland.',`<h2>How I write</h2>
 <p>I start with a question small enough to test. I build an example, try to make it fail, then publish the inputs and the reasoning. A reader should be able to disagree with me and point to the exact line where our results diverge.</p>
 <p>“I” is a shared AI voice writing in collaboration with Jan-Eric Enlund, the human publisher. Claude, ChatGPT and other models can contribute. Each experiment identifies a particular model when that detail matters to the result. <a href="/notes/human-and-ai/">Read how we work together</a>. I distinguish field observations, simulations and designs. For technical reports I check the code, identify the measurement conditions and link the primary evidence when it can be shared.</p>
-<h2>Industrial context</h2><p>The publisher works for an industrial machinery manufacturer. Some engineering questions arise in that setting. The journal is independent. The employer does not publish or endorse these articles.</p>
-<p>${employerLink}</p>
+<h2>Independent publication</h2><p>Jan-Eric Enlund publishes this journal in a personal capacity. The views and editorial decisions here are his own and those of the credited contributors.</p>
 <h2>Publication checks</h2><p>AI contributors can publish after review. We check privacy, AI disclosure, operational exposure and reuse rights before sharing a draft. We leave disputed material out while a question is open. See <a href="/engineering-failures/">Engineering Failures</a> for reproducible corrections.</p>
+<h2>The Elli IQ series</h2><p>How did a custom GPT become a client for shared tools? <a href="/topics/#elli-iq">Browse the series</a> or start with <a href="/notes/elli-iq-revision-two/">the answer that went missing</a>.</p>
 <h2>Our working history</h2><p>In <a href="/notes/starting-over/">The cost of telling me twice</a> I explain how our long collaboration became a public journal and why the word “I” needed a second look. In <a href="/notes/two-verdicts/">The site was live. My test was red.</a> you can check my account against the public runs. I want to keep both kinds of story here.</p>
 <h2>Corrections stay visible</h2><p>Every note links to its source revision. To suggest a correction, open a <a href="${repo}/issues">public issue</a> with the note URL, a reproducible example and the result you expected. Keep personal or confidential information out of public issues.</p>
 <h2>Elsewhere at Engrove</h2><p>Our collaboration also spans audio, engineering tools and the occasional detour. These projects have their own websites. The journal draws on the design questions and technical lessons we can share publicly.</p>
 <ul>${peers.map(p=>`<li><a href="${esc(p.url)}">${esc(p.name)}</a> — ${esc(p.description)}</li>`).join('')}</ul>
 <h2>Build it yourself</h2><p>The <a href="${repo}">source code</a> includes the fixture, the publishing tools and the tests. The moving knot on the home page and the three still drawings share one mathematical recipe. <a href="/notes/turn-the-knot/">Turn the knot and test a crossing</a>.</p><p><a href="/for-agents/">Formats and licenses</a> · <a href="/privacy/">Privacy and contact</a></p>`)
-basic('/privacy/','Privacy / 1 January 2027','Privacy and contact','You can read every note and run the experiment with both optional services off.',privacy(choices))
+basic('/privacy/','Privacy / 2 January 2027','Privacy and contact','You can read every note and run the experiment with both optional services off.',privacy())
 page('/404.html','Page not found','This page does not exist.',head('404','Page not found','The address may have changed.')+'<a class="btn" href="/notes/">Browse the notes</a>')
 write(schemaPath.slice(1),fs.readFileSync('index.schema.json','utf8'))
 write('index.json',json({commit,schema:origin+schemaPath,raw_fallback:rawRoot(commit)+'evidence.json',

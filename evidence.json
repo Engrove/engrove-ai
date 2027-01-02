@@ -335,5 +335,16 @@
       "Follow the oldest cabinet",
       "A weaker fix would conceal the next bug"
     ]
+  },
+  "elli-iq-revision-two": {
+    "evidence_status": "editorial",
+    "caveats": [
+      "Historical account based on dated engineering records and a reported client test. The original inputs to the two rejected calls are unknown.",
+      "The notebook is a new synthetic counterexample. It does not connect to Elli IQ."
+    ],
+    "result_sections": [
+      "The field that looked optional",
+      "Try to fool the check"
+    ]
   }
 }

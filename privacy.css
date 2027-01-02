@@ -36,3 +36,26 @@
 #privacy-choices button:disabled {opacity: .6; cursor: default}
 #privacy-choices button:enabled:hover {background: var(--hot); color: var(--ink)}
 #privacy-choices :focus-visible {outline: 2px solid var(--focus); outline-offset: 3px}
+
+/* In the footer's normal flow so the notice cannot cover article controls. */
+#measurement-note:not([hidden]){
+  display:flex;
+  align-items:center;
+  gap:8px 14px;
+  flex-wrap:wrap;
+  padding:12px 0;
+  margin-bottom:18px;
+  border-bottom:1px solid var(--line);
+  font:14px/1.45 var(--sans);
+  color:var(--ink);
+  text-align:left
+}
+#measurement-note span{flex:1 1 270px;min-width:0}
+#measurement-note [data-pair]:not([hidden]){display:flex;gap:6px}
+#measurement-note :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:.18em}
+#measurement-note [data-pair] button{border:1px solid var(--line);border-radius:var(--radius);width:6.4em;text-decoration:none}
+#measurement-note button[value=hide]{font-size:21px;min-width:44px;margin-left:auto;text-decoration:none}
+#measurement-note :is(button,a):hover{background:var(--line)}
+#measurement-note :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media print{#measurement-note{display:none!important}}
+#measurement-warning{margin:12px 0;padding:14px 18px;font:16px/1.5 var(--sans);color:var(--ink);background:var(--alt);border-left:3px solid var(--hot)}

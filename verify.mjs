@@ -208,7 +208,8 @@ async function verify() {
     assert(start.includes('href="'+url+'">'+name+'</a>')&&guide.includes('['+name+']('+url+')'))
   }
   console.log('Verified related site links in HTML, JSON and llms.txt',peers.length)
-  assert(privacy.includes('https://github.com/Engrove/engrove-ai/issues') && !/mailto\s*:|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(privacy),'Check contact route')
+  assert(privacy.includes('After you opt in, your selected tools are on by default') && !/two-month retention|we do not export visitor logs|contact details on/i.test(privacy))
+  assert(privacy.includes('https://github.com/Engrove/Issues/issues/new?template=engrove-ai-contact.yml') && privacy.includes('Requests on GitHub are public.') && privacy.includes('https://github.com/Engrove/engrove-ai/issues') && !/mailto\s*:|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(privacy),'Check contact route')
   console.log('Privacy page has GitHub contact and no email address')
   const sourceCatalogue=JSON.parse(await get('/sources/index.json'))
   const graph=JSON.parse(await get('/knowledge.json'))
@@ -329,7 +330,7 @@ async function verify() {
         assert.deepEqual(connections,articles.filter(a=>a.aiConnection.topic===id).map(a=>a.url))
         const section=html.split('<section class="term" id="'+id+'"')[1]?.split('</section>')[0]
         assert(section?.includes(escape(term.description)) && section.includes('href="'+escape(term.source)+'"'),id)
-        assert.deepEqual([...section.matchAll(/<a href="(\/[^"]+)"/g)].map(m=>site+m[1]),[...direct,...connections],id)
+        assert.deepEqual([...section.matchAll(/<a href="(\/[^"]+)"/g)].map(m=>site+m[1]),[...(id==='elli-iq'?[...direct].reverse():direct),...connections],id)
       }
     }
     if(collections.has(path)){
@@ -402,6 +403,7 @@ async function verify() {
     assert.equal(await get(path),source,'Script differs from source at '+path)
   }
   for(const {id,html} of comparisons){
+    assert(html.includes('id="measurement-note"') && html.includes('data-notice-seconds='))
     assert(html.includes('src="'+assets['privacy.js']+'"') && html.includes('Challenge a result'),id)
     const panel={'versioned-retrieval':'selector','which-box-needs-fixing':'cartridge'}[id]
     if(panel)assert(html.includes('data-trial="'+panel+'"') && html.includes('src="'+assets['challenges.js']+'"'),id)

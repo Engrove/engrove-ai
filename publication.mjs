@@ -3,18 +3,19 @@ import {createHash} from 'node:crypto'
 import {readFileSync,readdirSync,existsSync,lstatSync} from 'node:fs'
 
 const json = file=>JSON.parse(readFileSync(file,'utf8'))
-const {employer}=json('settings.json')
-assert(/^https:\/\/www\.[a-z0-9-]+\.fi\/$/.test(employer),'Invalid employer URL')
-const reserved = new URL(employer).hostname.split('.')[1]
-export const employerLink=`<a href="${employer}">Publisher’s employer</a>`
-
+// Keep the editorial exclusion out of the generated site and configuration.
+// This is a regression check for a standalone word, not a secrecy mechanism.
+const excluded='388cc9c4e109977022842f2157bda8a460b52e5b1a4dca95bbdd73c8562e509d'
+const checked=new Set()
 export function checkPublicText(file,content) {
-  let s=String(content)
-  if (file==='about/index.html'){
-    assert.equal(s.split(employerLink).length,2,'Provide exactly one employer link')
-    s=s.replace(employerLink,'')
+  const s=String(content)
+  const plain=s.normalize('NFKC').toLowerCase()
+  assert(!/\bemployer\b|industrial machinery manufacturer/.test(plain),'Affiliation in '+file)
+  for(const token of plain.match(/[a-z]+/g)||[]){
+    if(token.length!==4||checked.has(token))continue
+    assert(createHash('sha256').update(token).digest('hex')!==excluded,'Excluded affiliation in '+file)
+    checked.add(token)
   }
-  assert(!s.normalize('NFKC').toLowerCase().includes(reserved),'Employer outside permitted link: '+file)
   assert(!/mailto\s*:|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(s),'Direct contact in '+file)
 }
 

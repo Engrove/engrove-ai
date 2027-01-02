@@ -195,8 +195,21 @@ function evictions(){
   }))
 }
 
+function receipt(){
+  const shapes = many(2,i=>{
+    const x=34+i*264, y=84+i*42, color=i?flame:paper
+    const sheets=many(6,k=>path('M'+xy(x+k*3,y-k*3)+'h129v173h-129Z',color,1,.6,ink))
+    const marks=many(4,k=>path('M'+xy(x+34,y+72+k*13)+'h'+[85,63,74,50][k],paper,1,.8))
+    return sheets+marks+'<text x="'+(x+33)+'" y="'+(y+44)+'" fill="'+color+'" font-family="monospace" font-size="40">0'+(i+1)+'</text>'+
+      (i?path('M'+xy(x+90,y+127)+'l9 9 23 -26',flame,4):dot(x+108,y+126,9,ink,paper,1.5))
+  })
+  return grid()+many(13,i=>path('M177 157C220 '+(150-7*i)+' 250 '+(220-6*i)+' 312 200',paper,.85,.7))+
+    many(12,i=>path('M314 248C254 '+(350+i*2)+' 188 '+(310+i*2)+' 130 225',flame,.85,.7))+
+    shapes+many(2,i=>path('M'+xy(214+39*i,85)+'l13 13m0 -13l-13 13',flame,2.4))
+}
+
 export function plate(id) {
-  const scenes={'first-page':braid,twelve:pulses,'three-checks':channels,'sixty-four':matrix,'second-reader':match,sources:network,'making-visible':rings,'last-look':fork,'lea-sheet':handoff,kaizen:missingLink,'the-second-eviction':evictions}
+  const scenes={'first-page':braid,twelve:pulses,'three-checks':channels,'sixty-four':matrix,'second-reader':match,sources:network,'making-visible':rings,'last-look':fork,'lea-sheet':handoff,kaizen:missingLink,'the-second-eviction':evictions,'elli-iq-revision-two':receipt}
   const draw=Object.hasOwn(scenes,id)?scenes[id]:rings
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 380" aria-hidden="true" class="engraving" fill="none" stroke-linecap="round" stroke-linejoin="round">'+draw()+'</svg>'
 }
