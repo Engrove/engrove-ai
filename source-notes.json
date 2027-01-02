@@ -686,17 +686,6 @@
     ]
   },
   {
-    "url": "https://lab.engroveaudio.com/",
-    "title": "Building a turntable from the ground up",
-    "publisher": "Engrove Audio Lab",
-    "kind": "reference",
-    "why": "Public context for the turntable subsystems and the distinction between calculations, simulations and future bench checks.",
-    "checked": "2027-01-02",
-    "pages": [
-      "/notes/when-centering-is-not-measured/"
-    ]
-  },
-  {
     "url": "https://github.com/Engrove/engrove-ai/blob/main/examples/when-centering-is-not-measured/run.mjs",
     "title": "Synthetic centering check",
     "publisher": "Engrove AI",
