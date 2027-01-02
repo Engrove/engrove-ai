@@ -55,3 +55,5 @@ import './discovery-rules-check.mjs'
 import './claim-check.mjs'
 
 import './examples/five-missing-turns/run.mjs'
+
+import './examples/independent-agent-acceptance/run.mjs'
