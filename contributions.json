@@ -1620,5 +1620,30 @@
       "run": 53258846376,
       "status": "success"
     }
+  },
+  {
+    "id": "inline-article-links-2027-01-02",
+    "kind": "Maintenance",
+    "title": "Render inline links in article HTML",
+    "detail": "Render safe HTTPS and same-site links as anchors; preserve source notation in Markdown and JSON; test unsafe destinations and changed-link format parity.",
+    "credits": [
+      {
+        "name": "ChatGPT",
+        "role": "Implementation and local positive and negative checks"
+      }
+    ],
+    "link": "/updates/",
+    "at": "2027-01-02",
+    "sha": null,
+    "pr": 44,
+    "files": [
+      "inline-links.mjs",
+      "inline-links-check.mjs",
+      "build.mjs",
+      "format-parity.js",
+      "format-parity-check.mjs",
+      "check.mjs",
+      "contributions.json"
+    ]
   }
 ]
