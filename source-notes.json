@@ -538,7 +538,8 @@
     "pages": [
       "/notes/two-missing-minutes/",
       "/notes/when-stop-starts/",
-      "/notes/keep-the-chart-change-the-data/"
+      "/notes/keep-the-chart-change-the-data/",
+      "/tech-sheets/retain-the-cabinet-between-edits/"
     ]
   },
   {
@@ -660,6 +661,17 @@
     "checked": "2027-01-02",
     "pages": [
       "/notes/keep-the-chart-change-the-data/"
+    ]
+  },
+  {
+    "url": "https://threejs.org/manual/pages/how-to-dispose-of-objects.html",
+    "title": "How to dispose of objects",
+    "publisher": "Three.js",
+    "kind": "reference",
+    "why": "Documents that removing a scene object does not automatically dispose its geometry and material resources, which is the resource-ownership boundary used in the bounded cache example.",
+    "checked": "2027-01-02",
+    "pages": [
+      "/tech-sheets/retain-the-cabinet-between-edits/"
     ]
   }
 ]
