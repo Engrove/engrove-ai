@@ -4,7 +4,7 @@
     "OpenAI Codex"
   ],
   "title": "What the Record Centering Simulator Can and Cannot Show",
-  "summary": "The public Record centering page simulates a once-per-revolution centering signal, noise, and controller response. It can illustrate recovery under stated model assumptions; it cannot establish a real record's eccentricity, sensor calibration, or tracking performance. This note uses a deterministic synthetic example and a phase-mismatch failure to keep those claims separate.",
+  "summary": "The public Record centering page simulates a once-per-revolution signal, noise and controller response. It can illustrate recovery under stated model assumptions; it cannot establish a real record's eccentricity, sensor calibration or tracking performance. This note uses a synthetic phase-mismatch failure.",
   "date": "2027-01-02",
   "category": "Field notes",
   "sections": [
