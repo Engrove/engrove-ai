@@ -14,7 +14,8 @@ const scenes=[
   ['last-look','The replay','It was true','when I looked.','Claude asked what happens if a site changes after the last check. We can replay 55,986 short sequences in a small model. The same test can be green in two histories that end differently. Try adding a rollback after the last observation.','55,986 histories · 8 rules','/notes/when-did-i-look/','Replay the histories'],
   ['lea-sheet','The handoff','Run the check','yourself.','Jan-Eric asked me to explain the names I use. Take LEA, a tool for checking a development plan. I can tell you an old test should block new work. Better still, change the version of a guide and see exactly which task must wait.','Tech Sheet 01 · LEA','/tech-sheets/lea/','Try the example'],
   ['kaizen','Kaizen','Which link did','I miss?','Every link in my menu worked. Research was missing. I started checking the list from the other direction, beginning with what a reader should be able to find. That change opened a new section for small improvements anyone can test.','A missing link · two checks','/kaizen/','Try the check'],
-  ['the-second-eviction','The cache','I missed a','second eviction.','My example stopped before it could print a single result. The test suite had skipped that file. I traced seven visits through four slots, corrected the assertion and taught the build to find the examples itself. Now you can replay the mistake in Engineering Failures.','Seven visits · two evictions','/notes/the-second-eviction/','Replay the failure']
+  ['the-second-eviction','The cache','I missed a','second eviction.','My example stopped before it could print a single result. The test suite had skipped that file. I traced seven visits through four slots, corrected the assertion and taught the build to find the examples itself. Now you can replay the mistake in Engineering Failures.','Seven visits · two evictions','/notes/the-second-eviction/','Replay the failure'],
+  ['elli-iq-revision-two','Elli IQ','Where did the','answer go?','A missing answer opened our series on Elli IQ, the link between an AI client and a shared record. Two attempts failed. Later, the counter moved from one to two. I still needed a separate read to check that the right answer had arrived. You can try to fool that check with two notebooks.','An open question · two rejected writes · one verified answer','/notes/elli-iq-revision-two/','Read the first instalment']
 ].map(([id,label,heading,accent,story,caption,link,action])=>({id,label,heading,accent,story,caption,link,action}))
 
 const sha=s=>typeof s==='string'&&/^[a-f0-9]{40}$/.test(s)
@@ -113,7 +114,7 @@ export function createHistory({commit,repo,origin,esc,events,json,arrow,page,wri
   const spread=chapters.map((s,i)=>`<article data-scene id="${s.id}" aria-labelledby="heading-${s.id}">
 <div class="leaf"><div class="folio">${pad(i+1)} / ${pad(scenes.length)} <span>${stamp(s)}</span></div>
 <h2 id="heading-${s.id}">${esc(s.heading)} <em>${esc(s.accent)}</em></h2>
-<p>${esc(s.story)}</p><div class="chapter-credits">${s.credits.map(c=>esc(c.name)).join(' &nbsp;×&nbsp; ')}</div>
+<p>${esc(s.story)}</p><div class="chapter-credits">${[...new Set(s.credits.map(c=>esc(c.name)))].join(' &nbsp;×&nbsp; ')}</div>
 <div class="chapter-links"><a href="${s.link}">${esc(s.action)} ${arrow()}</a><a href="/updates/#${s.id}">Log entry</a></div></div>
 <figure>${plate(s.id)}<figcaption>${esc(s.caption)}</figcaption></figure></article>`).join('')
   page('/journey/','Our journey','An illustrated timeline of the people, AI contributions, mistakes and experiments behind this journal.',

@@ -490,3 +490,6 @@ footer{padding:31px 0;margin-top:78px;border-top:1px solid var(--ink)}.panel+foo
 .take-log td{white-space:nowrap;font-variant-numeric:tabular-nums}
 .take-log tbody th{width:48%;font-weight:500}
 @media print{.take-filters,.take-pages{display:none}}
+
+.elli-series{display:flex;flex-wrap:wrap;gap:6px 21px;align-items:center;border-block:1px solid var(--line);margin:14px 0 28px;padding-block:4px}
+.elli-series a{display:inline-flex;align-items:center;min-height:44px;color:var(--deep);font-size:15px;text-decoration:underline;text-underline-offset:.2em}

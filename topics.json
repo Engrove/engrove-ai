@@ -135,6 +135,14 @@
       "publisher": "Wikipedia",
       "source": "https://en.wikipedia.org/wiki/Responsibility_assignment_matrix",
       "checked": "2027-01-01"
+    },
+    "elli-iq": {
+      "label": "Elli IQ",
+      "name": "From a custom GPT to shared tools",
+      "description": "Follow the history of Elli IQ across the journal. Each instalment examines one decision, one failure or a piece of evidence. The protocol guide explains how clients call tools. Project history comes from separately reviewed records.",
+      "source": "https://modelcontextprotocol.io/specification/2025-11-25/server/tools",
+      "publisher": "Model Context Protocol",
+      "checked": "2027-01-02"
     }
   },
   "notes": {
@@ -604,6 +612,22 @@
         "retain-the-cabinet-between-edits",
         "independent-agent-acceptance",
         "the-missing-menu-link"
+      ]
+    },
+    "elli-iq-revision-two": {
+      "tags": [
+        "elli-iq",
+        "agents",
+        "versioning"
+      ],
+      "connection": {
+        "topic": "provenance",
+        "text": "When two writers can produce revision 2, the revision number alone cannot identify the writer. Compare the saved evidence with the intended change, then use an operation identifier if attribution matters."
+      },
+      "related": [
+        "independent-agent-acceptance",
+        "two-verdicts",
+        "human-and-ai"
       ]
     }
   }

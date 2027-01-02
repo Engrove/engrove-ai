@@ -143,6 +143,13 @@ function illustration(slug){
           <path d="M297 115v21" stroke="${orange}"/>
         </g>`
       break
+    case 'elli-iq-revision-two':
+      drawing=repeat(8,i=>`<path d="M124 90 C173 ${26+i*7} 210 ${174-i*7} 273 96" stroke="${ink}" stroke-width="1" fill="none"/>`)+
+        repeat(2,i=>`<g transform="translate(${42+195*i} ${20+18*i})">
+        ${repeat(5,k=>`<rect x="${k*3}" y="${12-k*3}" width="100" height="128" rx="3" fill="${i?orange:paper}" stroke="${ink}" stroke-width="1.5"/>`)}
+        <text x="26" y="46" font-family="monospace" font-size="33" fill="${ink}">0${i+1}</text>
+        <path d="M27 67h68m-68 13h54m-54 13h33${i?'m13 8l8 8 15-18':''}" fill="none" stroke="${ink}" stroke-width="3"/></g>`)
+      break
     case 'the-second-eviction':
       drawing=['BCDA','CDAE','DAEV'].map((row,i)=>[...row].map((letter,j)=>{
         const x=65+68*j,y=15+55*i

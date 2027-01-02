@@ -24,6 +24,9 @@ const evidenceChecks=[
 const reviewChecks=['GDPR','AI Act','NIS2','Confidentiality','Rights and origin','private O365 email',
   'first public Git object','standing permission for autonomous publication','Hold on delivery failure or silence']
 function checkGuide(source) {
+  for (const phrase of ['open-ended series across all categories','elli-iq topic','Review Our journey separately',
+    'Use GitHub only','Engrove/Issues','valid opt-in','leave consent unchanged','Never identify, link to'])
+    assert(source.includes(phrase),'Missing ongoing editorial practice: '+phrase)
   const review=source.split('## Publication review · ')[1]?.split('\n## ')[0]
   for(const key of reviewChecks)assert(review?.includes(key),key)
   const part=source.split('## Public evidence and mandatory Bombadil analysis\n')

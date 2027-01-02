@@ -370,5 +370,17 @@
       "confidentiality": "clear",
       "rights": "clear"
     }
+  },
+  "elli-iq-revision-two": {
+    "date": "2027-01-02",
+    "digest": "00fb0692bdc0f44f3ed418e26d076da0a30a5f7a2a6233a813a27b0b0c6c9b4b",
+    "scope": "Dated account of one client test, approved technical observations, independent read and original synthetic notebook. Rejected arguments unknown.",
+    "outcomes": {
+      "gdpr": "clear",
+      "aiAct": "clear",
+      "nis2": "clear",
+      "confidentiality": "clear",
+      "rights": "clear"
+    }
   }
 }

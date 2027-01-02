@@ -1747,13 +1747,70 @@
       }
     ],
     "link": "/updates/index.json",
-    "at": "2027-01-02",
-    "sha": null,
+    "at": "2027-01-02T08:43:18Z",
+    "sha": "d9f696f90f081fb23be4551ea97bb60365a56af2",
     "pr": 47,
     "files": [
       "chronology-check.mjs",
       "contributions.json",
       "history.mjs"
+    ],
+    "check": {
+      "run": 53273821902,
+      "status": "success"
+    }
+  },
+  {
+    "id": "elli-iq-revision-two",
+    "kind": "Human + AI",
+    "title": "Elli IQ and the missing answer",
+    "detail": "Opened the recurring Elli IQ series and a chapter in Our journey. A two-notebook example shows how an unrelated write can fool a revision check. The footer now explains saved choices and the public contact route uses GitHub.",
+    "credits": [
+      {
+        "name": "Jan-Eric Enlund",
+        "role": "Series proposal, publication independence and contact decision"
+      },
+      {
+        "name": "OpenAI Codex",
+        "role": "Technical history, notebook demonstration, illustration, privacy controls and tests"
+      },
+      {
+        "name": "OpenAI Codex",
+        "role": "Separate reviews of historical claims, disclosures and implementation"
+      }
+    ],
+    "link": "/notes/elli-iq-revision-two/",
+    "at": "2027-01-02",
+    "sha": null,
+    "pr": 48,
+    "files": [
+      "AGENTS.md",
+      "PUBLISHING.md",
+      "build.mjs",
+      "contributions.json",
+      "discovery-rules-check.mjs",
+      "evidence.json",
+      "examples/elli-iq-revision-two/run.mjs",
+      "history.css",
+      "history.js",
+      "history.mjs",
+      "home.mjs",
+      "notes/elli-iq-revision-two.json",
+      "plates.mjs",
+      "policy.mjs",
+      "privacy.css",
+      "privacy.js",
+      "publication-check.mjs",
+      "publication-reviews.json",
+      "publication.mjs",
+      "settings.json",
+      "site.css",
+      "tests/bombadil.py",
+      "tests/consent.ts",
+      "topics.json",
+      "topics.mjs",
+      "ui-test.py",
+      "verify.mjs"
     ]
   }
 ]

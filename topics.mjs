@@ -81,7 +81,7 @@ export function topicGuide(articles, {terms, notes}, {origin, esc, text, arrow})
       ${items.map(t=>`<section class="term" id="${t.id}" aria-labelledby="term-${t.id}" tabindex="-1">
         <div><h2 id="term-${t.id}">${esc(t.label)}</h2>${t.name!==t.label?`<strong>${esc(t.name)}</strong>`:''}
         <p>${esc(t.description)}</p>${outside(t)}</div>
-        <div>${links('On this topic',t.articles)}${links('AI connections',t.connections)}
+        <div>${links(t.id==='elli-iq'?'Series · earliest first':'On this topic',t.id==='elli-iq'?[...t.articles].reverse():t.articles)}${links('AI connections',t.connections)}
         <a class="back-topics" href="#topic-index">Back to topics ↑</a></div>
       </section>`).join('')}`
   }

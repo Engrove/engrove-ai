@@ -14,6 +14,12 @@ if(book){
       else stops[i].removeAttribute('aria-current')
       stops[i].classList.toggle('visited',i<index)
     })
+    const current=stops[index], rail=current.parentElement
+    if(rail.scrollWidth>rail.clientWidth){
+      const offset=current.getBoundingClientRect().left-rail.getBoundingClientRect().left
+      if(offset<0 || offset+current.offsetWidth>rail.clientWidth)
+        rail.scrollLeft+=offset-(rail.clientWidth-current.offsetWidth)/2
+    }
     permalink.href='/journey/#'+scenes[index].id
     get('chapter-status').textContent=stops[index].getAttribute('aria-label')+' — '+scenes[index].querySelector('h2').textContent
   }

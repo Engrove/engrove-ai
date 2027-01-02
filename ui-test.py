@@ -571,6 +571,9 @@ def check_topics(page):
     assert page.locator('#example #lea-demo').is_visible()
     page.locator('.read-next .series a').first.click()
     page.wait_for_url(SITE + "/notes/revision-evidence/")
+    page.goto(SITE+"/topics/#elli-iq")
+    page.locator("#elli-iq a[href='/notes/elli-iq-revision-two/']").click()
+    expect(page.locator("nav.elli-series a").first).to_have_attribute("href","/topics/#elli-iq")
     print(f"Topics OK: {len(terms)} filters, RAG search, linked definitions, further reading and Tech Sheet guide")
 
 
@@ -701,6 +704,9 @@ def check_journey(page, browser):
         assert page.locator("[data-scene]:visible").count() == 1
 
     check_scene(0)
+    page.set_viewport_size({"width":320,"height":700})
+    assert page.locator("#elli-iq-revision-two a[href='/notes/elli-iq-revision-two/']").count()>=1
+    assert page.locator(".rail").evaluate("el=>el.getBoundingClientRect().right<=innerWidth+1")
     page.locator("button#story-next").click()
     check_scene(1)
     page.locator("button#story-prev").click()
@@ -712,6 +718,11 @@ def check_journey(page, browser):
     expect(play).to_have_attribute("aria-pressed","false")
     play.press("End")
     check_scene(-1)
+    assert jumps.last.evaluate("""el=>{
+      const r=el.getBoundingClientRect(),rail=el.parentElement.getBoundingClientRect()
+      return r.left>=rail.left-1 && r.right<=rail.right+1
+    }""")
+    page.set_viewport_size({"width":1440,"height":900})
     deep=page.locator("#chapter-link").get_attribute("href")
     page.keyboard.press("Home")
     check_scene(0)
@@ -833,10 +844,8 @@ def check_credits(page):
 
 def check_engineering(page):
     page.goto(SITE + "/about/")
-    employer = page.locator("main a", has_text="Publisher’s employer")
-    expect(employer).to_be_visible()
-    expect(employer).to_have_attribute("href", settings["employer"])
-    expect(employer).not_to_have_attribute("rel", "nofollow")
+    expect(page.locator("main")).to_contain_text("in a personal capacity")
+    assert "employer" not in page.content().lower()
     page.locator('main a[href="/engineering-failures/"]').first.click()
     page.locator('main a[href="/notes/the-second-eviction/"]').first.click()
     for path, end, rows in [("/notes/the-second-eviction/", "removed C", 7),
@@ -855,7 +864,7 @@ def check_engineering(page):
         expect(panel.locator("tbody tr").first).to_have_attribute("data-selected", "")
         panel.get_by_text("Next", exact=True).click()
         expect(panel.locator("tbody tr").nth(1)).to_have_attribute("data-selected", "")
-    print("Employer link, failure archive, cache and decision traces, keyboard and reset OK")
+    print("Independent publisher, failure archive, cache and decision traces, keyboard and reset OK")
 
 
 def check_tech_sheets(page):
@@ -991,6 +1000,89 @@ def check_challenges(page):
         assert link.get_attribute("href").startswith("https://github.com/Engrove/engrove-ai/issues/new?")
         assert slug in unquote(link.get_attribute("href"))
     print("Both article controls, all nine outcomes, keyboard and issue drafts OK")
+
+
+def check_footer(browser):
+    context = browser.new_context(offline=True, service_workers="block", reduced_motion="reduce")
+    context.route("**/*", mock)
+    page = context.new_page()
+    page.clock.install()
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.goto(SITE + "/privacy/")
+    notice = page.locator("#measurement-note")
+    choice = notice.locator("[value=choose]")
+    assert page.locator('a[href="https://github.com/Engrove/Issues/issues/new?template=engrove-ai-contact.yml"]').count()==1
+    for width in (320,390,1280):
+        page.set_viewport_size({"width":width,"height":700})
+        notice.scroll_into_view_if_needed()
+        assert notice.evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+        sizes=[notice.locator(f"[value={key}]").bounding_box() for key in ["accept","reject"]]
+        assert all(abs(sizes[0][prop]-sizes[1][prop])<1 for prop in ("width","height","y"))
+    check_tags(page)
+    choice.focus()
+    page.clock.fast_forward((settings["noticeSeconds"]+1)*1000)
+    expect(notice).to_be_visible()
+    notice.locator("[value=hide]").click()
+    expect(notice).to_be_hidden()
+    assert page.evaluate("k => localStorage.getItem(k)",KEY) is None
+    check_tags(page)
+    page.mouse.move(2,2)
+    page.goto(SITE + "/notes/elli-iq-revision-two/")
+    notice.scroll_into_view_if_needed()
+    expect(notice).to_be_in_viewport()
+    page.wait_for_function("() => !document.getElementById('measurement-note').matches(':focus-within,:hover')")
+    page.clock.run_for(250)
+    page.clock.fast_forward((settings["noticeSeconds"]+1)*1000)
+    expect(notice).to_be_hidden()
+    assert page.evaluate("k => localStorage.getItem(k)",KEY) is None
+    check_tags(page)
+    page.goto(SITE + "/about/")
+    notice.locator("[value=reject]").click()
+    check_tags(page)
+    assert page.evaluate("k=>JSON.parse(localStorage.getItem(k)).ga", KEY) is False
+    page.evaluate("k=>localStorage.removeItem(k)",KEY)
+    page.reload()
+    notice.locator("[value=accept]").click()
+    check_tags(page,[GA,CLARITY])
+    expect(notice).to_contain_text("on by default after your opt-in")
+    page.reload()
+    check_tags(page,[GA,CLARITY])
+    choice.click()
+    page.evaluate("""() => {
+      for(const name of ["setItem","removeItem"]){
+        const original=Storage.prototype[name]
+        Storage.prototype[name]=function(...args){
+          if(this===localStorage)throw Error("Read-only local storage fixture")
+          return original.apply(this,args)
+        }
+      }
+    }""")
+    with page.expect_event("load"):
+        page.locator("#privacy-choices [value=reject]").click()
+    check_tags(page)
+    assert page.evaluate("k=>sessionStorage.getItem(k+'.paused')",KEY)=="yes"
+    warning=page.locator("#measurement-warning")
+    expect(warning).to_be_visible()
+    expect(warning).to_contain_text("other tabs or future visits")
+    page.reload()
+    check_tags(page)
+    expect(warning).to_be_visible()
+    page.locator("footer [data-choices]").click()
+    page.locator("#privacy-choices [value=accept]").click()
+    expect(warning).to_be_hidden()
+    check_tags(page,[GA,CLARITY])
+    page.evaluate("""() => {
+      for (const name of ["setItem","removeItem"])
+        Storage.prototype[name]=function(){throw Error("Read-only storage fixture")}
+    }""")
+    page.locator("footer [data-choices]").click()
+    with page.expect_event("load"):
+        page.locator("#privacy-choices [value=reject]").click()
+    check_tags(page)
+    assert page.url.endswith("#analytics-paused")
+    expect(warning).to_be_visible()
+    context.close()
+    print("Footer timeout, dismissal, equal choices, opt-in and withdrawal on storage failure OK")
 
 
 def check_privacy(page):
@@ -1171,6 +1263,7 @@ with sync_playwright() as pw:
     check_challenges(tab)
     check_privacy(tab)
     context.close()
+    check_footer(browser)
     check_sharing(browser)
     browser.close()
     assert not errors, errors
