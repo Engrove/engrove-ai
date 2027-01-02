@@ -1,3 +1,4 @@
+import {renderInlineLinks,restoreInlineLinks} from './inline-links.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
@@ -109,6 +110,7 @@ export function extractHtmlFacts(html) {
     if (/<a href="\/about\/">Written by AI<\/a>/.test(sourceHtml)) aiAuthored = 'prose_link'
   }
 
+  const escapeHtml = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
   const sections = []
   const references = []
   // Tech Sheets embed nested divs inside the prose, before the references.
@@ -125,7 +127,7 @@ export function extractHtmlFacts(html) {
       if (hEnd === -1) continue
       const heading = decodeEntities(block.slice(0, hEnd))
       const rest = block.slice(hEnd + 5)
-      const paragraphs = Array.from(rest.matchAll(/<p>([\s\S]*?)<\/p>/g), m => decodeEntities(m[1]))
+      const paragraphs = Array.from(rest.matchAll(/<p>([\s\S]*?)<\/p>/g), m => { const source = restoreInlineLinks(m[1],decodeEntities); return renderInlineLinks(source,escapeHtml) === m[1] ? source : null })
       sections.push({ heading, paragraphs })
     }
 

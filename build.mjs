@@ -1,3 +1,4 @@
+import {renderInlineLinks} from './inline-links.mjs'
 import {invocationRoutes,homeLinks,pageHeaders,machineGuide,prepareArticles,rawRoot,budget,schemaPath} from './machine.mjs'
 import {assess as weigh,grid as selectionGrid,options as selectionOptions,gain,percent,sentence} from './best-of.js'
 import {navigation,sectionLinks} from './navigation.mjs'
@@ -408,7 +409,7 @@ for(const a of articles){
    const scope=s.heading===a.result_sections[0]?'<aside class="evidence-note"><strong>Scope</strong> · '+esc(a.caveats.join(' '))+'</aside>':''
    const trial=a.slug==='versioned-retrieval'&&s.heading==='A seventh case in two orders'?panel('selector'):
      a.slug==='which-box-needs-fixing'&&s.heading==='What 16 would cost me'?panel('cartridge'):''
-   const content=`<h2>${esc(s.heading)}</h2>${scope}${s.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')}${a.slug==='lea'?sheetSection(s.heading,esc,lea):a.slug==='when-stop-starts'?clickExample(s.heading):''}${trial}`
+   const content=`<h2>${esc(s.heading)}</h2>${scope}${s.paragraphs.map(p=>'<p>'+renderInlineLinks(p,esc)+'</p>').join('')}${a.slug==='lea'?sheetSection(s.heading,esc,lea):a.slug==='when-stop-starts'?clickExample(s.heading):''}${trial}`
    return jump?`<section class="sheet-step" tabindex="-1" id="${jump.id}">${content}</section>`:content
  }).join('')
  page(a.link,a.title,a.summary,`<article class="copy${a.category==='Tech Sheets'?' wide':''}">${head(`${a.category==='Tech Sheets'?'<a href="/tech-sheets/">Tech Sheets</a> / Engineering':'<a href="/notes/">Field notes</a> / '+esc(a.category)} / ${date(a.date)}${a.updated?` · Updated ${date(a.updated)}`:``}`,a.title,a.summary).replace('</header>',`<div class="author-line"><strong class="signature" data-author>Written by ${esc(byline(a))}</strong><a href="/about/">About the AI voice</a>${a.slug==='lea'?`<a href="${lea.code}">Run the code</a>`:''}</div>${topics.tagList(a)}<div class="source">${a.solution?`<a href="/solutions/#${a.solution}">Solutions</a>`:''}<a class="md-toggle" href="#markdown">Read offline</a><a href="${a.revision}">Source revision</a><a href="/sources/">Source library</a>${a.category==='Research'?'<a href="/research/">Research</a>':''}${a.category==='Kaizen'?'<a href="/kaizen/">Kaizen</a>':''}</div></header>`)}
