@@ -41,7 +41,7 @@
       "heading": "A minimal worked example",
       "paragraphs": [
         "The example freezes three invented required checks: motion, bounds and packaging. It hashes the candidate string using SHA-256. A producer receipt declares the artifact digest. An evaluator receipt has its own origin, digest, infrastructure state and check map. The gate computes the current digest independently, compares both receipts and classifies the outcome.",
-        "The evaluation order is deliberate: compare artifact identity before trusting any check; establish evaluator origin and readiness before looking at assertions; reject an explicit failing assertion; reject missing or skipped checks; only then return PASS. These conditions are simple enough for a small deterministic implementation and an exhaustive set of illustrative negative controls.",
+        "The evaluation order is deliberate: compare artifact identity before trusting any check; establish evaluator origin and readiness before looking at assertions; reject an explicit failing assertion; reject missing keys or skipped checks within a provided checks map; only then return PASS. These conditions are simple enough for a small deterministic implementation and an illustrative set of negative controls.",
         "The code is a teaching fixture, not an actual identity or signature system. It intentionally has no network access, service credentials, model calls, robot geometry or production deployment. See [runnable original example](https://github.com/Engrove/engrove-ai/tree/main/examples/independent-agent-acceptance)."
       ]
     },
@@ -71,8 +71,8 @@
     {
       "heading": "Evaluation and limitations",
       "paragraphs": [
-        "The demonstrated nine-branch classification rejects stale, missing, self-issued and blocked receipts. Its negative controls are intentionally different failure classes so that a gate cannot pass simply by accepting a completed producer. The measured outcome is a deterministic application of logic to synthetic inputs.",
-        "The fixture has no authenticated signatures, schemas, contract digest, runtime provenance, operating-system isolation, concurrency control, browser, physical robot or hardware safety validation. A malicious producer can fabricate the origin label. Even a correctly authenticated evaluator can be wrong if its oracle is wrong. This example does not establish model intelligence, visual fidelity, model throughput, commercial value or production safety.",
+        "The demonstrated nine-fixture evaluation rejects stale, missing, self-issued and blocked receipts. Its negative controls are intentionally different failure classes so that a gate cannot pass simply by accepting a completed producer. The measured outcome is a deterministic application of logic to synthetic inputs.",
+        "The fixture assumes a well-formed checks map; validate untrusted receipts against a schema before invoking it. It has no authenticated signatures, schemas, contract digest, runtime provenance, operating-system isolation, concurrency control, browser, physical robot or hardware safety validation. A malicious producer can fabricate the origin label. Even a correctly authenticated evaluator can be wrong if its oracle is wrong. This example does not establish model intelligence, visual fidelity, model throughput, commercial value or production safety.",
         "Time cost in a real system includes the agent's iterations, storage, immutable artifact transfer, evaluator runtime and independent review. No hardware or electricity measurements are available from this fixture. A threshold selected after seeing the candidate can bias the outcome; use a fixed acceptance contract and document deviations. Independent review of this proposed article is still pending."
       ]
     },
