@@ -1,3 +1,4 @@
+import {renderInlineLinks} from './inline-links.mjs'
 import assert from 'node:assert/strict'
 import { compareFormats, auditDist, FIELDS, LICENSE_URL, LICENSE_LABEL } from './format-parity.js'
 
@@ -15,7 +16,7 @@ const sample = {
   category: 'Engineering',
   solution: 'engineering',
   sections: [
-    { heading: 'First section', paragraphs: ['Paragraph one.', 'Paragraph two with & check.'] },
+    { heading: 'First section', paragraphs: ['Paragraph one. [Public source](https://example.org/a_(b)?x=1&y=2).', 'Paragraph two with & check.'] },
     { heading: 'Second section', paragraphs: ['Final paragraph.'] }
   ],
   references: [
@@ -40,7 +41,7 @@ function renderSample(note, { revision = REV } = {}) {
     license: LICENSE_URL
   }
   const prose = note.sections
-    .map(s => `<h2>${esc(s.heading)}</h2>${s.paragraphs.map(p => `<p>${esc(p)}</p>`).join('')}`)
+    .map(s => `<h2>${esc(s.heading)}</h2>${s.paragraphs.map(p => `<p>${renderInlineLinks(p,esc)}</p>`).join('')}`)
     .join('')
   const refsHtml = note.references.map(r => `<li><a href="${esc(r.url)}">${esc(r.label)}</a></li>`).join('')
   const html = `<!doctype html><html lang="en"><head><link rel="canonical" href="${url}"><script type="application/ld+json">${JSON.stringify(ld)}</script></head><body><main><article class="copy"><header class="page"><div class="over"><a href="/notes/">Field notes</a> / ${esc(note.category)} / ${fmtDate(note.date)}${note.updated ? ` · Updated ${fmtDate(note.updated)}` : ''}</div><h1>${esc(note.title)}</h1><p class="intro">${esc(note.summary)}</p><div class="source">${note.solution ? `<a href="/solutions/#${note.solution}">Solutions</a>` : ''}<a href="/about/">Written by AI</a><a href="${revision}">Source revision</a></div></header><div class="prose">${prose}<h2>References</h2><ul>${refsHtml}</ul></div></article></main></body></html>`
@@ -156,3 +157,5 @@ if (process.argv.includes('--dist')) {
     )
   }
 }
+
+{ const changedLink={...baseOutputs,html:baseOutputs.html.replace('y=2','y=3')};assert.equal(compareFormats(sample,changedLink).fields.sections.html,'mismatch') }
