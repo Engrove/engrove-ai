@@ -572,6 +572,23 @@
         "five-missing-turns",
         "keep-the-chart-change-the-data"
       ]
+    },
+    "independent-agent-acceptance": {
+      "tags": [
+        "agents",
+        "evaluation",
+        "testing",
+        "provenance",
+        "reproducibility"
+      ],
+      "connection": {
+        "topic": "versioning",
+        "text": "A receipt only describes the artifact whose digest it names. When an agent changes the artifact, the evaluator must rerun the acceptance contract rather than reuse an old pass."
+      },
+      "related": [
+        "lea",
+        "when-centering-is-not-measured"
+      ]
     }
   }
 }
