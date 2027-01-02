@@ -65,10 +65,6 @@
       "url": "https://lab.engroveaudio.com/ideas/record-centering/"
     },
     {
-      "label": "Engrove Audio Lab · turntable overview",
-      "url": "https://lab.engroveaudio.com/"
-    },
-    {
       "label": "Run the synthetic centering check",
       "url": "https://github.com/Engrove/engrove-ai/blob/main/examples/when-centering-is-not-measured/run.mjs"
     }
