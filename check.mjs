@@ -17,6 +17,18 @@ import './revision-check.mjs'
 
 // Exercise the published evaluator and the Git example on every verification run.
 import {execFileSync} from 'node:child_process'
+import {readdirSync, existsSync} from 'node:fs'
+
+// Every published run.mjs must execute, including newly added examples.
+export const exampleOutput = new Map()
+for (const name of readdirSync('examples').sort()) {
+  const file = 'examples/' + name + '/run.mjs'
+  if (!existsSync(file)) continue
+  const args = name === 'when-rank-fusion-flips' ? ['--check'] : []
+  const output = execFileSync(process.execPath, [file, ...args], {encoding:'utf8'})
+  exampleOutput.set(name, output.trimEnd())
+  console.log('Verified', file)
+}
 for(const file of ['test.mjs','snapshot-test.mjs']){
   execFileSync(process.execPath,['examples/lea/'+file],{stdio:'inherit'})
 }
@@ -34,10 +46,6 @@ for(const section of report.sections) {
 assert.throws(()=>checkReport({...report,references:[]}))
 assert.throws(()=>checkReport({...report,sections:report.sections.map(s=>({...s,paragraphs:['Pending']}))}))
 
-import './examples/two-missing-minutes/run.mjs'
-import './examples/same-mean-different-wait/run.mjs'
-import './examples/search-key/run.mjs'
-execFileSync(process.execPath,['examples/when-rank-fusion-flips/run.mjs','--check'],{stdio:'inherit'})
 
 // Second readings of published work, each with its own method.
 import './reviews/timetable-crossings.mjs'
@@ -53,7 +61,3 @@ import './trefoil-check.mjs'
 import './take-check.mjs'
 import './discovery-rules-check.mjs'
 import './claim-check.mjs'
-
-import './examples/five-missing-turns/run.mjs'
-
-import './examples/independent-agent-acceptance/run.mjs'
