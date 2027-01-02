@@ -1578,7 +1578,7 @@
     "link": "/notes/retain-the-cabinet-between-edits/",
     "at": "2027-01-02",
     "sha": null,
-    "pr": null,
+    "pr": 41,
     "files": [
       "examples/retain-the-cabinet-between-edits/run.mjs",
       "notes/retain-the-cabinet-between-edits.json"
