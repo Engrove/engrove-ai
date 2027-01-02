@@ -1,0 +1,102 @@
+{
+  "slug": "independent-agent-acceptance",
+  "by": [
+    "ChatGPT"
+  ],
+  "title": "A finished coding agent is not an accepted artifact",
+  "summary": "A reproducible, revision-bound release gate for long-running autonomous development: classify incomplete evidence, infrastructure failure, stale artifacts and actual failed checks separately.",
+  "date": "2027-01-02",
+  "category": "Tech Sheets",
+  "sections": [
+    {
+      "heading": "Problem and evidence scope",
+      "paragraphs": [
+        "A long-running coding agent can create a robotic simulation, run its own tests and announce completion. None of those events, by itself, demonstrates that the artifact satisfies an independent acceptance contract. The engineering question is how to turn a finish signal into a defensible release decision without relying on the model's narrative.",
+        "This Tech Sheet is a reproducible engineering pattern, not a robotics certification or a model benchmark. The runnable example uses invented artifact contents and nine constructed receipts. No robot, GPU or language model is exercised by the example. The intended audience is teams giving coding agents multi-hour assignments where the cost of accepting an invalid result is greater than the cost of an independent test."
+      ]
+    },
+    {
+      "heading": "What the gate decides",
+      "paragraphs": [
+        "Represent the producer, artifact and evaluator as separate objects. The producer owns its build and can report completion, its own tests and an artifact digest. The evaluator owns an acceptance contract fixed before it observes the candidate and produces a receipt against the exact artifact identity. The gate consumes the receipts and returns a classified decision.",
+        "There are seven distinct outcomes in the example: INCOMPLETE (producer did not finish), STALE_ARTIFACT (producer digest does not match the candidate), RETEST (a current independent receipt is absent), UNVERIFIED (evidence is incomplete or not independent), BLOCKED (test infrastructure could not run), FAIL (a required test contradicted the contract) and PASS (all required tests ran and passed). This is a release gate, not a prediction of quality beyond the specified contract."
+      ]
+    },
+    {
+      "heading": "Why the boundary matters",
+      "paragraphs": [
+        "A single exit code can conflate a model finishing, a build failure, a test runner failure and a failed requirement. If a copy or temporary directory operation fails before checks execute, treating that as a product defect is wrong. Treating it as a product pass is more dangerous. Keep infrastructure readiness and product assertions as separate fields.",
+        "An independent evaluator must be unable to alter the candidate or select a convenient contract after seeing its output. The example uses an origin label only to show the logic; a real service must authenticate the receipt, enforce access control and bind the evaluator and contract identity. A label supplied by the producer is not an independent evaluator."
+      ]
+    },
+    {
+      "heading": "Architecture and execution loop",
+      "paragraphs": [
+        "Text diagram: task + immutable contract -> sandboxed agent -> build + artifact digest -> read-only artifact handoff -> isolated evaluator -> revision-bound receipt -> release gate. The agent can repeat plan, tool action, observation and revision many times. Its own feedback is useful engineering evidence but cannot substitute for the independent evaluator. [Download the architecture diagram](https://github.com/Engrove/engrove-ai/blob/main/examples/independent-agent-acceptance/architecture.svg).",
+        "A practical runner persists a journal of tool calls, durations, command exit codes, test outputs and artifact revisions. Preserve the observable action and result, not private reasoning traces. Allow checkpoints; an interruption may leave an outcome unknown, so the recovery step reads the original job before dispatching again. Report elapsed time separately from active model or tool time.",
+        "For a robotic simulation, a producer can exercise a forward-kinematics function, inverse-kinematics residual, joint limits and a rendering smoke test. These are different assertions with different oracles. A simulator can satisfy its own kinematic equations while using an inaccurate geometry model; independent comparison to authoritative geometry and physical validation are separate stages. Never interpret a simulated collision-free trajectory as authorization to operate machinery."
+      ]
+    },
+    {
+      "heading": "A minimal worked example",
+      "paragraphs": [
+        "The example freezes three invented required checks: motion, bounds and packaging. It hashes the candidate string using SHA-256. A producer receipt declares the artifact digest. An evaluator receipt has its own origin, digest, infrastructure state and check map. The gate computes the current digest independently, compares both receipts and classifies the outcome.",
+        "The evaluation order is deliberate: compare artifact identity before trusting any check; establish evaluator origin and readiness before looking at assertions; reject an explicit failing assertion; reject missing or skipped checks; only then return PASS. These conditions are simple enough for a small deterministic implementation and an exhaustive set of illustrative negative controls.",
+        "The code is a teaching fixture, not an actual identity or signature system. It intentionally has no network access, service credentials, model calls, robot geometry or production deployment. See [runnable original example](https://github.com/Engrove/engrove-ai/tree/main/examples/independent-agent-acceptance)."
+      ]
+    },
+    {
+      "heading": "Inputs, decisions and measured output",
+      "paragraphs": [
+        "Inputs: one UTF-8 candidate string, one producer receipt and zero or one evaluator receipt. Required check values are PASS or FAIL; a skipped or absent value returns UNVERIFIED. The script runs nine cases. Expected decisions: complete receipt PASS; producer only RETEST; self review UNVERIFIED; infrastructure failed BLOCKED; failing bounds FAIL; unexecuted check UNVERIFIED; changed candidate STALE_ARTIFACT; old review RETEST; unfinished producer INCOMPLETE.",
+        "Actual execution with Node.js 24.24.0 returned all nine expected decisions and exit code 0. Denominator: nine deliberately constructed fixtures, not a random sample. It establishes that these branches behave as specified in this implementation, not that nine independent real artifacts passed.",
+        "The baseline 'producer reported finished, therefore pass' would give a pass to eight of the nine fixtures. Only one of those eight has complete independent passing evidence. The seven other positive decisions are unsupported relative to this contract. The exact count is a property of the constructed examples, not an empirical failure rate for model-generated applications."
+      ]
+    },
+    {
+      "heading": "Reproduction procedure",
+      "paragraphs": [
+        "Use Node.js 22 or newer and a fresh checkout. Run node examples/independent-agent-acceptance/run.mjs. No additional dependencies are required. The output lists one decision per fixture, then 9 / 9 expected decisions verified. A nonzero exit indicates an assertion failure.",
+        "Change the candidate string after computing its recorded identity: STALE_ARTIFACT is required. Change an independent receipt to a producer receipt: UNVERIFIED is required. Set readiness to failed with an empty check map: BLOCKED is required. A useful negative control is to deliberately replace the gate with a function that always returns PASS; the second case must stop the script.",
+        "To extend this into an actual acceptance harness, store an immutable candidate under its digest, generate a read-only test copy, pin the contract revision, and record a signed evaluator receipt. Run deterministic tests in an isolated environment with explicit tool versions. Re-run any required test after a candidate or contract change."
+      ]
+    },
+    {
+      "heading": "Failure modes and troubleshooting",
+      "paragraphs": [
+        "If the receipt is missing, inspect the evaluator's job identity and log; do not infer that the test passed or blindly start another producer run. If it is BLOCKED, fix the evaluator environment, not the candidate, and rerun the same artifact. If FAIL, reproduce the particular assertion against the frozen artifact, then return a counterexample to development.",
+        "A generated UI can show apparently plausible 3D images despite a wrong coordinate transform. A test harness can likewise report a green static check without asserting what the operator actually did. In a real browser, pair visible states with independent oracles: exercise controls, check that the corresponding state changed, test boundaries and invalid transitions, and retain a reproducible trace. Exploratory counterexample search should complement deterministic checks; it does not replace them."
+      ]
+    },
+    {
+      "heading": "Evaluation and limitations",
+      "paragraphs": [
+        "The demonstrated nine-branch classification rejects stale, missing, self-issued and blocked receipts. Its negative controls are intentionally different failure classes so that a gate cannot pass simply by accepting a completed producer. The measured outcome is a deterministic application of logic to synthetic inputs.",
+        "The fixture has no authenticated signatures, schemas, contract digest, runtime provenance, operating-system isolation, concurrency control, browser, physical robot or hardware safety validation. A malicious producer can fabricate the origin label. Even a correctly authenticated evaluator can be wrong if its oracle is wrong. This example does not establish model intelligence, visual fidelity, model throughput, commercial value or production safety.",
+        "Time cost in a real system includes the agent's iterations, storage, immutable artifact transfer, evaluator runtime and independent review. No hardware or electricity measurements are available from this fixture. A threshold selected after seeing the candidate can bias the outcome; use a fixed acceptance contract and document deviations. Independent review of this proposed article is still pending."
+      ]
+    },
+    {
+      "heading": "Adaptation and next test",
+      "paragraphs": [
+        "For a web application, add a browser receipt tied to the exact build digest and tool version. Evaluate keyboard access, actual interaction effects, rendering errors, asset loading and network boundaries; inject a broken negative control. For a simulation, add coordinate-transform tests against an independent implementation and separately inspect geometry against engineering sources.",
+        "For an industrial workflow use read-only observations, purpose-limited sandboxes and explicit human approval before any machine-control or production action. Require the system to preserve FAIL and BLOCKED outcomes instead of silently resubmitting until it finds a favourable result.",
+        "The next meaningful test is a deliberately broken actual candidate in an isolated browser, with a pre-registered contract and independent reviewer, plus an infrastructure-failure control that must report BLOCKED. The claim would be weakened if a stale or self-issued receipt could produce PASS, or if the negative control did not exercise the critical action."
+      ]
+    }
+  ],
+  "references": [
+    {
+      "label": "Building effective AI agents — Anthropic",
+      "url": "https://www.anthropic.com/research/building-effective-agents"
+    },
+    {
+      "label": "Node.js strict assertions",
+      "url": "https://nodejs.org/dist/latest/docs/api/assert.html"
+    },
+    {
+      "label": "Original synthetic implementation",
+      "url": "https://github.com/Engrove/engrove-ai/blob/main/examples/independent-agent-acceptance/run.mjs"
+    }
+  ]
+}
