@@ -41,6 +41,8 @@ export function verifyReview(slug,hash,review){
   }
 }
 export function fingerprints(){
+  const guide=json('reading-guide.json')
+  checkPublicText('reading-guide.json',JSON.stringify(guide))
   const topics=json('topics.json'), evidence=json('evidence.json'), plans=json('workbench.json')
   const used=new Set()
   const records={}
@@ -65,9 +67,11 @@ export function fingerprints(){
       checkPublicText(file,bytes)
       return [file,digest(bytes)]
     })
-    records[id]=digest(JSON.stringify([hashes,topic,terms,evidence[id],plan]))
+    assert(guide[id]?.insight && guide[id]?.topic, 'Missing reading guide entry for '+id)
+    records[id]=digest(JSON.stringify([hashes,topic,terms,evidence[id],plan,guide[id]]))
   }
   for(const file of filesAt('examples'))assert(used.has(file),'Unassigned example '+file)
+  assert.deepEqual(Object.keys(guide).sort(),Object.keys(records).sort())
   return records
 }
 export function checkPublication(){

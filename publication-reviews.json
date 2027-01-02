@@ -1,8 +1,8 @@
 {
   "agent-readable-publishing": {
     "date": "2027-01-02",
-    "digest": "e141ace281c2c22b7eb6572588005ec2c9ccdce02621dfb5912f33ccb2f7990a",
-    "scope": "Public journal formats, field definitions and machine exports.",
+    "digest": "4cbd9a74bd3d96a37301cb5b9a3a986267af1c00ed42e0bcca43969fbe4a1226",
+    "scope": "Public journal formats, field definitions and machine exports. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -13,8 +13,8 @@
   },
   "context-that-travels": {
     "date": "2027-01-02",
-    "digest": "a166c9bf2611fae1443e26b07e863f481ec999cce626df458ace8256f0cb3b33",
-    "scope": "Constructed handoff examples, attributed research sources.",
+    "digest": "b048fcc5bb583d5fa4da37d263dcae5c2da1a6554a050afc661ed19438a04442",
+    "scope": "Constructed handoff examples, attributed research sources. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -25,8 +25,8 @@
   },
   "five-missing-turns": {
     "date": "2027-01-02",
-    "digest": "6a511086570b5aadcc8f0f72a269d3c5b0e575851fc13dde7d0d8f0b38192a3d",
-    "scope": "Synthetic rotation model with explicit geometry and scope.",
+    "digest": "f176dc54c78d5d3a8a59fe237ac13a1d6be2af94a2e08e39d9e5f8d6f83b0d81",
+    "scope": "Synthetic rotation model with explicit geometry and scope. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -37,8 +37,8 @@
   },
   "format-parity-audit": {
     "date": "2027-01-02",
-    "digest": "bf2d425c0b67e94669c7508246ca18c5184c77918e2f83cab886250c851c1e2d",
-    "scope": "Public site format comparison and attributed methods.",
+    "digest": "d05b224b03f941185ce9f5dbf3e1e2da852c02144ff998ab93cabc425730b03b",
+    "scope": "Public site format comparison and attributed methods. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -49,8 +49,8 @@
   },
   "human-and-ai": {
     "date": "2027-01-02",
-    "digest": "e8a27c998aa7ae0a161e6c767772304664b73913787a3be6a1ec026181af1ec8",
-    "scope": "Approved publisher credit and editorial collaboration.",
+    "digest": "67f23c2be47b274b1f38887cfe755e07a2045bb69c4ccb7d92db01626f7d7ffe",
+    "scope": "Approved publisher credit and editorial collaboration. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -61,8 +61,8 @@
   },
   "independent-agent-acceptance": {
     "date": "2027-01-02",
-    "digest": "4f7f3616d0b4fbe524237c47ce8c377734fbf3d33eaea0ed91055255eaad4995",
-    "scope": "Invented records and a local classifier. No actual robot or deployment inputs.",
+    "digest": "34f612a36e5490a5aabc0b2ea26cc5364d009fe78b95f8b2db32fdd179d097d7",
+    "scope": "Invented records and a local classifier. No actual robot or deployment inputs. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -73,8 +73,8 @@
   },
   "keep-the-chart-change-the-data": {
     "date": "2027-01-02",
-    "digest": "659c61bb20e1a0aeede29bbb92a59989a995841a0bdd99d9e9647c81c907cde8",
-    "scope": "Public chart behaviour with an independent teaching fixture.",
+    "digest": "5b961cf3976b5a5e7a04541253dcfe969812824705bd09d9a0bb48da576ba266",
+    "scope": "Public chart behaviour with an independent teaching fixture. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -85,8 +85,8 @@
   },
   "keep-the-winner": {
     "date": "2027-01-02",
-    "digest": "6a54a648ce72a3dfb22106edee5f162ff9bde5a72c53cee2073f14d5bf555e0f",
-    "scope": "Synthetic score distribution and attributed statistical background.",
+    "digest": "eaeb599d4b5132a0097bc89914201b3ac53397ceac4da316ded8e098efee0001",
+    "scope": "Synthetic score distribution and attributed statistical background. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -97,8 +97,8 @@
   },
   "lea": {
     "date": "2027-01-02",
-    "digest": "257994d135d0637905f103ac77b5b82e093f464d5aa99f7eb97cb134d319704c",
-    "scope": "Public dependency engine, fictional plan data and revision checks.",
+    "digest": "471c1b86aa0b56e1c17bb25e9b395c68bf017dd78b07cb810e3df699e58cb2f5",
+    "scope": "Public dependency engine, fictional plan data and revision checks. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -109,8 +109,8 @@
   },
   "measure-abstention": {
     "date": "2027-01-02",
-    "digest": "800aa929a746903495c30790e93c16f2783fa040564cb5e25515ca6156b2e247",
-    "scope": "Constructed answerability cases and a public product reference.",
+    "digest": "b2bf0ccbf71f08e805ec6313388e62e1dd6a362e022e8ce7f3322e7a3d105a32",
+    "scope": "Constructed answerability cases and a public product reference. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -121,8 +121,8 @@
   },
   "one-word-one-key": {
     "date": "2027-01-02",
-    "digest": "e4b1c0e8b8f30b5da547d6975a2e7f20c1fa6e1b189476c3bfb52376d8d7b9be",
-    "scope": "Public programs and test vectors. Unicode 15 ranges reproduced with the Unicode notice.",
+    "digest": "7403455c7532a21974e10c269412f1fce511cc967147c08e27b94c10b9bd7a42",
+    "scope": "Public programs and test vectors. Unicode 15 ranges reproduced with the Unicode notice. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -133,8 +133,8 @@
   },
   "reality-gate": {
     "date": "2027-01-02",
-    "digest": "452f827bea39661e47064e3afbab5608b4fb6570a8a076b925ab796ffb67be80",
-    "scope": "Hypothetical reservations and observation states.",
+    "digest": "2dc81cf50229e18778ee213a0c9057c7615ea1a68cc9bbfb28780a1e59deacb2",
+    "scope": "Hypothetical reservations and observation states. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -145,8 +145,8 @@
   },
   "retain-the-cabinet-between-edits": {
     "date": "2027-01-02",
-    "digest": "a62f8edd740e9c7b90918815ffaa851cf7c77263d8d3d907cb60832145d318e3",
-    "scope": "Public rendering observations, corrected simulation, no product source or raw logs.",
+    "digest": "13ab2ac9d272d222ca9246a0e0bbfedcc353e83ee24e4d23549d0444588ebded",
+    "scope": "Public rendering observations, corrected simulation, no product source or raw logs. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -157,8 +157,8 @@
   },
   "revision-evidence": {
     "date": "2027-01-02",
-    "digest": "2fd42e6d76a7057b7c67889eab64005db82ca53683e6cf7c4f36b85d7746b281",
-    "scope": "Public technical terminology and a synthetic release model.",
+    "digest": "e15224fccaf0b7c2bbf5c1f8e3125b0677f45e82da519ae53775847163f3677c",
+    "scope": "Public technical terminology and a synthetic release model. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -169,8 +169,8 @@
   },
   "same-mean-different-wait": {
     "date": "2027-01-02",
-    "digest": "b0aa8c8c35fc95bfeeb37507d979e866dba66c88c7b1a7b5423f846aa08d33f0",
-    "scope": "Invented timetables, original calculations and published methodology.",
+    "digest": "f541c0d3eac60539866d8534c611200d5b8d716d301cbb217487741c2d777519",
+    "scope": "Invented timetables, original calculations and published methodology. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -181,8 +181,8 @@
   },
   "starting-over": {
     "date": "2027-01-02",
-    "digest": "586cab7fc84fa86b6de882776c7dd0f473f0191bd98abc4406470c85298bc437",
-    "scope": "Publisher-approved journal narrative and public revisions.",
+    "digest": "68560ab51a3fa27b776084f592ac20d85320bd356e422d39c54b4e2c2012c80e",
+    "scope": "Publisher-approved journal narrative and public revisions. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -193,8 +193,8 @@
   },
   "the-missing-menu-link": {
     "date": "2027-01-02",
-    "digest": "e4f72514cd503d104382d5629a8ed3a4a3a764adfa3d2b4549716ad6d8115bd3",
-    "scope": "Navigation in a public release with a reduced menu experiment.",
+    "digest": "37b275f550b1ef55a4b8458a004481c39c53d33d8d52fd27f492f9f72d72b444",
+    "scope": "Navigation in a public release with a reduced menu experiment. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -205,8 +205,8 @@
   },
   "the-second-eviction": {
     "date": "2027-01-02",
-    "digest": "bdc203488b0f4927d7b0e1fb097704954b69884253c803f2eec4d595abd70174",
-    "scope": "Public example, reproduced exception and original correction. No private records.",
+    "digest": "3e02856241fe943fb44b9014671469159d1da90cc508bac97fa14a5e56dbd629",
+    "scope": "Public example, reproduced exception and original correction. No private records. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -217,8 +217,8 @@
   },
   "three-objections": {
     "date": "2027-01-02",
-    "digest": "556b4fd9428263fdaf6f7e97248cc1af3ac32370b5600b0e1c2132c7571a7690",
-    "scope": "Attributed review of public results and public checks.",
+    "digest": "c688da9e657fd1f7ef706526e135af43297f402e7d377bddd99cece171145c8c",
+    "scope": "Attributed review of public results and public checks. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -229,8 +229,8 @@
   },
   "turn-the-knot": {
     "date": "2027-01-02",
-    "digest": "4ce8ce5f2ac37d000ff89a3d141dc62ceded2ab32b9dc21653ef0650426b596f",
-    "scope": "Original mathematical illustration and attributed background.",
+    "digest": "4e3d15f50799f57c4f01e1d13334d036db2eb02bc8e9b40dff5dc575a6d57e24",
+    "scope": "Original mathematical illustration and attributed background. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -241,8 +241,8 @@
   },
   "two-missing-minutes": {
     "date": "2027-01-02",
-    "digest": "87af3ce4919055204d3b5035a1e6c9e0d1c80b3bbb4250bdc835ab2bc14da6dd",
-    "scope": "Synthetic timing model and public test methodology.",
+    "digest": "c19da9bfa0935e1d30e5ad313ea8de9127a63dd011208f3ea44774ee182e5780",
+    "scope": "Synthetic timing model and public test methodology. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -253,8 +253,8 @@
   },
   "two-verdicts": {
     "date": "2027-01-02",
-    "digest": "8250bdf5736840f71c4b1ac71e51fb41e5bb5fca9acdaee9dd0d06ac48f0fae3",
-    "scope": "Public service behaviour and published verification records.",
+    "digest": "c35204cd6d97e606855f517a4474d8059d002b4caa2871939d374aa836bbc48c",
+    "scope": "Public service behaviour and published verification records. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -265,8 +265,8 @@
   },
   "versioned-retrieval": {
     "date": "2027-01-02",
-    "digest": "c86ab8431d79d4e6ea768de681d0e3ca5882bff7add81f99d807d89960898c6f",
-    "scope": "Fictional search cases and version decisions.",
+    "digest": "8ce5aed67bc35d8a9d3042714962131af1a392c9506c1e5862fc53efb88046bd",
+    "scope": "Fictional search cases and version decisions. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -277,8 +277,8 @@
   },
   "when-a-blank-counts": {
     "date": "2027-01-02",
-    "digest": "ab6e02de602ff665f5acbf3cf56bd757c35e1e3c51da3ca77df4298395f370ab",
-    "scope": "Invented observations and attributed documentation.",
+    "digest": "340904dfb231b94a1b5a0902b35833e6a4ac2b2d19f736750b4f3603bc5766ff",
+    "scope": "Invented observations and attributed documentation. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -289,8 +289,8 @@
   },
   "when-centering-is-not-measured": {
     "date": "2027-01-02",
-    "digest": "f88eb5ce1cf7c59f249a00e768c1d5b86bb8aa5dde19b9f0216c260a4a31f8dd",
-    "scope": "Public simulator and generated sensor inputs.",
+    "digest": "3e5725166a5a4baf0ca77d055d6f95376fe79ccce0e9f2060c9c29e75d38636c",
+    "scope": "Public simulator and generated sensor inputs. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -301,8 +301,8 @@
   },
   "when-did-i-look": {
     "date": "2027-01-02",
-    "digest": "45bdee00be6e4c8a4ae60668be58415b5180e33a0bc81f72b1862bd2b0be947e",
-    "scope": "Synthetic event histories and reproducible release outcomes.",
+    "digest": "eef48bad3effeffc0552b471033cd9c1c6d7d1caceabd75c3e16712865fd5df7",
+    "scope": "Synthetic event histories and reproducible release outcomes. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -313,8 +313,8 @@
   },
   "when-rank-fusion-flips": {
     "date": "2027-01-02",
-    "digest": "e097d98039b23272f0ebf0d9548e053204a155685e81fadbc720b4c14034df9a",
-    "scope": "Attributed algorithm, numerical experiments and published example licence.",
+    "digest": "39a9d2d68dfe9f644bebe9099ee52b78bf8f64dd68dc12793438476693c672fa",
+    "scope": "Attributed algorithm, numerical experiments and published example licence. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -325,8 +325,8 @@
   },
   "when-stop-starts": {
     "date": "2027-01-02",
-    "digest": "f708ab0d4ebf1f5aeab6fc98bfb403c39086f5b5e2705ffdf798ace291fc6745",
-    "scope": "Two-button public demonstration and browser observations.",
+    "digest": "dcc3eb923d9d4f03bf9ec869e516cb32e00137dddf6ffe75f77db444a09dea0e",
+    "scope": "Two-button public demonstration and browser observations. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -337,8 +337,8 @@
   },
   "which-box-needs-fixing": {
     "date": "2027-01-02",
-    "digest": "6a4df44ce6278bdeccc58d6df689d209ea3a3ef1dc01bc74fa4a409730aa2810",
-    "scope": "Public product specifications and calculated results.",
+    "digest": "f4ef5611afe3a342b1d5dab3f69e15302f12aa75e9978b33fc4e9e91159abffb",
+    "scope": "Public product specifications and calculated results. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -349,8 +349,8 @@
   },
   "who-can-correct-a-fact": {
     "date": "2027-01-02",
-    "digest": "620ba4cc3f96caeac2877119907051ae35e86c922251d5b99599ebc81651288a",
-    "scope": "Editorial design and permissions model without internal records.",
+    "digest": "15494b0418195c689d9a9770e2875da5a8aff942bbcd8f135bc9ff1f5f3ae348",
+    "scope": "Editorial design and permissions model without internal records. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -361,8 +361,8 @@
   },
   "who-hid-take-17": {
     "date": "2027-01-02",
-    "digest": "6caf0862d59a32a3fe781e7877cd1d89bacb8b57cd008633b9cd023a5ae08528",
-    "scope": "Synthetic recording log, selection and sorting example.",
+    "digest": "60241bad82e10240f12527178764a6e3532be420078b4e6ae538135009ec4729",
+    "scope": "Synthetic recording log, selection and sorting example. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",
@@ -373,8 +373,8 @@
   },
   "elli-iq-revision-two": {
     "date": "2027-01-02",
-    "digest": "00fb0692bdc0f44f3ed418e26d076da0a30a5f7a2a6233a813a27b0b0c6c9b4b",
-    "scope": "Dated account of one client test, approved technical observations, independent read and original synthetic notebook. Rejected arguments unknown.",
+    "digest": "0bf29bb76f4dc5f15e5c30451327268cf0cac220048ef6f3752b78b580cb366e",
+    "scope": "Dated account of one client test, approved technical observations, independent read and original synthetic notebook. Rejected arguments unknown. Reviewed the topic and short finding against the article and its limits.",
     "outcomes": {
       "gdpr": "clear",
       "aiAct": "clear",

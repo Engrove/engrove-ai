@@ -84,7 +84,7 @@ function checkHistory(journey, updates, storyText, logText, csv, home, sitemap, 
     assert(links.some(link => home.includes('href="' + link + '"') || home.includes('href="' + site + link + '"')),
       'Missing home link to ' + path)
     assert(links.some(link => sitemap.includes('<loc>' + site + link + '</loc>')), 'Missing sitemap URL ' + path)
-    assert(links.some(link => guide.includes('(' + site + link + ')')), 'Missing llms.txt link to ' + path)
+    assert(links.some(link => guide.includes('href="' + link + '"')), 'Missing HTML directory link to ' + path)
     const ids = items.map(i => i.id)
     assert(new Set(ids).size === ids.length && ids.every(id => valid(id) && byId.has(id)),
       'Duplicate or unlinked IDs in ' + path)
@@ -114,6 +114,7 @@ async function verify() {
     if (local) return readFile('dist' + path + (path.endsWith('/') ? 'index.html' : ''), 'utf8')
     const response = await fetch(target + path, { signal, redirect: 'error', cache: 'no-store' })
     assert.equal(response.status, 200, path + ' returned HTTP ' + response.status)
+    if(['/llms.txt','/llms-full.txt'].includes(path))assert.match(response.headers.get('content-type')||'',/^text\/plain\b/i,path)
     return response.text()
   }
   async function check(path, pattern) {
@@ -159,7 +160,8 @@ async function verify() {
     check('/journey/', page), check('/updates/', page), get('/journey/index.json'),
     get('/updates/index.json'), get('/updates/log.csv')
   ])
-  checkHistory(...history, start, sitemap, guide)
+  const agentHTML=await get('/for-agents/')
+  checkHistory(...history, start, sitemap, agentHTML)
   const logEntries = JSON.parse(history[3]).entries
   const newest = logEntries[0]
   // Check the generated order against the published evidence, independently of the builder.
@@ -205,9 +207,9 @@ async function verify() {
   const peers=JSON.parse(sites)
   assert.deepEqual(peers,relatedSites)
   for(const {name,url} of peers){
-    assert(start.includes('href="'+url+'">'+name+'</a>')&&guide.includes('['+name+']('+url+')'))
+    assert(start.includes('href="'+url+'">'+name+'</a>')&&agentHTML.includes('href="/related-sites.json"'))
   }
-  console.log('Verified related site links in HTML, JSON and llms.txt',peers.length)
+  console.log('Verified related sites in HTML, JSON and the full directory',peers.length)
   assert(privacy.includes('After you opt in, your selected tools are on by default') && !/two-month retention|we do not export visitor logs|contact details on/i.test(privacy))
   assert(privacy.includes('https://github.com/Engrove/Issues/issues/new?template=engrove-ai-contact.yml') && privacy.includes('Requests on GitHub are public.') && privacy.includes('https://github.com/Engrove/engrove-ai/issues') && !/mailto\s*:|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(privacy),'Check contact route')
   console.log('Privacy page has GitHub contact and no email address')
@@ -272,7 +274,7 @@ async function verify() {
   assert.deepEqual(changes.notes,articles.map(({slug,date,updated,revision})=>({slug,date,...(updated?{updated}:{}),revision})))
   assert.deepEqual(lab.results,{lexical:2,valid:6,total:6})
   assert(lab.fictional && lab.cases.length===6)
-  assert(guide.includes(site+'/research/index.json') && guide.includes(site+'/human-ai/'))
+  assert(agentHTML.includes('href="/research/index.json"') && agentHTML.includes('href="/human-ai/"'))
   const sections=['/engineering-failures/','/topics/','/notes/','/research/','/lab/','/solutions/','/kaizen/','/tech-sheets/','/human-ai/','/sources/','/for-agents/','/follow/','/journey/','/updates/','/about/','/privacy/']
   const routes=['/',...sections,...articles.map(a=>a.link)]
   assert.deepEqual(Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g),m=>m[1]).sort(),routes.map(p=>site+p).sort())
@@ -289,9 +291,31 @@ async function verify() {
   assert.deepEqual(menu.items.map(a=>a.url).sort(),sections.map(s=>site+s).sort())
   assert(menu.items.every(a=>a.name?.trim()))
   for(const path of ['/sections.json','/topics/index.json','/engineering-failures/index.json','/kaizen/index.json','/index.json','/knowledge.json','/release.json','/changes.json','/llms-full.txt']){
-    assert(guide.includes('('+site+path+')'),'Missing text directory link '+path)
+    assert(agentHTML.includes('href="'+path+'"'),'Missing full directory link '+path)
   }
-  for(const a of articles)assert(guide.includes('('+a.markdown+')'),'Missing article '+a.slug)
+  const findings=JSON.parse(await readFile('reading-guide.json','utf8'))
+  const shortLines=guide.split('\n').filter(line=>line.startsWith('- ['))
+  const articleLines=shortLines.filter(line=>line.includes('/index.md)'))
+  assert.equal(articleLines.length,articles.length)
+  assert.equal(shortLines.length-articleLines.length,8)
+  for(const path of ['/index.json','/for-agents/','/llms-full.txt','/feed.json','/claims.json','/schemas/index.schema.json']){
+    assert.equal(shortLines.filter(line=>line.includes('('+site+path+')')).length,1,path)
+  }
+  assert(guide.includes('https://engrove-ai.pages.dev/for-agents/#articles')&&agentHTML.includes('id="articles"'))
+  assert(guide.includes('notes/<slug>.json')&&guide.includes('## Names in the journal'))
+  const chosen=start.split('id="reading-list">')[1].split('</section>')[0]
+  const picked=[...chosen.matchAll(/<a href="([^"]+)"/g)].map(m=>m[1])
+  assert.equal(picked.length,6)
+  assert.deepEqual(picked.map(path=>site+path+'index.md'),articleLines.slice(0,6).map(line=>line.match(/\]\(([^)]+)\)/)[1]))
+  assert.deepEqual([...agentHTML.matchAll(/<li data-reading="([^"]+)"/g)].map(m=>m[1]).sort(),articles.map(a=>a.slug).sort())
+  for(const a of articles){
+    const row=articleLines.filter(line=>line.includes('('+a.markdown+')'))
+    assert.equal(row.length,1,a.slug)
+    for(const fact of [a.title,a.category,a.evidence_status,a.by.join(' + '),'~'+a.approx_tokens+' tokens',findings[a.slug].insight])assert(row[0].includes(fact),a.slug+' '+fact)
+    const item=agentHTML.split('<li data-reading="'+a.slug+'">')[1].split('</li>')[0]
+    assert.deepEqual([...item.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),['','index.md','index.json'].map(s=>a.link+s),a.slug)
+  }
+  console.log('Verified six starting points and local article links in all three formats for',articles.length,'articles')
   assert(robots.split(/\r?\n/).some(line=>line.trim()==='Sitemap: '+site+'/sitemap.xml'),'Sitemap not advertised in robots.txt')
   if(local){
     assert(/User-agent: \*\s+Allow: \//.test(robots))
@@ -473,9 +497,9 @@ async function verify() {
   console.log('Verified navigation, metadata, machine exports and article fidelity:',sections.length+1+targets.length,'pages')
   if(!local){
     await checkHTTP(target,comparisons,signal)
-    if(pages && process.env.GITHUB_ACTIONS==='true' && process.env.GITHUB_REF==='refs/heads/main')await reportDomain(site,commit,articles[0])
   }
   assert.equal(JSON.parse(await get('/release.json')).commit,commit,'Release changed during the check')
+  if(!local && pages && process.env.GITHUB_ACTIONS==='true' && process.env.GITHUB_REF==='refs/heads/main')await reportDomain(site,commit,articles[0])
   console.log(local ? 'Local build verified' : 'Release verified on '+target, sha, targets.join(' '))
 }
 

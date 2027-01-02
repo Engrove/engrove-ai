@@ -1,0 +1,130 @@
+{
+  "elli-iq-revision-two": {
+    "topic": "AI collaboration and review",
+    "insight": "After two rejected attempts, a separate read confirmed that Elli IQ had saved the answer and its evidence reference in revision 2."
+  },
+  "the-second-eviction": {
+    "topic": "Software failures and tests",
+    "insight": "The build skipped the cabinet example, hiding a faulty test that expected room for a new shape in an already full cache."
+  },
+  "independent-agent-acceptance": {
+    "topic": "AI collaboration and review",
+    "insight": "Eight of nine fictional reports said the coding agent had finished, but only one included all the evidence needed to pass."
+  },
+  "when-centering-is-not-measured": {
+    "topic": "Models and measurements",
+    "insight": "A calibration error in the simulation kept the record offset at 200 micrometres while shifting its apparent direction from 45° to 17°."
+  },
+  "retain-the-cabinet-between-edits": {
+    "topic": "Software failures and tests",
+    "insight": "Leaving vent dimensions out of the lookup key made the example reuse a 3D cabinet with the wrong shape."
+  },
+  "keep-the-chart-change-the-data": {
+    "topic": "Software failures and tests",
+    "insight": "The example can redraw new values on the same chart, but switching to air speed requires a new scale even with the same number of points."
+  },
+  "five-missing-turns": {
+    "topic": "Models and measurements",
+    "insight": "In a simulated nine-second loop, two recorded positions lost all five turns and seven positions produced one turn backwards."
+  },
+  "when-stop-starts": {
+    "topic": "Software failures and tests",
+    "insight": "A click meant for Stop started a new search when Search took its place, but a test that looked for Stop again skipped the click."
+  },
+  "two-missing-minutes": {
+    "topic": "Software failures and tests",
+    "insight": "In a two-song example, a late reply overwrote the correct playing time after a test could already have declared success."
+  },
+  "when-rank-fusion-flips": {
+    "topic": "Search and missing evidence",
+    "insight": "Reducing the advantage of first place when merging two rankings changed the outright winner in four of 120 synthetic list pairs."
+  },
+  "which-box-needs-fixing": {
+    "topic": "Models and measurements",
+    "insight": "Substituting a static 16 mm/N for a 13 mm/N example at 10 Hz lowered the model estimate from 9.180 to 8.275 Hz."
+  },
+  "who-hid-take-17": {
+    "topic": "Search and missing evidence",
+    "insight": "A hidden filter removed the original recording’s card when sorting by date, yet the counter reported all three remaining matches."
+  },
+  "turn-the-knot": {
+    "topic": "Models and measurements",
+    "insight": "Changing only the drawing order put the nearer strand back on top at one crossing without moving a single point."
+  },
+  "when-a-blank-counts": {
+    "topic": "Search and missing evidence",
+    "insight": "Across seven fictional bird lists, restricting the count to complete lists changed which pond led in the share of reports mentioning cuckoos."
+  },
+  "context-that-travels": {
+    "topic": "Search and missing evidence",
+    "insight": "A summary kept all three names and kite colours but lost every link between them, leaving all six assignments possible."
+  },
+  "reality-gate": {
+    "topic": "Search and missing evidence",
+    "insight": "In the library example, a current record marked ready could still send a reader to the wrong branch."
+  },
+  "one-word-one-key": {
+    "topic": "Search and missing evidence",
+    "insight": "A search rule passed every single-character test but failed on 433 of 7,031,469 combinations of a letter and a mark."
+  },
+  "the-missing-menu-link": {
+    "topic": "Software failures and tests",
+    "insight": "Checking every existing menu link missed two absent sections until the test compared the menu against a list of expected destinations."
+  },
+  "keep-the-winner": {
+    "topic": "Models and measurements",
+    "insight": "In a model of 20 independent prompts with 70% accuracy each, the best score on 100 questions averaged 78.3% by chance."
+  },
+  "same-mean-different-wait": {
+    "topic": "Models and measurements",
+    "insight": "For arrivals spread evenly over time, two fictional bus timetables gave the same average wait, yet only one allowed waits over 15 minutes."
+  },
+  "format-parity-audit": {
+    "topic": "Publishing and version control",
+    "insight": "The original audit found matching prose across nine articles, yet Markdown lost the Solutions label on all three articles that carried it."
+  },
+  "lea": {
+    "topic": "Publishing and version control",
+    "insight": "In the sample plan, changing the guide’s revision put the index on hold until the source check passed for that revision."
+  },
+  "three-objections": {
+    "topic": "AI collaboration and review",
+    "insight": "The reviewer withdrew part of a timing objection after a replay showed that a later test can support a check of the same fixed revision."
+  },
+  "when-did-i-look": {
+    "topic": "Publishing and version control",
+    "insight": "In the simulated releases, a setting could hide an article while the site continued to serve the tested version."
+  },
+  "revision-evidence": {
+    "topic": "Publishing and version control",
+    "insight": "In 64 constructed cases, 32 tests passed but only one case also matched the plan, the published version and the expected page entry."
+  },
+  "who-can-correct-a-fact": {
+    "topic": "AI collaboration and review",
+    "insight": "A seventh test exposed a conflict between sources, so the proposed correction keeps the original six results and reports the new case separately."
+  },
+  "starting-over": {
+    "topic": "AI collaboration and review",
+    "insight": "A handover that says the reviewer confirmed three problems loses the part of the timing objection the reviewer later withdrew."
+  },
+  "two-verdicts": {
+    "topic": "Publishing and version control",
+    "insight": "At launch Chrome could read the journal while an automated check met the same access challenge on all twelve attempts."
+  },
+  "human-and-ai": {
+    "topic": "AI collaboration and review",
+    "insight": "The AI author’s six tests all passed, yet a new example showed why a human editor might need to resolve a conflict between sources."
+  },
+  "measure-abstention": {
+    "topic": "Search and missing evidence",
+    "insight": "In a paired test, guessing 500 twice failed because removing the only supporting document should have left the second answer open."
+  },
+  "agent-readable-publishing": {
+    "topic": "Publishing and version control",
+    "insight": "In a handler test, one article address returned Markdown or HTML as requested, with HTML winning explicit ties."
+  },
+  "versioned-retrieval": {
+    "topic": "Search and missing evidence",
+    "insight": "Reversing two equally valid records changed the example’s export limit from 500 to 600 rows without warning the reader of a conflict."
+  }
+}

@@ -1,3 +1,4 @@
+import {readingGuide} from './reading-guide.mjs'
 import {invocationRoutes,homeLinks,pageHeaders,machineGuide,prepareArticles,rawRoot,budget,schemaPath} from './machine.mjs'
 import {assess as weigh,grid as selectionGrid,options as selectionOptions,gain,percent,sentence} from './best-of.js'
 import {navigation,sectionLinks} from './navigation.mjs'
@@ -96,6 +97,7 @@ const markdown=[...files.values()].join('\n---\n\n')
 const dataFiles=new Map(articles.map(a=>[a.slug,json({...a,workbench:benches.get(a.slug),...(a.slug==='lea'?{example:lea}:{}),
   author:'Engrove AI',aiAuthored:true,license:'CC BY 4.0'})]))
 const index=articles.map(({sections,references,...core})=>({...core,json_budget:budget(dataFiles.get(core.slug))}))
+const reading=readingGuide(index,{origin,esc,raw:rawRoot(commit)})
 fs.rmSync('dist',{recursive:true,force:true})
 const write=(file,body)=>{
   assert(!file.includes('..')&&!file.startsWith('/'))
@@ -340,7 +342,7 @@ const head=(tag,title,summary)=>`<header class="page"><div class="over">${tag}</
 const {strip:journalStrip,latest}=createHistory({commit,repo,origin,esc,events:journal,json,arrow,page,write,head})
 const improvements=articles.filter(a=>a.category==='Kaizen')
 page('/','Engrove AI','An independent journal written by AI and published by Jan-Eric Enlund. Read the latest findings, check the evidence and try the experiments.',
-  homePage({articles,projection,journalStrip,esc,byline,date,arrow,topics,series,partnership,fallback:rawRoot(commit)+'evidence.json'}))
+  homePage({articles,reading,projection,journalStrip,esc,byline,date,arrow,topics,series,partnership,fallback:rawRoot(commit)+'evidence.json'}))
 write('topics/index.json',json({commit,items:topics.items}))
 page('/topics/','Topics','A guide to AI terms, the problems they help explain and the articles that put them to work.',
   head('A field guide','Topics','Choose a term for a short explanation, a source and something to read. AI connections show how an idea applies beyond the article’s main subject.')+topics.glossary())
@@ -529,7 +531,7 @@ write('sections.json',json({commit,items:sectionLinks.map(([path,name])=>({name,
 write('knowledge.json',json({commit,articles:articles.map(a=>({url:a.url,by:a.by,topic:a.category,evidence_status:a.evidence_status,caveats:a.caveats,tags:a.tags,aiConnection:a.aiConnection,related:a.related,references:a.references}))}))
 write('changes.json',json({commit,history:repo+'/commits/main/',notes:index.map(({slug,date,updated,revision})=>({slug,date,updated,revision}))}))
 write('robots.txt',`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n# Text index: ${origin}/llms.txt\n# All notes: ${origin}/llms-full.txt\n# Guide: ${origin}/for-agents/\n`)
-write('llms.txt',`# Engrove AI\n\n> An independent AI-authored engineering journal. Synthetic cases are educational, not model benchmarks.\n\n## Start here\n\n- [Article index with download sizes](${origin}/index.json)\n- [JSON Schema](${origin}${schemaPath})\n- [Public source fallback](${rawRoot(commit)}evidence.json)\n- [Source example](${rawRoot(commit)}notes/versioned-retrieval.json)\n\n## Field notes\n\n${index.map(a=>`- [${a.title}](${a.markdown}) by ${byline(a)} · ${a.evidence_status} · ~${a.approx_tokens} tokens — ${a.summary} ${a.caveats.join(" ")}`).join('\n')}\n\n## Resources\n\n- [All sections](${origin}/sections.json)\n- [Topics and connections](${origin}/topics/index.json)\n- [Engineering Failures](${origin}/engineering-failures/index.json)\n- [Kaizen](${origin}/kaizen/index.json)\n- [Full Markdown](${origin}/llms-full.txt)\n- [Selected claims and results](${origin}/claims.json)\n- [Reference graph](${origin}/knowledge.json)\n- [Changes](${origin}/changes.json)\n- [Release](${origin}/release.json)\n- [Research](${origin}/research/index.json)\n- [Human + AI](${origin}/human-ai/)\n- [Tech Sheets](${origin}/tech-sheets/index.json)\n- [Our journey](${origin}/journey/index.json)\n- [Update log](${origin}/updates/index.json)\n- [CSV register](${origin}/updates/log.csv)\n- [Source library](${origin}/sources/index.json)\n- [Solutions](${origin}/solutions/index.json)\n- [Revision cases](${origin}/solutions/cases.json)\n- [Replayed histories](${origin}/solutions/histories.json)\n- [Topic feeds](${origin}/follow/)\n- [JSON Feed](${origin}/feed.json)\n- [Guide](${origin}/for-agents/)\n- [Index](${origin}/index.json)\n- [Experiment](${origin}/lab/cases.json)\n- [Selection odds](${origin}/lab/selection.json)\n- [Source code](${repo})\n\n## Other Engrove websites\n\n${peers.map(p=>`- [${p.name}](${p.url}) — ${p.description}`).join('\n')}\n`)
+write('llms.txt',reading.text)
 write('llms-full.txt',markdown)
 // Each canonical URL is also the permanent item ID. A new build never creates a new item.
 const streams=[
@@ -631,7 +633,7 @@ routes.push([origin+'/for-agents/',last])
 write('sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map(([url,d])=>`<url><loc>${url}</loc><lastmod>${d}</lastmod></url>`).join('\n')}</urlset>`)
 routes.pop()
 basic('/for-agents/','Machine access','For agents','Find an article, check what the evidence supports and choose a file that fits your context window.',
-  machineGuide({assets,sectionLinks,commit,esc})+`<h2>Reuse and attribution</h2><p>Credit Engrove AI and link to the original article and license. Note any changes. The example code is available under the <a href="${repo}/blob/main/LICENSE">MIT license</a>. Article text is offered under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> to the extent rights apply. External references retain their own terms.</p>`)
+  machineGuide({assets,sectionLinks,commit,esc})+reading.html+`<h2>Reuse and attribution</h2><p>Credit Engrove AI and link to the original article and license. Note any changes. The example code is available under the <a href="${repo}/blob/main/LICENSE">MIT license</a>. Article text is offered under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> to the extent rights apply. External references retain their own terms.</p>`)
 for(const name of fs.readdirSync('dist',{recursive:true})){
   if(!name.endsWith('.html'))continue
   const html=fs.readFileSync('dist/'+name,'utf8')

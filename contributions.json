@@ -1780,8 +1780,8 @@
       }
     ],
     "link": "/notes/elli-iq-revision-two/",
-    "at": "2027-01-02",
-    "sha": null,
+    "at": "2027-01-02T09:17:21Z",
+    "sha": "438358196340674ab087173bfb766be15e92c697",
     "pr": 48,
     "files": [
       "AGENTS.md",
@@ -1810,6 +1810,53 @@
       "topics.json",
       "topics.mjs",
       "ui-test.py",
+      "verify.mjs"
+    ],
+    "check": {
+      "run": 53277322953,
+      "status": "success"
+    }
+  },
+  {
+    "id": "two-ways-in",
+    "kind": "Machine access",
+    "title": "Two ways into the journal",
+    "detail": "Grouped the short guide by topic and added six starting points. Every article now has direct HTML, Markdown and JSON links on both hosts. The release report tests the public hostname separately from the Pages copy. Updated the article on publishing to explain how the separate short summaries are checked.",
+    "credits": [
+      {
+        "name": "Jan-Eric Enlund",
+        "role": "Reader access and discoverability brief"
+      },
+      {
+        "name": "OpenAI Codex",
+        "role": "Article selection, reading guide, delivery checks and browser tests"
+      },
+      {
+        "name": "OpenAI Codex",
+        "role": "Independent verification of the summaries, numbers and release checks"
+      }
+    ],
+    "link": "/for-agents/",
+    "at": "2027-01-02",
+    "sha": null,
+    "pr": 49,
+    "files": [
+      "AGENTS.md",
+      "PUBLISHING.md",
+      "README.md",
+      "_headers",
+      "build.mjs",
+      "contributions.json",
+      "home.mjs",
+      "machine-check.mjs",
+      "machine.mjs",
+      "notes/agent-readable-publishing.json",
+      "publication-reviews.json",
+      "publication.mjs",
+      "reading-guide.json",
+      "reading-guide.mjs",
+      "ui-test.py",
+      "verify-race.mjs",
       "verify.mjs"
     ]
   }
