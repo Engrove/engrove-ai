@@ -50,6 +50,18 @@ export function sheetMarkdown(a){
 
 // Tie each reader question to a real section, even when the heading is rewritten.
 const guides = {
+  'independent-agent-acceptance': {
+  "problem": "Problem and evidence scope",
+  "what": "What the gate decides",
+  "why": "Why the boundary matters",
+  "how": "Architecture and execution loop",
+  "example": "A minimal worked example",
+  "inputs": "Inputs, decisions and measured output",
+  "run": "Reproduction procedure",
+  "failures": "Failure modes and troubleshooting",
+  "limits": "Evaluation and limitations",
+  "adapt": "Adaptation and next test"
+},
   lea: {
     problem:'Can I start the index?',
     what:'What LEA decides',
