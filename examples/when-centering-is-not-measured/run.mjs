@@ -9,16 +9,18 @@ const disturbanceUm = 2;
 const offsetX = radiusUm * Math.cos(toRadians(angleDeg));
 const offsetY = radiusUm * Math.sin(toRadians(angleDeg));
 
-const samples = Array.from({ length: sampleCount }, (_, index) => {
-  const theta = (2 * Math.PI * index) / sampleCount;
-  const signal =
-    offsetX * Math.cos(theta) +
-    offsetY * Math.sin(theta) +
-    disturbanceUm * Math.sin(3 * theta);
-  return { theta, signal };
-});
+function makeSamples(x, y) {
+  return Array.from({ length: sampleCount }, (_, index) => {
+    const theta = (2 * Math.PI * index) / sampleCount;
+    const signal =
+      x * Math.cos(theta) +
+      y * Math.sin(theta) +
+      disturbanceUm * Math.sin(3 * theta);
+    return { theta, signal };
+  });
+}
 
-function recoverVector(phaseErrorDeg = 0) {
+function recoverVector(samples, phaseErrorDeg = 0) {
   const phase = toRadians(phaseErrorDeg);
   let x = 0;
   let y = 0;
@@ -45,13 +47,15 @@ function assertClose(actual, expected, tolerance, label) {
   }
 }
 
-const correct = recoverVector();
-const miscalibrated = recoverVector(28);
+const correct = recoverVector(makeSamples(offsetX, offsetY));
+const miscalibrated = recoverVector(makeSamples(offsetX, offsetY), 28);
+const zeroOffset = recoverVector(makeSamples(0, 0));
 
 assertClose(correct.x, offsetX, 1e-9, "correct X");
 assertClose(correct.y, offsetY, 1e-9, "correct Y");
 assertClose(correct.radius, radiusUm, 1e-9, "correct radius");
 assertClose(correct.angle, angleDeg, 1e-9, "correct angle");
+assertClose(zeroOffset.radius, 0, 1e-9, "zero-offset negative control");
 
 if (Math.abs(miscalibrated.angle - angleDeg) < 20) {
   throw new Error("phase counterexample did not move the recovered direction");
@@ -61,9 +65,9 @@ function acceptsMeasurementClaim(evidence) {
   return evidence.kind === "measurement";
 }
 
-const negativeControl = { kind: "simulation", label: "sensor trace" };
-if (acceptsMeasurementClaim(negativeControl)) {
-  throw new Error("negative control: simulation was accepted as measurement");
+const provenanceAssertion = { kind: "simulation", label: "sensor trace" };
+if (acceptsMeasurementClaim(provenanceAssertion)) {
+  throw new Error("provenance assertion: simulation was accepted as measurement");
 }
 
 console.log(JSON.stringify({
@@ -84,5 +88,9 @@ console.log(JSON.stringify({
     radiusUm: round(miscalibrated.radius),
     angleDeg: round(miscalibrated.angle)
   },
-  negativeControl: "simulation rejected as measurement"
+  zeroOffsetNegativeControl: {
+    radiusUm: round(zeroOffset.radius),
+    accepted: zeroOffset.radius <= 1e-9
+  },
+  provenanceAssertion: "simulation rejected as measurement"
 }, null, 2));
